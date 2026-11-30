@@ -1,12 +1,92 @@
-.navbar-lewagon {
+// Bottom navigation — minimal, warm, a touch of pixel art
+$nav-bg: #FAF9F5;        // warm off-white
+$nav-ink: #141413;       // near-black
+$nav-muted: #87867F;     // soft gray for inactive items
+$nav-accent: #D97757;    // clay / terracotta
+$nav-border: #E8E6DC;
+$nav-height: 64px;
+
+body {
+  // keep page content from hiding behind the fixed bar
+  padding-bottom: calc(#{$nav-height} + env(safe-area-inset-bottom));
+}
+
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1030;
+
+  display: flex;
   justify-content: space-between;
-  background: white;
+  align-items: stretch;
+
+  height: calc(#{$nav-height} + env(safe-area-inset-bottom));
+  padding: 0 12px env(safe-area-inset-bottom);
+  background: $nav-bg;
+  border-top: 2px solid $nav-border;
 }
 
-.navbar-lewagon .navbar-collapse {
-  flex-grow: 0;
+.bottom-nav__link {
+  --pixel-accent: #{$nav-accent};
+
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  color: $nav-muted;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.15s ease, transform 0.1s steps(2);
+
+  &:hover,
+  &:focus-visible,
+  &.is-active {
+    color: $nav-ink;
+  }
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  &:focus-visible {
+    outline: 2px dashed $nav-accent;
+    outline-offset: -6px;
+  }
 }
 
-.navbar-lewagon .navbar-brand img {
-  width: 40px;
+// The logo is always in brand color
+.bottom-nav__link--logo {
+  --pixel-accent: #{$nav-bg};
+  color: $nav-accent;
+
+  &:hover,
+  &:focus-visible,
+  &.is-active {
+    color: darken($nav-accent, 8%);
+  }
+}
+
+.pixel-icon {
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+}
+
+.bottom-nav__label {
+  font-family: "Silkscreen", monospace;
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+// Active item gets a tiny pixel underline
+.bottom-nav__link.is-active .bottom-nav__label {
+  box-shadow: 0 3px 0 0 $nav-accent;
+  padding-bottom: 2px;
 }
