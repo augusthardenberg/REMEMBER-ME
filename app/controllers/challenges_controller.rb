@@ -1,0 +1,53 @@
+class ChallengesController < ApplicationController
+  before_action :set_challenge, only: [:show, :update]
+
+  def index
+    @challenges = current_user.challenges
+                              .where(status: "completed")
+                              .order(updated_at: :desc)
+  end
+
+  def show
+  end
+
+  def create
+    contact = pick_contact
+    if contact.nil?
+      redirect_to new_contact_path, alert: "Add contacts first!"
+      return
+    end
+
+    @challenge = Challenge.new(contact: contact, status: "pending")
+    if @challenge.save
+      redirect_to challenge_path(@challenge)
+    else
+      redirect_to root_path, alert: "It was not possible to create the challenge."
+    end
+  end
+
+  def update
+    if @challenge.update(challenge_params)
+      if @challenge.status == "completed"
+        redirect_to root_path, notice: "Challenge completed! 🔥"
+      else
+        redirect_to challenge_path(@challenge)
+      end
+    else
+      render :show, status: :unprocessable_entity
+    end
+  end
+
+  private
+  def set_challenge
+    @challenge = current_user.challenges.find(params[:id])
+  end
+
+  def challenge_params
+    params.require(:challenge).permit(:status)
+  end
+
+  def pick_contact
+    pool = current_user.contacts.to_a.flat_map {|c| c.favourite ? [c] * 3 : [c]}
+    pool.sample
+  end
+end
