@@ -1,12 +1,11 @@
 <% content_for :hide_navbar, true %>
-<% first_name = @todays_friend[:name].split.first %>
 
 <div class="rm-app">
   <header class="rm-header">
     <h1 class="rm-logo">Remember<span>Me</span></h1>
-    <div class="rm-streak" aria-label="<%= @streak %> day streak">
+    <div class="rm-streak" aria-label="<%= "7" %> day streak">
       <i class="fa-solid fa-fire" aria-hidden="true"></i>
-      <span class="rm-streak__count"><%= @streak %></span>
+      <span class="rm-streak__count"><%= "7" %></span>
       <span class="rm-streak__unit">days</span>
     </div>
   </header>
@@ -19,7 +18,7 @@
 
   <section class="rm-card rm-challenge"
            data-controller="reveal"
-           data-reveal-name-value="<%= first_name %>">
+           data-reveal-name-value="<%= "Sofia" %>">
     <h3 class="rm-challenge__title">Who's today's lucky person?</h3>
 
     <button type="button"
@@ -27,17 +26,17 @@
             data-reveal-target="box"
             data-action="reveal#reveal"
             aria-label="Tap to reveal today's friend">
-      <img src="<%= @todays_friend[:photo_url] %>"
-           alt="<%= @todays_friend[:name] %>"
+      <img src="<%= "https://i.pravatar.cc/400?img=47" %>"
+           alt="<%= "Sofia Martínez" %>"
            class="rm-reveal__photo">
       <span class="rm-reveal__overlay" aria-hidden="true">
         <i class="fa-solid fa-hand-pointer"></i>
         <span>Tap to reveal</span>
       </span>
       <span class="rm-reveal__info">
-        <span class="rm-reveal__name"><%= @todays_friend[:name] %></span>
+        <span class="rm-reveal__name"><%= "Sofia Martínez" %></span>
         <span class="rm-reveal__location">
-          <i class="fa-solid fa-location-dot" aria-hidden="true"></i> <%= @todays_friend[:location] %>
+          <i class="fa-solid fa-location-dot" aria-hidden="true"></i> <%= "Barcelona, Spain" %>
         </span>
       </span>
     </button>
@@ -58,14 +57,30 @@
   <section class="rm-journey">
     <h3 class="rm-section-title">Your journey</h3>
     <div class="rm-stats">
-      <% @journey.each do |stat| %>
-        <div class="rm-stat">
-          <div class="rm-stat__icon"><i class="fa-solid <%= stat[:icon] %>" aria-hidden="true"></i></div>
-          <div class="rm-stat__value"><%= stat[:value] %></div>
-          <div class="rm-stat__label"><%= stat[:label] %></div>
-          <p class="rm-stat__desc"><%= stat[:description] %></p>
-        </div>
-      <% end %>
+      <div class="rm-stat">
+        <div class="rm-stat__icon"><i class="fa-solid fa-trophy" aria-hidden="true"></i></div>
+        <div class="rm-stat__value"><%= "23" %></div>
+        <div class="rm-stat__label">Challenges completed</div>
+        <p class="rm-stat__desc">Daily challenges you've finished so far.</p>
+      </div>
+      <div class="rm-stat">
+        <div class="rm-stat__icon"><i class="fa-solid fa-user-group" aria-hidden="true"></i></div>
+        <div class="rm-stat__value"><%= "12" %></div>
+        <div class="rm-stat__label">Friends connected</div>
+        <p class="rm-stat__desc">People you've reached out to again.</p>
+      </div>
+      <div class="rm-stat">
+        <div class="rm-stat__icon"><i class="fa-solid fa-fire" aria-hidden="true"></i></div>
+        <div class="rm-stat__value"><%= "7" %></div>
+        <div class="rm-stat__label">Current streak</div>
+        <p class="rm-stat__desc">Days in a row you've completed a challenge.</p>
+      </div>
+      <div class="rm-stat">
+        <div class="rm-stat__icon"><i class="fa-solid fa-envelope" aria-hidden="true"></i></div>
+        <div class="rm-stat__value"><%= "3" %></div>
+        <div class="rm-stat__label">Incoming messages</div>
+        <p class="rm-stat__desc">Friends who've written back to you.</p>
+      </div>
     </div>
   </section>
 
