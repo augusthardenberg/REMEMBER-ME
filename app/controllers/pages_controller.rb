@@ -10,6 +10,9 @@ class PagesController < ApplicationController
                                      .where.not(status: "completed")
                                      .order(:created_at)
                                      .last
+    completed = current_user.challenges.completed
+    @completed_count = completed.count
+    @reconnected_count = completed.distinct.count(:contact_id)
   end
 
   private
