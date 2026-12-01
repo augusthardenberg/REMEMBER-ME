@@ -6,4 +6,5 @@ class User < ApplicationRecord
   has_many :contacts, foreign_key: :asker_id, dependent: :destroy
   has_many :challenges, through: :contacts
   has_one_attached :photo
+  has_many :messages, dependent: :destroy
 end

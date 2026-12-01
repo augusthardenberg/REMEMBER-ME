@@ -1,5 +1,6 @@
 class Challenge < ApplicationRecord
   belongs_to :contact
+  has_many :messages, dependent: :destroy
   enum :status, {created: "created", started: "started", completed: "completed"}
 
   STATUS_LABELS = { "created" => "Not started", "started" => "In progress", "completed" => "Completed" }.freeze

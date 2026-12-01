@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_133347) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_154022) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -63,6 +63,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_133347) do
     t.datetime "updated_at", null: false
     t.index ["asker_id"], name: "index_contacts_on_asker_id"
     t.index ["receiver_id"], name: "index_contacts_on_receiver_id"
+  end
+
+  create_table "messages", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "challenge_id", null: false
+    t.string "phone_number"
+    t.text "content"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["challenge_id"], name: "index_messages_on_challenge_id"
+    t.index ["user_id"], name: "index_messages_on_user_id"
   end
 
   create_table "solid_cable_messages", force: :cascade do |t|
@@ -258,6 +269,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_133347) do
   add_foreign_key "challenges", "contacts"
   add_foreign_key "contacts", "users", column: "asker_id"
   add_foreign_key "contacts", "users", column: "receiver_id"
+  add_foreign_key "messages", "challenges"
+  add_foreign_key "messages", "users"
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
