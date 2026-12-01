@@ -15,4 +15,5 @@ Rails.application.routes.draw do
   # root "posts#index"
   resources :challenges, only: [:index, :show, :create, :update]
   resources :contacts, only: [:index, :new, :create, :edit, :update]
+  get "profile", to: "pages#profile", as: :profile
 end
