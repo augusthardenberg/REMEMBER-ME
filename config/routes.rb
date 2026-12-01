@@ -14,7 +14,8 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   # root "posts#index"
-  resources :challenges, only: [:index, :show, :create, :update]
+  get "memories", to: "challenges#index", as: :memories
+  resources :challenges, only: [:show, :create, :update]
   resources :contacts, only: [:index, :new, :create, :edit, :update] do
     member { patch :favourite }
   end
