@@ -1,50 +1,44 @@
 <% content_for :title, "Profile · Remember Me" %>
 
-<div class="rm-app">
-  <header class="rm-header">
-    <h1 class="rm-logo">Remember<span>Me</span></h1>
-  </header>
-
-  <%# Identity %>
-  <section class="rm-profile">
-    <div class="rm-avatar rm-avatar--lg" aria-hidden="true">
-      <% if @user.photo.attached? %>
-        <%= cl_image_tag @user.photo.key, width: 144, height: 144, crop: :fill, gravity: :face,
-                         alt: "", class: "rm-avatar__image" %>
-      <% else %>
-        <div class="rm-avatar__placeholder">📷</div>
-      <% end %>
-    </div>
-    <div class="rm-profile__id">
-      <h2 class="rm-greeting__title"><%= @user.name_in_database.presence || display_name(@user) %></h2>
-      <p class="rm-greeting__sub"><%= @user.email_in_database %></p>
-      <p class="rm-greeting__eyebrow">Member since <%= @user.created_at.strftime("%B %Y") %></p>
-    </div>
-  </section>
-
-  <nav class="rm-card rm-menu" aria-label="Profile">
-    <%= link_to contacts_path, class: "rm-menu__item" do %>
-      <span class="rm-stat__icon" aria-hidden="true"><i class="fa-solid fa-address-book"></i></span>
-      <span class="rm-menu__text">
-        <span class="rm-menu__title">Contacts</span>
-        <span class="rm-menu__sub">
-          <%= pluralize(@contacts_count, "person", plural: "people") %> · <%= pluralize(@favourites_count, "favourite") %>
-        </span>
-      </span>
-      <i class="fa-solid fa-chevron-right rm-menu__chevron" aria-hidden="true"></i>
+<%# Identity %>
+<section class="rm-profile">
+  <div class="rm-avatar rm-avatar--lg" aria-hidden="true">
+    <% if @user.photo.attached? %>
+      <%= cl_image_tag @user.photo.key, width: 144, height: 144, crop: :fill, gravity: :face,
+                        alt: "", class: "rm-avatar__image" %>
+    <% else %>
+      <div class="rm-avatar__placeholder">📷</div>
     <% end %>
+  </div>
+  <div class="rm-profile__id">
+    <h2 class="rm-greeting__title"><%= @user.name_in_database.presence || display_name(@user) %></h2>
+    <p class="rm-greeting__sub"><%= @user.email_in_database %></p>
+    <p class="rm-greeting__eyebrow">Member since <%= @user.created_at.strftime("%B %Y") %></p>
+  </div>
+</section>
 
-    <%= link_to edit_profile_path, class: "rm-menu__item" do %>
-      <span class="rm-stat__icon" aria-hidden="true"><i class="fa-solid fa-gear"></i></span>
-      <span class="rm-menu__text">
-        <span class="rm-menu__title">Account Settings</span>
-        <span class="rm-menu__sub">Name, email and password</span>
+<nav class="rm-card rm-menu" aria-label="Profile">
+  <%= link_to contacts_path, class: "rm-menu__item" do %>
+    <span class="rm-stat__icon" aria-hidden="true"><i class="fa-solid fa-address-book"></i></span>
+    <span class="rm-menu__text">
+      <span class="rm-menu__title">Contacts</span>
+      <span class="rm-menu__sub">
+        <%= pluralize(@contacts_count, "person", plural: "people") %> · <%= pluralize(@favourites_count, "favourite") %>
       </span>
-      <i class="fa-solid fa-chevron-right rm-menu__chevron" aria-hidden="true"></i>
-    <% end %>
-  </nav>
+    </span>
+    <i class="fa-solid fa-chevron-right rm-menu__chevron" aria-hidden="true"></i>
+  <% end %>
 
-  <footer class="rm-footer">
-    <%= link_to "Log out", destroy_user_session_path, data: { turbo_method: :delete } %>
-  </footer>
-</div>
+  <%= link_to edit_profile_path, class: "rm-menu__item" do %>
+    <span class="rm-stat__icon" aria-hidden="true"><i class="fa-solid fa-gear"></i></span>
+    <span class="rm-menu__text">
+      <span class="rm-menu__title">Account Settings</span>
+      <span class="rm-menu__sub">Name, email and password</span>
+    </span>
+    <i class="fa-solid fa-chevron-right rm-menu__chevron" aria-hidden="true"></i>
+  <% end %>
+</nav>
+
+<footer class="rm-footer">
+<%= link_to "Log out", destroy_user_session_path, data: { turbo_method: :delete } %>
+</footer>
