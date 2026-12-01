@@ -24,4 +24,5 @@ class User < ApplicationRecord
     streak
   end
   has_one_attached :photo
+  has_many :messages, dependent: :destroy
 end
