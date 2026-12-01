@@ -1,41 +1,40 @@
 class WhatsappWebhooksController < ApplicationController
   skip_before_action :verify_authenticity_token
-  skip_before_action :authenticate_user!
-  # No logged-in user here (Whapi calls us), so Pundit doesn't apply — the secret token protects it instead
-  skip_after_action :verify_authorized, :verify_policy_scoped, raise: false
-  before_action :verify_webhook_token
+  skip_before_action :authenticate_user!, raise: false
 
   def create
-    Array(params[:messages]).each do |message|
-      next if message[:from_me] || message[:source] == "api" # messages we sent ourselves
+    (params[:messages] || []).each do |message|
+      next if message[:source] == "api"
       next unless message[:type] == "text"
-      next if message[:chat_id].to_s.end_with?("@g.us")      # ignore group chats
+      next unless message[:chat_id].to_s.end_with?("@g.us") # groups only, no private chats
 
-      body = message.dig(:text, :body).to_s.strip
-      phone = message[:from].presence || message[:chat_id].to_s.split("@").first
-      next if body.blank? || phone.blank?
+      Message.create!(
+        wa_chat_id: message[:chat_id], # the group id, ends with @g.us
+        user_id: message[:from_name],
+        content: message.dig(:text, :body)
+      )
 
-      save_reply(phone, body)
+      caption = <<~TEXT
+        *🤖 Hi, I'm the bot!*
+
+        Here's what I can do:
+        - `/bot` say hello
+        - `/bot weather` get the forecast
+
+        > _Made with Rails by Le Wagon students_
+      TEXT
+
+      next unless message.dig(:text, :body).to_s.start_with?("/bot")
+
+      Whatsapp.send_text(message[:chat_id], "Hi, I'm the bot 👋")
+      Whatsapp.send_text(message[:chat_id], "*Hi*, I'm _stylish_ 👋")
+      Whatsapp.send_image(
+        message[:chat_id],
+        "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=800",
+        caption
+      )
     end
 
     head :ok
-  end
-
-  private
-
-  def save_reply(phone, body)
-    Contact.with_phone(phone).includes(:asker).find_each do |contact|
-      challenge = contact.challenges.order(created_at: :desc).first
-      next unless challenge
-
-      Message.create!(user: contact.asker, challenge: challenge, phone_number: phone, content: body)
-    end
-  end
-
-  def verify_webhook_token
-    secret = ENV["WHAPI_WEBHOOK_SECRET"].to_s
-    return if secret.present? && ActiveSupport::SecurityUtils.secure_compare(params[:token].to_s, secret)
-
-    head :unauthorized
   end
 end
