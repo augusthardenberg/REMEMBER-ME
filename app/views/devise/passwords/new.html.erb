@@ -1,18 +1,26 @@
-<h2>Forgot your password?</h2>
+<% content_for :hide_navbar, true %>
+<% content_for :title, "Reset password · Remember Me" %>
 
-<%= simple_form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :post }) do |f| %>
-  <%= f.error_notification %>
+<div class="rm-app rm-auth">
+  <%= render "devise/shared/auth_hero",
+        title: "Reset your password",
+        subtitle: "Enter your email and we'll send you a link to choose a new one." %>
 
-  <div class="form-inputs">
+  <%= simple_form_for(resource, as: resource_name, url: password_path(resource_name),
+                      html: { method: :post, class: "rm-auth__form" }) do |f| %>
+    <%= f.error_notification %>
+
     <%= f.input :email,
                 required: true,
                 autofocus: true,
-                input_html: { autocomplete: "email" } %>
-  </div>
+                input_html: { autocomplete: "email", inputmode: "email" } %>
 
-  <div class="form-actions">
-    <%= f.button :submit, "Send me password reset instructions" %>
-  </div>
-<% end %>
+    <%= f.button :submit, "Send reset link", class: "rm-auth__submit" %>
+  <% end %>
 
-<%= render "devise/shared/links" %>
+  <p class="rm-auth__switch">
+    Remembered it? <%= link_to "Log in", new_session_path(resource_name), class: "rm-auth__link" %>
+  </p>
+
+  <%= render "devise/shared/links" %>
+</div>

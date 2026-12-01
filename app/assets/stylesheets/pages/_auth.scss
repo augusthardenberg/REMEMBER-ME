@@ -1,0 +1,185 @@
+// RememberMe — Devise screens (log in, sign up, password reset)
+// Uses the tokens from pages/_home.scss and restyles simple_form's default (vertical) wrapper.
+
+.rm-auth {
+  padding-top: calc(env(safe-area-inset-top) + 32px);
+}
+
+// ---------- Header ----------
+.rm-auth__head { margin-bottom: 32px; }
+
+.rm-auth__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 40px;
+}
+
+.rm-auth__logo {
+  width: 40px;
+  height: 40px;
+  display: block;
+}
+
+.rm-auth__title {
+  font-family: $headers-font;
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin: 0 0 8px;
+}
+
+.rm-auth__subtitle {
+  color: var(--rm-muted);
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+// ---------- Form ----------
+.rm-auth__form {
+  .form-label {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--rm-ink);
+    margin-bottom: 6px;
+    abbr { display: none; } // every field here is required
+  }
+
+  .form-control {
+    height: 50px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1px solid var(--rm-border);
+    background: var(--rm-surface);
+    color: var(--rm-ink);
+    font-size: 16px; // 16px stops iOS from zooming on focus
+
+    &:focus {
+      border-color: var(--rm-ink);
+      box-shadow: none;
+    }
+    &.is-invalid {
+      border-color: #C8412B;
+      background-image: none;
+    }
+  }
+
+  .form-text {
+    color: var(--rm-muted);
+    font-size: 13px;
+    margin-top: 6px;
+  }
+
+  .invalid-feedback {
+    color: #C8412B;
+    font-size: 13px;
+    margin-top: 6px;
+  }
+
+  .mb-3 { margin-bottom: 20px !important; }
+}
+
+// "Show / Hide" sits on the label line, right-aligned
+.rm-auth__password { position: relative; }
+
+.rm-auth__show {
+  position: absolute;
+  top: -10px;
+  right: -8px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--rm-muted);
+  font-size: 13px;
+  font-weight: 700;
+
+  &:hover { color: var(--rm-ink); }
+  &:focus-visible { outline: 2px solid var(--rm-accent); outline-offset: -6px; border-radius: 8px; }
+}
+
+// "Keep me logged in" + "Forgot password?"
+.rm-auth__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -4px 0 24px;
+}
+
+.rm-auth__check {
+  margin: 0 !important;
+
+  .form-check { margin: 0; min-height: 0; }
+  .form-check-input {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    border-color: #CFC6B8;
+    cursor: pointer;
+    &:checked { background-color: var(--rm-ink); border-color: var(--rm-ink); }
+    &:focus { box-shadow: none; outline: 2px solid var(--rm-accent); outline-offset: 2px; }
+  }
+  .form-check-label { font-size: 14px; cursor: pointer; }
+}
+
+.rm-auth__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--rm-ink);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  &:hover { color: var(--rm-accent); }
+}
+
+.rm-auth__submit {
+  // simple_form adds Bootstrap's .btn: keep its pressed state on-brand
+  --bs-btn-active-bg: #000;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-border-color: transparent;
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--rm-ink);
+  color: #fff;
+  font-weight: 700;
+  font-size: 16px;
+
+  &:hover { background: #000; color: #fff; }
+  &:focus-visible { outline: 3px solid var(--rm-accent); outline-offset: 3px; }
+}
+
+.rm-auth__switch {
+  margin: 24px 0 0;
+  text-align: center;
+  color: var(--rm-muted);
+  font-size: 14px;
+}
+
+// Error box from f.error_notification / token errors
+.rm-auth .alert-danger,
+.rm-auth__error {
+  display: block;
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: #FBE3DE;
+  color: #8E2B1A;
+  font-size: 14px;
+}
+
+.rm-auth__links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
