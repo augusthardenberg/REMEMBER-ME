@@ -12,8 +12,9 @@ class ProfilesController < ApplicationController
     saved = if sensitive_change?
               # Changing email or password requires the current password (Devise)
               @user.update_with_password(profile_params)
+              @user.update(profile_params.slice(:photo))
             else
-              @user.update(profile_params.slice(:name))
+              @user.update(profile_params.slice(:name, :photo))
             end
 
     if saved
@@ -37,7 +38,7 @@ class ProfilesController < ApplicationController
   end
 
   def profile_params
-    params.require(:user).permit(:name, :email, :password, :password_confirmation, :current_password)
+    params.require(:user).permit(:name, :email, :password, :password_confirmation, :current_password, :photo)
   end
 
   def sensitive_change?

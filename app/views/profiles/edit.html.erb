@@ -29,6 +29,11 @@
       </div>
 
       <div class="rm-field">
+        <%= f.label :photo, "Photo", class: "rm-field__label" %>
+        <%= f.file_field :photo, class: "rm-input", accept: "image/*" %>
+      </div>
+
+      <div class="rm-field">
         <%= f.label :email, "Email", class: "rm-field__label" %>
         <%= f.email_field :email, class: "rm-input", required: true, autocomplete: "email" %>
       </div>

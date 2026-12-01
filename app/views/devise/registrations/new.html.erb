@@ -10,6 +10,8 @@
                       html: { class: "rm-auth__form" }) do |f| %>
     <%= f.error_notification %>
 
+    <%= f.input :photo, as: :file, label: "Profile photo" %>
+
     <%= f.input :email,
                 required: true,
                 autofocus: true,
