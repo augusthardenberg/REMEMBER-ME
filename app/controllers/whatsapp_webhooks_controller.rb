@@ -3,14 +3,17 @@ class WhatsappWebhooksController < ApplicationController
   skip_before_action :authenticate_user!, raise: false
 
   def create
+    authorize Whatsapp.new
     (params[:messages] || []).each do |message|
       next if message[:source] == "api"
       next unless message[:type] == "text"
       next unless message[:chat_id].to_s.end_with?("@g.us") # groups only, no private chats
 
+      whatsapp_name = message[:from_name]
+
       Message.create!(
         wa_chat_id: message[:chat_id], # the group id, ends with @g.us
-        user_id: message[:from_name],
+        user_id: User.find_by(name: whatsapp_name) || User.first,
         content: message.dig(:text, :body)
       )
 
