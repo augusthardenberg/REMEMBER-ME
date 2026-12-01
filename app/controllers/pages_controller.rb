@@ -5,7 +5,11 @@ class PagesController < ApplicationController
     authenticate_user!
 
     @streak = calculate_streak
-    @current_challenge = current_user.challenges.where.not(status: "completed").last
+    @current_challenge = current_user.challenges
+                                     .includes(:contact)
+                                     .where.not(status: "completed")
+                                     .order(:created_at)
+                                     .last
   end
 
   private
