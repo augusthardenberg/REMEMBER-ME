@@ -47,7 +47,7 @@ class ChallengesController < ApplicationController
   end
 
   def pick_contact
-    pool = current_user.contacts.to_a.flat_map {|c| c.favourite ? [c] * 3 : [c]}
+    pool = current_user.contacts.to_a.flat_map { |c| [c] * c.roulette_weight }
     pool.sample
   end
 end

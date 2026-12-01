@@ -1,17 +1,20 @@
-
+<%# Bottom navigation bar — fill in the paths below %>
+<% home_path_link     = "#" %>
+<% memories_path_link = "#" %>
+<% profile_path_link  = profile_path %>
 
 <nav class="bottom-nav" aria-label="Main navigation">
-  <%= root_link, class: "bottom-nav__link bottom-nav__link--logo #{'is-active' if current_page?(home_path_link)}" do %>
+  <%= link_to root_path, class: "bottom-nav__link bottom-nav__link--logo #{'is-active' if current_page?(root_path)}" do %>
     <%= pixel_icon :logo %>
     <span class="bottom-nav__label">Home</span>
   <% end %>
 
-  <%= link_to "#", class: "bottom-nav__link #{'is-active' if current_page?(memories_path_link)}" do %>
+  <%= link_to "#", class: "bottom-nav__link" do %>
     <%= pixel_icon :memories %>
     <span class="bottom-nav__label">Memories</span>
   <% end %>
 
-  <%= link_to "#", class: "bottom-nav__link #{'is-active' if current_page?(profile_path_link)}" do %>
+  <%= link_to profile_path, class: "bottom-nav__link #{'is-active' if current_page?(profile_path)}" do %>
     <%= pixel_icon :profile %>
     <span class="bottom-nav__label">Profile</span>
   <% end %>
