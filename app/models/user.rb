@@ -23,4 +23,5 @@ class User < ApplicationRecord
     end
     streak
   end
+  has_one_attached :photo
 end

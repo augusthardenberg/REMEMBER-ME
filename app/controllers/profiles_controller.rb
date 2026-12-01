@@ -1,8 +1,9 @@
 class ProfilesController < ApplicationController
   before_action :set_user
-  before_action :set_contacts, only: :show
 
   def show
+    @contacts_count = current_user.contacts.count
+    @favourites_count = current_user.contacts.where(favourite: true).count
     authorize @user, policy_class: ProfilePolicy
   end
 
@@ -15,8 +16,9 @@ class ProfilesController < ApplicationController
     saved = if sensitive_change?
               # Changing email or password requires the current password (Devise)
               @user.update_with_password(profile_params)
+              @user.update(profile_params.slice(:photo))
             else
-              @user.update(profile_params.slice(:name))
+              @user.update(profile_params.slice(:name, :photo))
             end
 
     if saved
@@ -33,14 +35,8 @@ class ProfilesController < ApplicationController
     @user = current_user
   end
 
-  def set_contacts
-    @contacts = current_user.contacts.order(favourite: :desc, first_name: :asc).to_a
-    @total_weight = @contacts.sum(&:roulette_weight)
-    @completed_count = current_user.challenges.where(status: "completed").count
-  end
-
   def profile_params
-    params.require(:user).permit(:name, :email, :password, :password_confirmation, :current_password)
+    params.require(:user).permit(:name, :email, :password, :password_confirmation, :current_password, :photo)
   end
 
   def sensitive_change?

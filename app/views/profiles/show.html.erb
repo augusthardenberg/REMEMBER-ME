@@ -1,15 +1,14 @@
 <% content_for :title, "Profile · Remember Me" %>
 
-<% content_for :header_action do %>
-  <%= link_to edit_profile_path, class: "rm-back", aria: { label: "Account settings" } do %>
-    <i class="fa-solid fa-gear" aria-hidden="true"></i>
-  <% end %>
-<% end %>
-
 <%# Identity %>
 <section class="rm-profile">
   <div class="rm-avatar rm-avatar--lg" aria-hidden="true">
-    <%= initials(@user.name.presence || display_name(@user)) %>
+    <% if @user.photo.attached? %>
+      <%= cl_image_tag @user.photo.key, width: 144, height: 144, crop: :fill, gravity: :face,
+                        alt: "", class: "rm-avatar__image" %>
+    <% else %>
+      <div class="rm-avatar__placeholder">📷</div>
+    <% end %>
   </div>
   <div class="rm-profile__id">
     <h2 class="rm-greeting__title"><%= @user.name_in_database.presence || display_name(@user) %></h2>
@@ -18,74 +17,28 @@
   </div>
 </section>
 
-<div class="rm-stats rm-stats--3">
-  <div class="rm-stat">
-    <div class="rm-stat__value"><%= @contacts.size %></div>
-    <div class="rm-stat__label">Contacts</div>
-  </div>
-  <div class="rm-stat">
-    <div class="rm-stat__value"><%= @contacts.count(&:favourite?) %></div>
-    <div class="rm-stat__label">Favourites</div>
-  </div>
-  <div class="rm-stat">
-    <div class="rm-stat__value"><%= @completed_count %></div>
-    <div class="rm-stat__label">Completed</div>
-  </div>
-</div>
-
-<%# Contact preferences %>
-<section class="rm-section">
-  <h3 class="rm-section-title">Roulette preferences</h3>
-  <p class="rm-section-sub">
-    Star your favourite people — they're <strong><%= Contact::FAVOURITE_WEIGHT %>× more likely</strong>
-    to be picked for your daily challenge.
-  </p>
-
-  <%= turbo_frame_tag "profile_contacts" do %>
-    <% if @contacts.empty? %>
-      <div class="rm-card rm-empty">
-        <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
-        <p>No contacts yet. Add the people you'd like to keep in touch with.</p>
-        <%= link_to "Add a contact", new_contact_path, class: "rm-btn is-active", data: { turbo_frame: "_top" } %>
-      </div>
-    <% else %>
-      <ul class="rm-card rm-contacts">
-        <% @contacts.each do |contact| %>
-          <% chance = (contact.roulette_weight * 100.0 / @total_weight).round %>
-          <li class="rm-contact <%= "is-favourite" if contact.favourite? %>">
-            <span class="rm-avatar" aria-hidden="true"><%= initials(contact.full_name) %></span>
-
-            <div class="rm-contact__body">
-              <span class="rm-contact__name"><%= contact.full_name.presence || "Unnamed contact" %></span>
-              <span class="rm-contact__odds">
-                <%= chance %>% chance per spin
-                <% if contact.favourite? %><span class="rm-badge"><%= Contact::FAVOURITE_WEIGHT %>×</span><% end %>
-              </span>
-              <span class="rm-meter" aria-hidden="true"><span style="width: <%= chance %>%"></span></span>
-            </div>
-
-            <%= link_to edit_contact_path(contact), class: "rm-icon-btn", data: { turbo_frame: "_top" },
-                  aria: { label: "Edit #{contact.full_name}" } do %>
-              <i class="fa-solid fa-pen" aria-hidden="true"></i>
-            <% end %>
-
-            <%= button_to favourite_contact_path(contact), method: :patch,
-                  class: "rm-icon-btn rm-fav",
-                  form: { class: "rm-contact__form" },
-                  aria: { pressed: contact.favourite?,
-                          label: "#{contact.favourite? ? 'Remove' : 'Add'} #{contact.full_name} #{contact.favourite? ? 'from' : 'to'} favourites" } do %>
-              <i class="<%= contact.favourite? ? "fa-solid" : "fa-regular" %> fa-star" aria-hidden="true"></i>
-            <% end %>
-          </li>
-        <% end %>
-      </ul>
-      <%= link_to new_contact_path, class: "rm-link", data: { turbo_frame: "_top" } do %>
-        <i class="fa-solid fa-plus" aria-hidden="true"></i> Add a contact
-      <% end %>
-    <% end %>
+<nav class="rm-card rm-menu" aria-label="Profile">
+  <%= link_to contacts_path, class: "rm-menu__item" do %>
+    <span class="rm-stat__icon" aria-hidden="true"><i class="fa-solid fa-address-book"></i></span>
+    <span class="rm-menu__text">
+      <span class="rm-menu__title">Contacts</span>
+      <span class="rm-menu__sub">
+        <%= pluralize(@contacts_count, "person", plural: "people") %> · <%= pluralize(@favourites_count, "favourite") %>
+      </span>
+    </span>
+    <i class="fa-solid fa-chevron-right rm-menu__chevron" aria-hidden="true"></i>
   <% end %>
-</section>
+
+  <%= link_to edit_profile_path, class: "rm-menu__item" do %>
+    <span class="rm-stat__icon" aria-hidden="true"><i class="fa-solid fa-gear"></i></span>
+    <span class="rm-menu__text">
+      <span class="rm-menu__title">Account Settings</span>
+      <span class="rm-menu__sub">Name, email and password</span>
+    </span>
+    <i class="fa-solid fa-chevron-right rm-menu__chevron" aria-hidden="true"></i>
+  <% end %>
+</nav>
 
 <footer class="rm-footer">
-  <%= link_to "Log out", destroy_user_session_path, data: { turbo_method: :delete } %>
+<%= link_to "Log out", destroy_user_session_path, data: { turbo_method: :delete } %>
 </footer>

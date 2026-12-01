@@ -1,8 +1,8 @@
 <% content_for :hide_navbar, true %>
 <% contact = @challenge.contact %>
 <% method_info = {
-     "call"    => { icon: "phone",   label: "Give them a call",   tip: "Hearing a voice beats any text. Pick a calm moment and just say hi.", href: (contact.phone_number.present? ? "tel:#{contact.phone_number}" : nil), cta: "Call #{contact.first_name}" },
-     "message" => { icon: "comment", label: "Send a message",     tip: "Keep it short and personal — mention something you shared together.", href: (contact.phone_number.present? ? "sms:#{contact.phone_number}" : nil), cta: "Message #{contact.first_name}" },
+     "call"    => { icon: "phone",   label: "Give them a call",   tip: "Hearing a voice beats any text. Pick a calm moment and just say hi.", cta: "Call #{contact.first_name}" },
+     "message" => { icon: "comment", label: "Send a message",     tip: "Keep it short and personal — mention something you shared together.", cta: "Message #{contact.first_name}" },
      "meet"    => { icon: "mug-hot", label: "Meet up in person",  tip: "Suggest a coffee or a walk this week, and propose a concrete day.",   href: nil, cta: nil }
    }.fetch(@challenge.category.to_s, { icon: "star", label: "Reach out your way", tip: "Any way you choose to reconnect counts.", href: nil, cta: nil }) %>
 <% status_label = { "created" => "New", "started" => "In progress", "completed" => "Completed" }.fetch(@challenge.status.to_s, @challenge.status.to_s.humanize.presence || "New") %>
