@@ -3,9 +3,6 @@
 <div class="rm-app">
   <header class="rm-header">
     <h1 class="rm-logo">Remember<span>Me</span></h1>
-    <%= link_to edit_profile_path, class: "rm-back", aria: { label: "Account settings" } do %>
-      <i class="fa-solid fa-gear" aria-hidden="true"></i>
-    <% end %>
   </header>
 
   <%# Identity %>
@@ -28,6 +25,15 @@
         <span class="rm-menu__sub">
           <%= pluralize(@contacts_count, "person", plural: "people") %> · <%= pluralize(@favourites_count, "favourite") %>
         </span>
+      </span>
+      <i class="fa-solid fa-chevron-right rm-menu__chevron" aria-hidden="true"></i>
+    <% end %>
+
+    <%= link_to edit_profile_path, class: "rm-menu__item" do %>
+      <span class="rm-stat__icon" aria-hidden="true"><i class="fa-solid fa-gear"></i></span>
+      <span class="rm-menu__text">
+        <span class="rm-menu__title">Account Settings</span>
+        <span class="rm-menu__sub">Name, email and password</span>
       </span>
       <i class="fa-solid fa-chevron-right rm-menu__chevron" aria-hidden="true"></i>
     <% end %>
