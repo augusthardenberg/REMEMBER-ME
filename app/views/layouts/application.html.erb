@@ -3,7 +3,6 @@
   <head>
     <title><%= content_for(:title) || "Remember Me" %></title>
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover">
-    <meta name="theme-color" content="#FAF7F2">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="Remember Me">
     <meta name="mobile-web-app-capable" content="yes">
@@ -25,7 +24,7 @@
   </head>
 
   <body>
-<%= render "shared/flashes" %>
+    <%= render "shared/flashes" %>
 
     <%= yield %>
     <%= render "shared/navbar" %>
