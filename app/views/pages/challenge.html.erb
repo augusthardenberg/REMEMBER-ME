@@ -1,15 +1,12 @@
 <% content_for :hide_navbar, true %>
 
-<div class="rm-app">
-  <header class="rm-header">
-    <%= link_to root_path, class: "rm-back", aria: { label: "Back to home" } do %>
-      <i class="fa-solid fa-arrow-left"></i>
-    <% end %>
-    <h1 class="rm-logo">Remember<span>Me</span></h1>
-  </header>
+<header class="rm-header">
+  <%= link_to root_path, class: "rm-back", aria: { label: "Back to home" } do %>
+    <i class="fa-solid fa-arrow-left"></i>
+  <% end %>
+</header>
 
-  <section class="rm-card">
-    <h3 class="rm-challenge__title">Today's challenge</h3>
-    <p class="rm-greeting__sub">Coming soon.</p>
-  </section>
-</div>
+<section class="rm-card">
+  <h3 class="rm-challenge__title">Today's challenge</h3>
+  <p class="rm-greeting__sub">Coming soon.</p>
+</section>
