@@ -1,5 +1,5 @@
 class ContactsController < ApplicationController
-  before_action :set_contact, only: [:edit, :update, :favourite]
+  before_action :set_contact, only: %i[edit update favourite]
 
   def index
     @contacts = current_user.contacts.order(favourite: :desc, first_name: :asc)
@@ -36,6 +36,7 @@ class ContactsController < ApplicationController
   end
 
   private
+
   def set_contact
     @contact = current_user.contacts.find(params[:id])
   end
