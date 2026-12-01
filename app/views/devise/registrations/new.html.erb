@@ -1,25 +1,35 @@
-<h2>Sign up</h2>
+<% content_for :hide_navbar, true %>
+<% content_for :title, "Sign up · Remember Me" %>
 
-<%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
-  <%= f.error_notification %>
+<div class="rm-app rm-auth">
+  <%= render "devise/shared/auth_hero",
+        title: "Create your account",
+        subtitle: "A small nudge every day to get back in touch with people you care about." %>
 
-  <div class="form-inputs">
+  <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name),
+                      html: { class: "rm-auth__form" }) do |f| %>
+    <%= f.error_notification %>
+
     <%= f.input :email,
                 required: true,
                 autofocus: true,
-                input_html: { autocomplete: "email" }%>
-    <%= f.input :password,
-                required: true,
-                hint: ("#{@minimum_password_length} characters minimum" if @minimum_password_length),
-                input_html: { autocomplete: "new-password" } %>
-    <%= f.input :password_confirmation,
-                required: true,
-                input_html: { autocomplete: "new-password" } %>
-  </div>
+                input_html: { autocomplete: "email", inputmode: "email" } %>
 
-  <div class="form-actions">
-    <%= f.button :submit, "Sign up" %>
-  </div>
-<% end %>
+    <%= render "devise/shared/password_field",
+               f: f, field: :password, label: "Password",
+               autocomplete: "new-password",
+               hint: ("At least #{@minimum_password_length} characters" if @minimum_password_length) %>
 
-<%= render "devise/shared/links" %>
+    <%= render "devise/shared/password_field",
+               f: f, field: :password_confirmation, label: "Repeat password",
+               autocomplete: "new-password" %>
+
+    <%= f.button :submit, "Sign up", class: "rm-auth__submit" %>
+  <% end %>
+
+  <p class="rm-auth__switch">
+    Already have an account? <%= link_to "Log in", new_session_path(resource_name), class: "rm-auth__link" %>
+  </p>
+
+  <%= render "devise/shared/links" %>
+</div>

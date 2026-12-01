@@ -1,20 +1,38 @@
-<h2>Log in</h2>
+<% content_for :hide_navbar, true %>
+<% content_for :title, "Log in · Remember Me" %>
 
-<%= simple_form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
-  <div class="form-inputs">
+<div class="rm-app rm-auth">
+  <%= render "devise/shared/auth_hero",
+        title: "Log in",
+        subtitle: "Good to see you again." %>
+
+  <%= simple_form_for(resource, as: resource_name, url: session_path(resource_name),
+                      html: { class: "rm-auth__form" }) do |f| %>
     <%= f.input :email,
                 required: false,
                 autofocus: true,
-                input_html: { autocomplete: "email" } %>
-    <%= f.input :password,
-                required: false,
-                input_html: { autocomplete: "current-password" } %>
-    <%= f.input :remember_me, as: :boolean if devise_mapping.rememberable? %>
-  </div>
+                input_html: { autocomplete: "email", inputmode: "email" } %>
 
-  <div class="form-actions">
-    <%= f.button :submit, "Log in" %>
-  </div>
-<% end %>
+    <%= render "devise/shared/password_field",
+               f: f, field: :password, label: "Password",
+               autocomplete: "current-password" %>
 
-<%= render "devise/shared/links" %>
+    <div class="rm-auth__row">
+      <% if devise_mapping.rememberable? %>
+        <%= f.input :remember_me, as: :boolean, label: "Keep me logged in",
+                    wrapper_html: { class: "rm-auth__check" } %>
+      <% end %>
+      <% if devise_mapping.recoverable? %>
+        <%= link_to "Forgot password?", new_password_path(resource_name), class: "rm-auth__link" %>
+      <% end %>
+    </div>
+
+    <%= f.button :submit, "Log in", class: "rm-auth__submit" %>
+  <% end %>
+
+  <p class="rm-auth__switch">
+    New here? <%= link_to "Create an account", new_registration_path(resource_name), class: "rm-auth__link" %>
+  </p>
+
+  <%= render "devise/shared/links" %>
+</div>
