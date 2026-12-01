@@ -1,5 +1,5 @@
 class ChallengesController < ApplicationController
-  before_action :set_challenge, only: [:show, :update]
+  before_action :set_challenge, only: %i[show update]
 
   # Memories page
   def index
@@ -10,6 +10,8 @@ class ChallengesController < ApplicationController
   end
 
   def show
+    @challenge = current_user.challenges.find(params[:id])
+    @current_challenge = @challenge
   end
 
   def create
@@ -40,6 +42,7 @@ class ChallengesController < ApplicationController
   end
 
   private
+
   def set_challenge
     @challenge = current_user.challenges.find(params[:id])
   end
