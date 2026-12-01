@@ -8,6 +8,15 @@ class Contact < ApplicationRecord
 
   validates :first_name, presence: true
 
+  # Finds contacts whose saved number matches an incoming WhatsApp number.
+  # Compares digits only, so "+351 912 345 678" matches "351912345678", and a number
+  # saved without the country code ("912 345 678") still matches by its ending.
+  scope :with_phone, ->(number) {
+    digits = number.to_s.gsub(/\D/, "")
+    saved = "regexp_replace(contacts.phone_number, '\\D', '', 'g')"
+    where("length(#{saved}) >= 8 AND ? LIKE '%' || #{saved}", digits)
+  }
+
   def full_name
     [first_name, last_name].compact_blank.join(" ")
   end
