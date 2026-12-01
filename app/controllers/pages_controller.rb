@@ -2,7 +2,7 @@ class PagesController < ApplicationController
   skip_before_action :authenticate_user!, only: [:home]
 
   def home
-    return unless user_signed_in?
+    authenticate_user!
 
     @streak = calculate_streak
     @current_challenge = current_user.challenges.where.not(status: "completed").last
