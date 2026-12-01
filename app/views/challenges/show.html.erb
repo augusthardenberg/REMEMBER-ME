@@ -1,0 +1,76 @@
+<% content_for :hide_navbar, true %>
+<% contact = @challenge.contact %>
+<% method_info = {
+     "call"    => { icon: "phone",   label: "Give them a call",   tip: "Hearing a voice beats any text. Pick a calm moment and just say hi.", href: (contact.phone_number.present? ? "tel:#{contact.phone_number}" : nil), cta: "Call #{contact.first_name}" },
+     "message" => { icon: "comment", label: "Send a message",     tip: "Keep it short and personal — mention something you shared together.", href: (contact.phone_number.present? ? "sms:#{contact.phone_number}" : nil), cta: "Message #{contact.first_name}" },
+     "meet"    => { icon: "mug-hot", label: "Meet up in person",  tip: "Suggest a coffee or a walk this week, and propose a concrete day.",   href: nil, cta: nil }
+   }.fetch(@challenge.category.to_s, { icon: "star", label: "Reach out your way", tip: "Any way you choose to reconnect counts.", href: nil, cta: nil }) %>
+<% status_label = { "created" => "New", "started" => "In progress", "completed" => "Completed" }.fetch(@challenge.status.to_s, @challenge.status.to_s.humanize.presence || "New") %>
+
+<div class="rm-app">
+  <header class="rm-header">
+    <%= link_to root_path, class: "rm-back", aria: { label: "Back to home" } do %>
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+    <% end %>
+    <h1 class="rm-logo">Remember<span>Me</span></h1>
+  </header>
+
+  <section class="rm-greeting">
+    <p class="rm-greeting__eyebrow"><%= Date.current.strftime("%A, %-d %B") %></p>
+    <h2 class="rm-greeting__title">Your challenge with <%= contact.first_name %></h2>
+    <p class="rm-greeting__sub">Scratch the card to find out what you'll do today.</p>
+  </section>
+
+  <section class="rm-card rm-challenge" data-controller="scratch">
+    <div class="rm-person">
+      <img src="https://i.pravatar.cc/200?u=contact-<%= contact.id %>"
+           alt="<%= contact.full_name %>"
+           class="rm-person__photo">
+      <div class="rm-person__body">
+        <span class="rm-person__name"><%= contact.full_name %></span>
+        <span class="rm-status rm-status--<%= @challenge.status.presence || "created" %>">
+          <span class="rm-status__dot" aria-hidden="true"></span><%= status_label %>
+        </span>
+      </div>
+    </div>
+
+    <div class="rm-scratch" data-scratch-target="card">
+      <div class="rm-scratch__prize" data-scratch-target="prize" aria-hidden="true">
+        <span class="rm-scratch__icon"><i class="fa-solid fa-<%= method_info[:icon] %>" aria-hidden="true"></i></span>
+        <span class="rm-scratch__method"><%= method_info[:label] %></span>
+        <p class="rm-scratch__content"><%= @challenge.content.presence || "Reconnect with #{contact.first_name} today." %></p>
+        <p class="rm-scratch__tip"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i> <%= method_info[:tip] %></p>
+      </div>
+      <canvas class="rm-scratch__foil"
+              data-scratch-target="canvas"
+              data-action="pointerdown->scratch#start pointermove->scratch#move pointerup->scratch#end pointercancel->scratch#end pointerleave->scratch#end"
+              role="img"
+              aria-label="Scratch card covering today's challenge"></canvas>
+    </div>
+
+    <div class="rm-scratch__progress" aria-hidden="true">
+      <span class="rm-scratch__bar" data-scratch-target="bar"></span>
+    </div>
+
+    <button type="button" class="rm-link-btn" data-scratch-target="skip" data-action="scratch#revealNow">
+      Reveal without scratching
+    </button>
+
+    <div class="rm-scratch__actions" data-scratch-target="actions" hidden>
+      <% if method_info[:href] %>
+        <%= link_to method_info[:href], class: "rm-btn is-active" do %>
+          <i class="fa-solid fa-<%= method_info[:icon] %>" aria-hidden="true"></i> <%= method_info[:cta] %>
+        <% end %>
+      <% end %>
+      <% unless @challenge.completed? %>
+        <%= button_to challenge_path(@challenge),
+              method: :patch,
+              params: { challenge: { status: "completed" } },
+              class: "rm-btn rm-btn--ghost is-active",
+              form_class: "rm-scratch__form" do %>
+          <i class="fa-solid fa-check" aria-hidden="true"></i> Mark as done
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+</div>
