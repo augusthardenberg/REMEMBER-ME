@@ -3,12 +3,15 @@ class ProfilesController < ApplicationController
   before_action :set_contacts, only: :show
 
   def show
+    authorize @user, policy_class: ProfilePolicy
   end
 
   def edit
+    authorize @user, policy_class: ProfilePolicy
   end
 
   def update
+    authorize @user, policy_class: ProfilePolicy
     saved = if sensitive_change?
               # Changing email or password requires the current password (Devise)
               @user.update_with_password(profile_params)
