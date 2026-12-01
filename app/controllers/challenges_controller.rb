@@ -1,13 +1,17 @@
 class ChallengesController < ApplicationController
   before_action :set_challenge, only: %i[show update]
 
+  # Memories page
   def index
-    @challenges = current_user.challenges
-                              .where(status: "completed")
-                              .order(updated_at: :desc)
+    @challenges = current_user.challenges.includes(:contact).order(created_at: :desc)
+    completed = current_user.challenges.completed
+    @completed_count = completed.count
+    @reconnected_count = completed.distinct.count(:contact_id)
   end
 
   def show
+    @challenge = current_user.challenges.find(params[:id])
+    @current_challenge = @challenge
   end
 
   def create
@@ -17,7 +21,7 @@ class ChallengesController < ApplicationController
       return
     end
 
-    @challenge = Challenge.new(contact: contact, status: "pending")
+    @challenge = Challenge.new(contact: contact, status: "created")
     if @challenge.save
       redirect_to challenge_path(@challenge)
     else

@@ -5,7 +5,14 @@ class PagesController < ApplicationController
     authenticate_user!
 
     @streak = calculate_streak
-    @current_challenge = current_user.challenges.where.not(status: "completed").last
+    @current_challenge = current_user.challenges
+                                     .includes(:contact)
+                                     .where.not(status: "completed")
+                                     .order(:created_at)
+                                     .last
+    completed = current_user.challenges.completed
+    @completed_count = completed.count
+    @reconnected_count = completed.distinct.count(:contact_id)
   end
 
   private
