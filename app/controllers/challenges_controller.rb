@@ -1,18 +1,20 @@
 class ChallengesController < ApplicationController
-  before_action :set_challenge, only: [:show, :update]
+  before_action :set_challenge, only: %i[show update]
 
   # Memories page
   def index
-    @challenges = current_user.challenges.includes(:contact).order(created_at: :desc)
+    @challenges = policy_scope(Challenge).includes(:contact).order(created_at: :desc)
     completed = current_user.challenges.completed
     @completed_count = completed.count
     @reconnected_count = completed.distinct.count(:contact_id)
   end
 
   def show
+    @current_challenge = @challenge
   end
 
   def create
+    authorize Challenge
     contact = pick_contact
     if contact.nil?
       redirect_to new_contact_path, alert: "Add contacts first!"
@@ -40,8 +42,10 @@ class ChallengesController < ApplicationController
   end
 
   private
+
   def set_challenge
-    @challenge = current_user.challenges.find(params[:id])
+    @challenge = policy_scope(Challenge).find(params[:id])
+    authorize @challenge
   end
 
   def challenge_params
