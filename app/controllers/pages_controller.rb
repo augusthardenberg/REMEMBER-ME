@@ -8,10 +8,6 @@ class PagesController < ApplicationController
     @current_challenge = current_user.challenges.where.not(status: "completed").last
   end
 
-  def profile
-    @user = current_user
-  end
-
   private
 
   def calculate_streak

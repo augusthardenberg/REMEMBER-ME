@@ -1,5 +1,5 @@
 class ContactsController < ApplicationController
-  before_action :set_contact, only: [:edit, :update]
+  before_action :set_contact, only: [:edit, :update, :favourite]
 
   def index
     @contacts = current_user.contacts.order(favourite: :desc, first_name: :asc)
@@ -28,6 +28,11 @@ class ContactsController < ApplicationController
     else
       render :edit, status: :unprocessable_entity
     end
+  end
+
+  def favourite
+    @contact.update(favourite: !@contact.favourite?)
+    redirect_back_or_to contacts_path
   end
 
   private
