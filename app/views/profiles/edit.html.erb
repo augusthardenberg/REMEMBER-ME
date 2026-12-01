@@ -1,69 +1,67 @@
 <% content_for :title, "Account settings · Remember Me" %>
 
-<div class="rm-app">
-  <header class="rm-header">
-    <%= link_to profile_path, class: "rm-back", aria: { label: "Back to profile" } do %>
-      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+<% content_for :header_action do %>
+  <%= link_to profile_path, class: "rm-back", aria: { label: "Back to profile" } do %>
+    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+  <% end %>
+<% end %>
+
+<section class="rm-greeting">
+  <h2 class="rm-greeting__title">Account settings</h2>
+  <p class="rm-greeting__sub">Update your details or change your password.</p>
+</section>
+
+<section class="rm-section">
+  <%= form_with model: @user, url: profile_path, method: :patch, class: "rm-card rm-form" do |f| %>
+    <% if @user.errors.any? %>
+      <div class="rm-form__errors" role="alert">
+        <% @user.errors.full_messages.each do |message| %>
+          <p><%= message %></p>
+        <% end %>
+      </div>
     <% end %>
-  </header>
 
-  <section class="rm-greeting">
-    <h2 class="rm-greeting__title">Account settings</h2>
-    <p class="rm-greeting__sub">Update your details or change your password.</p>
-  </section>
+    <div class="rm-field">
+      <%= f.label :name, "Name", class: "rm-field__label" %>
+      <%= f.text_field :name, class: "rm-input", placeholder: "How should we call you?", autocomplete: "name" %>
+    </div>
 
-  <section class="rm-section">
-    <%= form_with model: @user, url: profile_path, method: :patch, class: "rm-card rm-form" do |f| %>
-      <% if @user.errors.any? %>
-        <div class="rm-form__errors" role="alert">
-          <% @user.errors.full_messages.each do |message| %>
-            <p><%= message %></p>
-          <% end %>
-        </div>
-      <% end %>
+    <div class="rm-field">
+      <%= f.label :photo, "Photo", class: "rm-field__label" %>
+      <%= f.file_field :photo, class: "rm-input", accept: "image/*" %>
+    </div>
 
+    <div class="rm-field">
+      <%= f.label :email, "Email", class: "rm-field__label" %>
+      <%= f.email_field :email, class: "rm-input", required: true, autocomplete: "email" %>
+    </div>
+
+    <details class="rm-disclosure" <%= "open" if @user.errors.include?(:password) || @user.errors.include?(:password_confirmation) %>>
+      <summary>Change password</summary>
       <div class="rm-field">
-        <%= f.label :name, "Name", class: "rm-field__label" %>
-        <%= f.text_field :name, class: "rm-input", placeholder: "How should we call you?", autocomplete: "name" %>
+        <%= f.label :password, "New password", class: "rm-field__label" %>
+        <%= f.password_field :password, class: "rm-input", autocomplete: "new-password" %>
       </div>
-
       <div class="rm-field">
-        <%= f.label :photo, "Photo", class: "rm-field__label" %>
-        <%= f.file_field :photo, class: "rm-input", accept: "image/*" %>
+        <%= f.label :password_confirmation, "Confirm new password", class: "rm-field__label" %>
+        <%= f.password_field :password_confirmation, class: "rm-input", autocomplete: "new-password" %>
       </div>
+    </details>
 
-      <div class="rm-field">
-        <%= f.label :email, "Email", class: "rm-field__label" %>
-        <%= f.email_field :email, class: "rm-input", required: true, autocomplete: "email" %>
-      </div>
+    <div class="rm-field">
+      <%= f.label :current_password, "Current password", class: "rm-field__label" %>
+      <%= f.password_field :current_password, class: "rm-input", autocomplete: "current-password" %>
+      <p class="rm-field__hint">Only needed if you change your email or password.</p>
+    </div>
 
-      <details class="rm-disclosure" <%= "open" if @user.errors.include?(:password) || @user.errors.include?(:password_confirmation) %>>
-        <summary>Change password</summary>
-        <div class="rm-field">
-          <%= f.label :password, "New password", class: "rm-field__label" %>
-          <%= f.password_field :password, class: "rm-input", autocomplete: "new-password" %>
-        </div>
-        <div class="rm-field">
-          <%= f.label :password_confirmation, "Confirm new password", class: "rm-field__label" %>
-          <%= f.password_field :password_confirmation, class: "rm-input", autocomplete: "new-password" %>
-        </div>
-      </details>
-
-      <div class="rm-field">
-        <%= f.label :current_password, "Current password", class: "rm-field__label" %>
-        <%= f.password_field :current_password, class: "rm-input", autocomplete: "current-password" %>
-        <p class="rm-field__hint">Only needed if you change your email or password.</p>
-      </div>
-
-      <%= f.button class: "rm-btn is-active" do %>
-        Save changes <i class="fa-solid fa-check" aria-hidden="true"></i>
-      <% end %>
+    <%= f.button class: "rm-btn is-active" do %>
+      Save changes <i class="fa-solid fa-check" aria-hidden="true"></i>
     <% end %>
-  </section>
+  <% end %>
+</section>
 
-  <section class="rm-section rm-danger">
-    <%= button_to "Delete my account", user_registration_path, method: :delete,
-          class: "rm-danger__btn",
-          data: { turbo_confirm: "This will permanently delete your account and contacts. Are you sure?" } %>
-  </section>
-</div>
+<section class="rm-section rm-danger">
+  <%= button_to "Delete my account", user_registration_path, method: :delete,
+        class: "rm-danger__btn",
+        data: { turbo_confirm: "This will permanently delete your account and contacts. Are you sure?" } %>
+</section>

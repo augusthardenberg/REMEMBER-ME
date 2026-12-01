@@ -1,17 +1,14 @@
 <% content_for :title, "New contact · Remember Me" %>
 
-<div class="rm-app">
-  <header class="rm-header">
-    <%= link_to contacts_path, class: "rm-back", aria: { label: "Back to contacts" } do %>
-      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-    <% end %>
-    <h1 class="rm-logo">Remember<span>Me</span></h1>
-  </header>
+<% content_for :header_action do %>
+  <%= link_to contacts_path, class: "rm-back", aria: { label: "Back to contacts" } do %>
+    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+  <% end %>
+<% end %>
 
-  <section class="rm-greeting">
-    <h2 class="rm-greeting__title">Add a contact</h2>
-    <p class="rm-greeting__sub">Someone you'd like to keep in touch with.</p>
-  </section>
+<section class="rm-greeting">
+  <h2 class="rm-greeting__title">Add a contact</h2>
+  <p class="rm-greeting__sub">Someone you'd like to keep in touch with.</p>
+</section>
 
-  <%= render "form", contact: @contact %>
-</div>
+<%= render "form", contact: @contact %>
