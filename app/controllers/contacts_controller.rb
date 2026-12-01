@@ -2,7 +2,9 @@ class ContactsController < ApplicationController
   before_action :set_contact, only: [:edit, :update, :favourite]
 
   def index
-    @contacts = current_user.contacts.order(favourite: :desc, first_name: :asc)
+    @contacts = current_user.contacts.order(favourite: :desc, first_name: :asc).to_a
+    @total_weight = @contacts.sum(&:roulette_weight)
+    @completed_count = current_user.challenges.completed.count
   end
 
   def new

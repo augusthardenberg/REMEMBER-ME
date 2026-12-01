@@ -1,0 +1,17 @@
+<% content_for :title, "Edit contact · Remember Me" %>
+
+<div class="rm-app">
+  <header class="rm-header">
+    <%= link_to contacts_path, class: "rm-back", aria: { label: "Back to contacts" } do %>
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+    <% end %>
+    <h1 class="rm-logo">Remember<span>Me</span></h1>
+  </header>
+
+  <section class="rm-greeting">
+    <h2 class="rm-greeting__title">Edit contact</h2>
+    <p class="rm-greeting__sub"><%= [@contact.first_name_in_database, @contact.last_name_in_database].compact_blank.join(" ") %></p>
+  </section>
+
+  <%= render "form", contact: @contact %>
+</div>

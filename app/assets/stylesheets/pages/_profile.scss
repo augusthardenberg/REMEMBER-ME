@@ -226,3 +226,48 @@
     &:hover { background: #FDECEA; }
   }
 }
+
+// Profile menu (links to sub-pages such as Contacts)
+.rm-menu { padding: 4px 16px; }
+
+.rm-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 0;
+  color: var(--rm-ink);
+  text-decoration: none;
+  & + & { border-top: 1px solid var(--rm-border); }
+  &:hover { color: var(--rm-ink); .rm-menu__chevron { transform: translateX(3px); } }
+  &:focus-visible { outline: 3px solid var(--rm-accent); outline-offset: 2px; border-radius: 8px; }
+
+  .rm-stat__icon { margin: 0; flex-shrink: 0; }
+}
+
+.rm-menu__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rm-menu__title { font-weight: 700; font-size: 15px; }
+.rm-menu__sub { color: var(--rm-muted); font-size: 13px; }
+.rm-menu__chevron { color: var(--rm-muted); font-size: 13px; transition: transform 150ms var(--rm-ease); }
+
+// Checkbox row (contact form)
+.rm-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--rm-border);
+  border-radius: 12px;
+  background: var(--rm-bg);
+  cursor: pointer;
+
+  &__input {
+    flex-shrink: 0;
+    width: 20px; height: 20px;
+    margin-top: 1px;
+    accent-color: var(--rm-accent);
+  }
+  &__text { display: flex; flex-direction: column; gap: 2px; }
+  .fa-star { color: var(--rm-accent); }
+  &:has(:checked) { border-color: var(--rm-accent); background: var(--rm-accent-soft); }
+}
