@@ -2,16 +2,18 @@ class ContactsController < ApplicationController
   before_action :set_contact, only: %i[edit update favourite]
 
   def index
-    @contacts = current_user.contacts.order(favourite: :desc, first_name: :asc)
+    @contacts = policy_scope(Contact).order(favourite: :desc, first_name: :asc)
   end
 
   def new
     @contact = Contact.new
+    authorize @contact
   end
 
   def create
     @contact = Contact.new(contact_params)
     @contact.asker = current_user
+    authorize @contact
     if @contact.save
       redirect_to contacts_path, notice: "Contact saved!"
     else
@@ -38,7 +40,8 @@ class ContactsController < ApplicationController
   private
 
   def set_contact
-    @contact = current_user.contacts.find(params[:id])
+    @contact = policy_scope(Contact).find(params[:id])
+    authorize @contact
   end
 
   def contact_params
