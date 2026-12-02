@@ -6,6 +6,7 @@ class PagesController < ApplicationController
 
   def home
     authenticate_user!
+    @page = current_user # target object for merit's "Here to Stay" badge rules
 
     @current_challenge = current_user.challenges
                                      .includes(:contact)

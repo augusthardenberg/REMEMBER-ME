@@ -132,6 +132,20 @@ module BadgesHelper
       ..oyyo......
       ..ooo.......
     ],
+    calendar: %w[
+      ...o....o...
+      ..oso..oso..
+      oooooooooooo
+      oaaaaaaaaaao
+      oaaaaaaaaaao
+      oooooooooooo
+      owwwwwwwwwwo
+      owaawaawaawo
+      owwwwwwwwwwo
+      owaawaawyywo
+      owwwwwwwwwwo
+      oooooooooooo
+    ],
     medal: %w[
       ..oo....oo..
       ..oao..oao..

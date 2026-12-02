@@ -74,6 +74,13 @@ module Merit
         challenge.completed? && challenge.created_at.to_date == Date.current
       end
 
+      # Here to Stay: member for 7 / 30 / 365 days, checked when the home page loads
+      [7, 30, 365].each do |days|
+        grant_on "pages#home", badge: "Here to Stay", level: days, model_name: "User" do |user|
+          user.created_at <= days.days.ago
+        end
+      end
+
       # If it has 10 comments, grant commenter-10 badge
       # grant_on 'comments#create', badge: 'commenter', level: 10 do |comment|
       #   comment.user.comments.count == 10
