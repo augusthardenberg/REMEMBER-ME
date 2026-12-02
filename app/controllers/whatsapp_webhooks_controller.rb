@@ -3,7 +3,6 @@ class WhatsappWebhooksController < ApplicationController
   skip_before_action :authenticate_user!, raise: false
 
   def create
-    authorize Whatsapp.new
     (params[:messages] || []).each do |message|
       next if message[:source] == "api"
       next unless message[:type] == "text"
