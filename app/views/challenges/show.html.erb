@@ -1,10 +1,14 @@
 <% content_for :hide_navbar, true %>
 <% contact = @challenge.contact %>
+<% phone = contact.phone_number.to_s.gsub(/\D/, "").presence %>
+<% whatsapp = "https://wa.me/#{phone}" if phone %>
 <% method_info = {
-     "call"    => { icon: "phone",   label: "Give them a call",   tip: "Hearing a voice beats any text. Pick a calm moment and just say hi.", cta: "Call #{contact.first_name}" },
-     "message" => { icon: "comment", label: "Send a message",     tip: "Keep it short and personal — mention something you shared together.", cta: "Message #{contact.first_name}" },
-     "meet"    => { icon: "mug-hot", label: "Meet up in person",  tip: "Suggest a coffee or a walk this week, and propose a concrete day.",   href: nil, cta: nil }
-   }.fetch(@challenge.category.to_s, { icon: "star", label: "Reach out your way", tip: "Any way you choose to reconnect counts.", href: nil, cta: nil }) %>
+     "call"          => { label: "Give them a call",     tip: "Pick a calm moment. If they don't pick up, that's a voicemail challenge now.", href: ("tel:+#{phone}" if phone), cta: "Call #{contact.first_name}" },
+     "message"       => { label: "Send a message",       tip: "Keep it short. The weirder it is, the faster they reply.",                       href: whatsapp, cta: "Message #{contact.first_name}" },
+     "voice_message" => { label: "Send a voice message", tip: "Hold the mic button and go. No re-recording allowed.",                            href: whatsapp, cta: "Open chat with #{contact.first_name}" },
+     "video_message" => { label: "Send a video message", tip: "Hold the camera button for a quick video note. Messy hair is fine.",            href: whatsapp, cta: "Open chat with #{contact.first_name}" }
+   }.fetch(@challenge.category.to_s, { label: "Reach out your way", tip: "Any way you choose to reconnect counts.", href: nil, cta: nil })
+             .merge(icon: @challenge.category_icon) %>
 <% status_label = { "created" => "New", "started" => "In progress", "completed" => "Completed" }.fetch(@challenge.status.to_s, @challenge.status.to_s.humanize.presence || "New") %>
 
 <% content_for :header_action do %>
@@ -34,7 +38,7 @@
 
   <div class="rm-scratch" data-scratch-target="card">
     <div class="rm-scratch__prize" data-scratch-target="prize" aria-hidden="true">
-      <span class="rm-scratch__icon"><i class="fa-solid fa-<%= method_info[:icon] %>" aria-hidden="true"></i></span>
+      <span class="rm-scratch__icon"><i class="<%= method_info[:icon] %>" aria-hidden="true"></i></span>
       <span class="rm-scratch__method"><%= method_info[:label] %></span>
       <p class="rm-scratch__content"><%= @challenge.content.presence || "Reconnect with #{contact.first_name} today." %></p>
       <p class="rm-scratch__tip"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i> <%= method_info[:tip] %></p>
@@ -57,7 +61,7 @@
   <div class="rm-scratch__actions" data-scratch-target="actions" hidden>
     <% if method_info[:href] %>
       <%= link_to method_info[:href], class: "rm-btn is-active" do %>
-        <i class="fa-solid fa-<%= method_info[:icon] %>" aria-hidden="true"></i> <%= method_info[:cta] %>
+        <i class="<%= method_info[:icon] %>" aria-hidden="true"></i> <%= method_info[:cta] %>
       <% end %>
     <% end %>
     <% unless @challenge.completed? %>

@@ -54,7 +54,7 @@
                 <% if challenge.category.present? %>
                   <span class="rm-tag">
                     <i class="<%= challenge.category_icon %>" aria-hidden="true"></i>
-                    <%= challenge.category.humanize %>
+                    <%= challenge.category_label %>
                   </span>
                 <% end %>
                 <span class="rm-status rm-status--<%= challenge.status %>">

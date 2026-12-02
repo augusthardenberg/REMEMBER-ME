@@ -1,5 +1,8 @@
 class PagesController < ApplicationController
   skip_before_action :authenticate_user!, only: [:home]
+  # Pages don't use Pundit (see skip_pundit?); skipping here also avoids the `only: :index`
+  # callback raising in test, where raise_on_missing_callback_actions is on
+  skip_after_action :verify_authorized, :verify_policy_scoped, raise: false
 
   def home
     authenticate_user!

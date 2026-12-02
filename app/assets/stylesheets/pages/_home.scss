@@ -478,3 +478,7 @@ body { background: var(--rm-bg); }
   60% { transform: scale(1.25) rotate(8deg); }
   100% { transform: scale(1) rotate(0); }
 }
+
+// "Spin the roulette" form on the home page
+.rm-spin { margin-top: 16px; }
+.rm-spin .rm-btn { border: 0; }
