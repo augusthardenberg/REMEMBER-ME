@@ -1,4 +1,6 @@
 <% content_for :hide_navbar, true %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<%= turbo_stream_from current_user, :challenges %>
 
 <section class="rm-greeting">
   <p class="rm-greeting__eyebrow"><%= Date.current.strftime("%A, %-d %B") %></p>

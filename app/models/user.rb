@@ -50,4 +50,16 @@ class User < ApplicationRecord
 
   has_one_attached :photo
   has_many :messages, dependent: :destroy
+
+  # Picks a random contact, favourites weighted higher (see Contact::FAVOURITE_WEIGHT)
+  def random_contact
+    contacts.to_a.flat_map { |c| [c] * c.roulette_weight }.sample
+  end
+
+  def create_random_challenge!
+    contact = random_contact
+    return if contact.nil?
+
+    p Challenge.create!(contact: contact, status: "created")
+  end
 end
