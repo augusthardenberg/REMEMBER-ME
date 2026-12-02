@@ -11,8 +11,8 @@
     <% end %>
   </div>
   <div class="rm-profile__id">
-    <h2 class="rm-greeting__title"><%= @user.name_in_database.presence || display_name(@user) %></h2>
-    <p class="rm-greeting__sub"><%= @user.email_in_database %></p>
+    <h2 class="rm-greeting__title"><%= @user.name %> <%= @user.last_name %></h2>
+    <p class="rm-greeting__sub">@<%= @user.username %></p>
     <p class="rm-greeting__eyebrow">Member since <%= @user.created_at.strftime("%B %Y") %></p>
   </div>
 </section>

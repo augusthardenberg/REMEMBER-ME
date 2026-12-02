@@ -49,12 +49,12 @@
   <% end %>
 </section>
 <% else %>
-<section class="rm-card rm-challenge">
-  <h3 class="rm-challenge__title">No active challenge</h3>
-  <p class="rm-greeting__sub">You're all caught up. Add more friends to keep the roulette spinning.</p>
-  <%= link_to contacts_path, class: "rm-btn is-active" do %>
-    See your contacts <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-  <% end %>
+<section class="rm-card rm-challenge rm-done">
+  <div class="rm-done__badge">
+    <i class="fa-solid fa-check" aria-hidden="true"></i>
+  </div>
+  <h3 class="rm-challenge__title rm-done__title">Challenge done</h3>
+  <p class="rm-done__sub">We'll surprise you with the next one</p>
 </section>
 <% end %>
 
