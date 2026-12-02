@@ -29,8 +29,8 @@
       <span class="rm-reveal__name"><%= contact.full_name %></span>
       <% if @current_challenge.category.present? %>
         <span class="rm-reveal__location">
-          <i class="fa-solid fa-<%= { "call" => "phone", "message" => "comment", "meet" => "mug-hot" }.fetch(@current_challenge.category, "star") %>" aria-hidden="true"></i>
-          <%= @current_challenge.category.capitalize %>
+          <i class="<%= @current_challenge.category_icon %>" aria-hidden="true"></i>
+          <%= @current_challenge.category_label %>
         </span>
       <% end %>
     </span>
@@ -48,13 +48,29 @@
     Reveal today's challenge <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
   <% end %>
 </section>
+<% elsif current_user.contacts.none? %>
+<section class="rm-card rm-challenge">
+  <h3 class="rm-challenge__title">Who's in your circle?</h3>
+  <p class="rm-greeting__sub">Add a few friends so the roulette has someone to pick.</p>
+  <%= link_to new_contact_path, class: "rm-btn is-active" do %>
+    Add a contact <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+  <% end %>
+</section>
+<% elsif current_user.challenge_available? %>
+<section class="rm-card rm-challenge">
+  <% if Challenge.unlimited? %>
+    <p class="rm-greeting__eyebrow"><i class="fa-solid fa-flask" aria-hidden="true"></i> Test mode: unlimited challenges</p>
+  <% end %>
+  <h3 class="rm-challenge__title">Ready for a new one?</h3>
+  <p class="rm-greeting__sub">Spin the roulette to find out who you're reconnecting with.</p>
+  <%= button_to challenges_path, class: "rm-btn is-active", form: { class: "rm-spin" } do %>
+    Spin the roulette <i class="fa-solid fa-shuffle" aria-hidden="true"></i>
+  <% end %>
+</section>
 <% else %>
 <section class="rm-card rm-challenge">
-  <h3 class="rm-challenge__title">No active challenge</h3>
-  <p class="rm-greeting__sub">You're all caught up. Add more friends to keep the roulette spinning.</p>
-  <%= link_to contacts_path, class: "rm-btn is-active" do %>
-    See your contacts <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-  <% end %>
+  <h3 class="rm-challenge__title">All done for today 🎉</h3>
+  <p class="rm-greeting__sub">Nice work. A new challenge unlocks tomorrow.</p>
 </section>
 <% end %>
 

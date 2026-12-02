@@ -8,6 +8,11 @@ class User < ApplicationRecord
   has_many :contacts, foreign_key: :asker_id, dependent: :destroy
   has_many :challenges, through: :contacts
 
+  # Can the user spin the roulette for a new challenge right now?
+  def challenge_available?
+    Challenge.unlimited? || !challenges.where(created_at: Time.current.all_day).exists?
+  end
+
   def calculate_streak
     days = challenges.where(status: "completed")
                      .pluck(:updated_at)
