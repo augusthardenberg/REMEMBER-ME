@@ -5,7 +5,7 @@ class ChallengesControllerTest < ActionDispatch::IntegrationTest
 
   setup do
     @previous = ENV["UNLIMITED_CHALLENGES"]
-    @user = User.create!(email: "maria@example.com", password: "secret123")
+    @user = User.create!(email: "maria@example.com", password: "secret123", username: "maria", name: "Maria", last_name: "Cruz")
     @user.contacts.create!(first_name: "Ana", phone_number: "+351 912 345 678")
     sign_in @user
   end
@@ -35,7 +35,7 @@ class ChallengesControllerTest < ActionDispatch::IntegrationTest
     Challenge.last.update!(status: "completed")
     get root_path
     assert_select "form[action=?]", challenges_path, 0
-    assert_includes response.body, "All done for today"
+    assert_includes response.body, "Challenge done"
   end
 
   test "unlimited challenges with UNLIMITED_CHALLENGES=true" do
