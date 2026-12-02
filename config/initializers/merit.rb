@@ -74,7 +74,7 @@ Rails.application.reloader.to_prepare do
 
   # Social Butterfly: reconnected with 5 / 10 different people
   Merit::Badge.create!(id: 11, name: "Social Butterfly", level: 5,
-                       description: "Five different people. Your phone is busy.",
+                       description: "Five different people you connected to. Your phone is busy.",
                        custom_fields: { sprite: :butterfly })
   Merit::Badge.create!(id: 12, name: "Social Butterfly", level: 10,
                        description: "Ten people heard from you. Basically a mayor.",
@@ -87,4 +87,15 @@ Rails.application.reloader.to_prepare do
   Merit::Badge.create!(id: 14, name: "Quick Draw",
                        description: "Spun it and did it the same day. No overthinking.",
                        custom_fields: { sprite: :bolt })
+
+  # Here to Stay: member for a week / month / year (level = days since sign-up)
+  Merit::Badge.create!(id: 15, name: "Here to Stay", level: 7,
+                       description: "One week with us. Your friends are starting to notice.",
+                       custom_fields: { sprite: :calendar })
+  Merit::Badge.create!(id: 16, name: "Here to Stay", level: 30,
+                       description: "One month in. This is a habit now.",
+                       custom_fields: { sprite: :calendar })
+  Merit::Badge.create!(id: 17, name: "Here to Stay", level: 365,
+                       description: "A whole year of remembering people. Legend.",
+                       custom_fields: { sprite: :calendar })
 end
