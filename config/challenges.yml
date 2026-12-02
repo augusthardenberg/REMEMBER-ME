@@ -1,0 +1,33 @@
+# Challenge ideas for the daily roulette.
+#
+# category: how the user gets in touch — one of: call, message, voice_message, video_message
+# text:     what to do. %{name} is replaced with the contact's first name.
+#
+# Rules of thumb: short, a bit silly, doable anywhere in under 5 minutes, sounds like a friend wrote it.
+
+- category: call
+  text: "Call %{name} and tell them about the most boring thing that happened to you today. Go into way too much detail."
+
+- category: call
+  text: "Call %{name} just to ask what they had for lunch. If you're still talking 5 minutes later, you win."
+
+- category: call
+  text: "Call %{name} and open with \"So... have you heard the news?\" Then actually come up with some news."
+
+- category: message
+  text: "Send %{name} the last photo in your camera roll. No context. None."
+
+- category: message
+  text: "Send %{name} three emojis that sum up your week and make them guess the story."
+
+- category: message
+  text: "Ask %{name} to rate whatever you're eating or drinking right now from 1 to 10. Photo required."
+
+- category: voice_message
+  text: "Send %{name} a voice message of you singing the chorus of the first song that pops into your head. Bad singing gets bonus points."
+
+- category: video_message
+  text: "Point your camera at whatever's in front of you and send %{name} a 10-second video narrated like a true documentary."
+
+- category: video_message
+  text: "Send %{name} a video of your best impression of them. Under 15 seconds, and no apologising."

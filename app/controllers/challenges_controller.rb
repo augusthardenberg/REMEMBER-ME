@@ -15,13 +15,18 @@ class ChallengesController < ApplicationController
 
   def create
     authorize Challenge
-    contact = current_user.random_contact
+    unless current_user.challenge_available?
+      redirect_to root_path, alert: "You've had your challenge for today. Come back tomorrow!"
+      return
+    end
+
+    contact = pick_contact
     if contact.nil?
       redirect_to new_contact_path, alert: "Add contacts first!"
       return
     end
 
-    @challenge = Challenge.new(contact: contact, status: "created")
+    @challenge = Challenge.new(contact: contact, status: "created", **Challenge.random_idea_for(contact))
     if @challenge.save
       redirect_to challenge_path(@challenge)
     else
