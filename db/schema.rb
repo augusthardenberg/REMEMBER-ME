@@ -75,15 +75,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_154022) do
     t.index ["receiver_id"], name: "index_contacts_on_receiver_id"
   end
 
-  create_table "messages", force: :cascade do |t|
-    t.bigint "user_id", null: false
-    t.bigint "challenge_id", null: false
-    t.string "phone_number"
-    t.text "content"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["challenge_id"], name: "index_messages_on_challenge_id"
-    t.index ["user_id"], name: "index_messages_on_user_id"
   create_table "merit_actions", force: :cascade do |t|
     t.integer "user_id"
     t.string "action_method"
@@ -118,6 +109,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_154022) do
     t.bigint "sash_id"
     t.string "category", default: "default"
     t.index ["sash_id"], name: "index_merit_scores_on_sash_id"
+  end
+
+  create_table "messages", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "challenge_id", null: false
+    t.string "phone_number"
+    t.text "content"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["challenge_id"], name: "index_messages_on_challenge_id"
+    t.index ["user_id"], name: "index_messages_on_user_id"
   end
 
   create_table "sashes", force: :cascade do |t|
