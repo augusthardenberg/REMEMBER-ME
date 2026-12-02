@@ -16,7 +16,6 @@ gem "stimulus-rails"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"
 gem "cloudinary"
-gem "dotenv-rails"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 # gem "bcrypt", "~> 3.1.7"
@@ -51,6 +50,9 @@ gem "sassc-rails"
 
 # Authorization Gem
 gem "pundit"
+
+# Gem for streak, badges and gamefication
+gem "merit"
 
 group :development, :test do
   gem "dotenv-rails"

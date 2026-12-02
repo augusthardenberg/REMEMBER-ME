@@ -20,4 +20,7 @@ Rails.application.routes.draw do
     member { patch :favourite }
   end
   resource :profile, only: [:show, :edit, :update]
+
+  post "/whatsapp/webhook/messages", to: "whatsapp_webhooks#create"
+
 end

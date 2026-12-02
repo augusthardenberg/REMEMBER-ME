@@ -1,104 +1,89 @@
 <% content_for :hide_navbar, true %>
 
-<div class="rm-app">
-  <header class="rm-header">
-    <h1 class="rm-logo">Remember<span>Me</span></h1>
-    <div class="rm-streak" aria-label="<%= "7" %> day streak">
-      <i class="fa-solid fa-fire" aria-hidden="true"></i>
-      <span class="rm-streak__count"><%= "7" %></span>
-      <span class="rm-streak__unit">days</span>
-    </div>
-  </header>
+<section class="rm-greeting">
+  <p class="rm-greeting__eyebrow"><%= Date.current.strftime("%A, %-d %B") %></p>
+  <h2 class="rm-greeting__title">Hi, <%= display_name(current_user) %> 👋</h2>
+  <p class="rm-greeting__sub">Someone out there would love to hear from you today.</p>
+</section>
 
-  <section class="rm-greeting">
-    <p class="rm-greeting__eyebrow"><%= Date.current.strftime("%A, %-d %B") %></p>
-    <h2 class="rm-greeting__title">Hi, <%= display_name(current_user) %> 👋</h2>
-    <p class="rm-greeting__sub">Someone out there would love to hear from you today.</p>
-  </section>
+<% if @current_challenge %>
+<% contact = @current_challenge.contact %>
+<section class="rm-card rm-challenge"
+          data-controller="reveal"
+          data-reveal-name-value="<%= contact.first_name %>">
+  <h3 class="rm-challenge__title">Who's today's lucky person?</h3>
 
-  <% if @current_challenge %>
-  <% contact = @current_challenge.contact %>
-  <section class="rm-card rm-challenge"
-           data-controller="reveal"
-           data-reveal-name-value="<%= contact.first_name %>">
-    <h3 class="rm-challenge__title">Who's today's lucky person?</h3>
+  <button type="button"
+          class="rm-reveal"
+          data-reveal-target="box"
+          data-action="reveal#reveal"
+          aria-label="Tap to reveal today's friend">
+    <img src="https://i.pravatar.cc/400?u=contact-<%= contact.id %>"
+          alt="<%= contact.full_name %>"
+          class="rm-reveal__photo">
+    <span class="rm-reveal__overlay" aria-hidden="true">
+      <i class="fa-solid fa-hand-pointer"></i>
+      <span>Tap to reveal</span>
+    </span>
+    <span class="rm-reveal__info">
+      <span class="rm-reveal__name"><%= contact.full_name %></span>
+      <% if @current_challenge.category.present? %>
+        <span class="rm-reveal__location">
+          <i class="fa-solid fa-<%= { "call" => "phone", "message" => "comment", "meet" => "mug-hot" }.fetch(@current_challenge.category, "star") %>" aria-hidden="true"></i>
+          <%= @current_challenge.category.capitalize %>
+        </span>
+      <% end %>
+    </span>
+  </button>
 
-    <button type="button"
-            class="rm-reveal"
-            data-reveal-target="box"
-            data-action="reveal#reveal"
-            aria-label="Tap to reveal today's friend">
-      <img src="https://i.pravatar.cc/400?u=contact-<%= contact.id %>"
-           alt="<%= contact.full_name %>"
-           class="rm-reveal__photo">
-      <span class="rm-reveal__overlay" aria-hidden="true">
-        <i class="fa-solid fa-hand-pointer"></i>
-        <span>Tap to reveal</span>
-      </span>
-      <span class="rm-reveal__info">
-        <span class="rm-reveal__name"><%= contact.full_name %></span>
-        <% if @current_challenge.category.present? %>
-          <span class="rm-reveal__location">
-            <i class="fa-solid fa-<%= { "call" => "phone", "message" => "comment", "meet" => "mug-hot" }.fetch(@current_challenge.category, "star") %>" aria-hidden="true"></i>
-            <%= @current_challenge.category.capitalize %>
-          </span>
-        <% end %>
-      </span>
-    </button>
+  <p class="rm-challenge__text" data-reveal-target="text" aria-live="polite">
+    <span class="rm-dots"><span>.</span><span>.</span><span>.</span></span>
+  </p>
 
-    <p class="rm-challenge__text" data-reveal-target="text" aria-live="polite">
-      <span class="rm-dots"><span>.</span><span>.</span><span>.</span></span>
-    </p>
-
-    <%= link_to challenge_path(@current_challenge),
-          class: "rm-btn",
-          data: { reveal_target: "cta" },
-          aria: { disabled: true },
-          tabindex: -1 do %>
-      Reveal today's challenge <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-    <% end %>
-  </section>
-  <% else %>
-  <section class="rm-card rm-challenge">
-    <h3 class="rm-challenge__title">No active challenge</h3>
-    <p class="rm-greeting__sub">You're all caught up. Add more friends to keep the roulette spinning.</p>
-    <%= link_to contacts_path, class: "rm-btn is-active" do %>
-      See your contacts <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-    <% end %>
-  </section>
+  <%= link_to challenge_path(@current_challenge),
+        class: "rm-btn",
+        data: { reveal_target: "cta" },
+        aria: { disabled: true },
+        tabindex: -1 do %>
+    Reveal today's challenge <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
   <% end %>
+</section>
+<% else %>
+<section class="rm-card rm-challenge">
+  <h3 class="rm-challenge__title">No active challenge</h3>
+  <p class="rm-greeting__sub">You're all caught up. Add more friends to keep the roulette spinning.</p>
+  <%= link_to contacts_path, class: "rm-btn is-active" do %>
+    See your contacts <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+  <% end %>
+</section>
+<% end %>
 
-  <section class="rm-journey">
-    <h3 class="rm-section-title">Your journey</h3>
-    <div class="rm-stats">
-      <div class="rm-stat">
-        <div class="rm-stat__icon"><i class="fa-solid fa-trophy" aria-hidden="true"></i></div>
-        <div class="rm-stat__value"><%= @completed_count %></div>
-        <div class="rm-stat__label">Challenges completed</div>
-        <p class="rm-stat__desc">Daily challenges you've finished so far.</p>
-      </div>
-      <div class="rm-stat">
-        <div class="rm-stat__icon"><i class="fa-solid fa-user-group" aria-hidden="true"></i></div>
-        <div class="rm-stat__value"><%= @reconnected_count  %></div>
-        <div class="rm-stat__label">Friends connected</div>
-        <p class="rm-stat__desc">People you've reached out to again.</p>
-      </div>
-      <div class="rm-stat">
-        <div class="rm-stat__icon"><i class="fa-solid fa-fire" aria-hidden="true"></i></div>
-        <div class="rm-stat__value"><%= "7" %></div>
-        <div class="rm-stat__label">Current streak</div>
-        <p class="rm-stat__desc">Days in a row you've completed a challenge.</p>
-      </div>
-      <div class="rm-stat">
-        <div class="rm-stat__icon"><i class="fa-solid fa-envelope" aria-hidden="true"></i></div>
-        <div class="rm-stat__value"><%= "3" %></div>
-        <div class="rm-stat__label">Incoming messages</div>
-        <p class="rm-stat__desc">Friends who've written back to you.</p>
-      </div>
+<section class="rm-journey">
+  <h3 class="rm-section-title">Your journey</h3>
+  <div class="rm-stats">
+    <div class="rm-stat">
+      <div class="rm-stat__icon"><i class="fa-solid fa-trophy" aria-hidden="true"></i></div>
+      <div class="rm-stat__value"><%= @completed_count %></div>
+      <div class="rm-stat__label">Challenges completed</div>
+      <p class="rm-stat__desc">Daily challenges you've finished so far.</p>
     </div>
-  </section>
-
-  <footer class="rm-footer">
-    <%= link_to "Log out", destroy_user_session_path, data: { turbo_method: :delete } %>
-  </footer>
-</div>
+    <div class="rm-stat">
+      <div class="rm-stat__icon"><i class="fa-solid fa-user-group" aria-hidden="true"></i></div>
+      <div class="rm-stat__value"><%= @reconnected_count  %></div>
+      <div class="rm-stat__label">Friends connected</div>
+      <p class="rm-stat__desc">People you've reached out to again.</p>
+    </div>
+    <div class="rm-stat">
+      <div class="rm-stat__icon"><i class="fa-solid fa-fire" aria-hidden="true"></i></div>
+      <div class="rm-stat__value"><%= @streak %></div>
+      <div class="rm-stat__label">Current streak</div>
+      <p class="rm-stat__desc">Days in a row you've completed a challenge.</p>
+    </div>
+    <div class="rm-stat">
+      <div class="rm-stat__icon"><i class="fa-solid fa-envelope" aria-hidden="true"></i></div>
+      <div class="rm-stat__value"><%= "3" %></div>
+      <div class="rm-stat__label">Incoming messages</div>
+      <p class="rm-stat__desc">Friends who've written back to you.</p>
+    </div>
+  </div>
+</section>
