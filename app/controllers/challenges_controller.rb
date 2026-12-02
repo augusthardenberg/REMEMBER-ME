@@ -15,13 +15,18 @@ class ChallengesController < ApplicationController
 
   def create
     authorize Challenge
-    contact = pick_contact
+    unless current_user.challenge_available?
+      redirect_to root_path, alert: "You've had your challenge for today. Come back tomorrow!"
+      return
+    end
+
+    contact = current_user.random_contact
     if contact.nil?
       redirect_to new_contact_path, alert: "Add contacts first!"
       return
     end
 
-    @challenge = Challenge.new(contact: contact, status: "created")
+    @challenge = Challenge.new(contact: contact, status: "created", **Challenge.random_idea_for(contact))
     if @challenge.save
       redirect_to challenge_path(@challenge)
     else
@@ -53,10 +58,5 @@ class ChallengesController < ApplicationController
 
   def challenge_params
     params.require(:challenge).permit(:status)
-  end
-
-  def pick_contact
-    pool = current_user.contacts.to_a.flat_map { |c| [c] * c.roulette_weight }
-    pool.sample
   end
 end

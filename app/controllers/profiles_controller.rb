@@ -4,6 +4,9 @@ class ProfilesController < ApplicationController
   def show
     @contacts_count = current_user.contacts.count
     @favourites_count = current_user.contacts.where(favourite: true).count
+    completed = current_user.challenges.completed
+    @memories_count = completed.count
+    @reconnected_count = completed.distinct.count(:contact_id)
     authorize @user, policy_class: ProfilePolicy
   end
 

@@ -32,6 +32,11 @@ class User < ApplicationRecord
   validates :name, presence: true
   validates :last_name, presence: true
 
+  # Can the user spin the roulette for a new challenge right now?
+  def challenge_available?
+    Challenge.unlimited? || !challenges.where(created_at: Time.current.all_day).exists?
+  end
+
   def calculate_streak
     days = challenges.where(status: "completed")
                      .pluck(:updated_at)
@@ -50,4 +55,16 @@ class User < ApplicationRecord
 
   has_one_attached :photo
   has_many :messages, dependent: :destroy
+
+  # Picks a random contact, favourites weighted higher (see Contact::FAVOURITE_WEIGHT)
+  def random_contact
+    contacts.to_a.flat_map { |c| [c] * c.roulette_weight }.sample
+  end
+
+  def create_random_challenge!
+    contact = random_contact
+    return if contact.nil?
+
+    Challenge.create!(contact: contact, status: "created")
+  end
 end

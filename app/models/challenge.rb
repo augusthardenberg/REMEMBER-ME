@@ -1,26 +1,47 @@
 class Challenge < ApplicationRecord
   belongs_to :contact
   has_many :messages, dependent: :destroy
+
+  # Tell the user's open pages to refresh when a challenge is created (e.g. by the rake task)
+  after_create_commit -> { broadcast_refresh_to contact.asker, :challenges }
   enum :status, {created: "created", started: "started", completed: "completed"}
 
   STATUS_LABELS = { "created" => "Not started", "started" => "In progress", "completed" => "Completed" }.freeze
 
-  # Icon (Font Awesome) for each way of getting in touch, matched loosely on the category name
-  CATEGORY_ICONS = {
-    /whats/i => "fa-brands fa-whatsapp",
-    /video|facetime/i => "fa-solid fa-video",
-    /voice|audio/i => "fa-solid fa-microphone",
-    /call|phone/i => "fa-solid fa-phone",
-    /mail|letter/i => "fa-solid fa-envelope",
-    /meet|coffee|lunch|dinner|person|visit/i => "fa-solid fa-mug-hot",
-    /message|text|sms|chat/i => "fa-solid fa-comment"
+  # The only ways a user can get in touch for a challenge
+  CATEGORIES = {
+    "call" => { label: "Phone call", icon: "fa-solid fa-phone" },
+    "message" => { label: "Message", icon: "fa-solid fa-comment" },
+    "voice_message" => { label: "Voice message", icon: "fa-solid fa-microphone" },
+    "video_message" => { label: "Video message", icon: "fa-solid fa-video" }
   }.freeze
+
+  # Challenge ideas, see config/challenges.yml
+  IDEAS = YAML.load_file(Rails.root.join("config/challenges.yml")).map(&:symbolize_keys).freeze
+
+  validates :category, inclusion: { in: CATEGORIES.keys }, allow_blank: true
+
+  # Normally one challenge per day. Unlimited in development, or anywhere with UNLIMITED_CHALLENGES=true (for testing)
+  def self.unlimited?
+    Rails.env.development? || ENV["UNLIMITED_CHALLENGES"] == "true"
+  end
+
+  # Random idea for this contact as { category:, content: }, avoiding ones they already had when possible
+  def self.random_idea_for(contact)
+    used = contact.challenges.pluck(:content)
+    ideas = IDEAS.map { |idea| { category: idea[:category], content: format(idea[:text], name: contact.first_name) } }
+    (ideas.reject { |idea| used.include?(idea[:content]) }.presence || ideas).sample
+  end
 
   def status_label
     STATUS_LABELS.fetch(status.to_s, status.to_s.humanize)
   end
 
+  def category_label
+    CATEGORIES.dig(category, :label) || category.to_s.humanize
+  end
+
   def category_icon
-    CATEGORY_ICONS.find { |pattern, _| category.to_s.match?(pattern) }&.last || "fa-solid fa-hand-holding-heart"
+    CATEGORIES.dig(category, :icon) || "fa-solid fa-hand-holding-heart"
   end
 end
