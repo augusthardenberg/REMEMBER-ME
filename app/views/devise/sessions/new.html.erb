@@ -8,10 +8,11 @@
 
   <%= simple_form_for(resource, as: resource_name, url: session_path(resource_name),
                       html: { class: "rm-auth__form" }) do |f| %>
-    <%= f.input :email,
+    <%= f.input :login,
+                label: "Username or email",
                 required: false,
                 autofocus: true,
-                input_html: { autocomplete: "email", inputmode: "email" } %>
+                input_html: { autocomplete: "username", autocapitalize: "none" } %>
 
     <%= render "devise/shared/password_field",
                f: f, field: :password, label: "Password",

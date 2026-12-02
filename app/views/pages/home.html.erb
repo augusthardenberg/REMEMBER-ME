@@ -68,9 +68,12 @@
   <% end %>
 </section>
 <% else %>
-<section class="rm-card rm-challenge">
-  <h3 class="rm-challenge__title">All done for today 🎉</h3>
-  <p class="rm-greeting__sub">Nice work. A new challenge unlocks tomorrow.</p>
+<section class="rm-card rm-challenge rm-done">
+  <div class="rm-done__badge">
+    <i class="fa-solid fa-check" aria-hidden="true"></i>
+  </div>
+  <h3 class="rm-challenge__title rm-done__title">Challenge done</h3>
+  <p class="rm-done__sub">We'll surprise you with the next one</p>
 </section>
 <% end %>
 

@@ -259,6 +259,38 @@ body { background: var(--rm-bg); }
   60% { transform: scale(1.02); }
   100% { transform: scale(1); }
 }
+// "Challenge done" state (no active challenge)
+.rm-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 40px 24px;
+
+  &__badge {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: #E3F4E8;
+    color: #2E9E5B;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 44px;
+    margin-bottom: 20px;
+    animation: rm-done-pop 300ms ease-out both;
+  }
+  &__title { margin: 0 0 8px; }
+  &__sub { color: var(--rm-muted); font-size: 14px; line-height: 1.5; margin: 0; }
+}
+@keyframes rm-done-pop {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rm-done__badge { animation: none; }
+}
+
 @keyframes rm-fade-up {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }

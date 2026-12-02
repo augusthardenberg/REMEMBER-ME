@@ -4,9 +4,33 @@ class User < ApplicationRecord
   # Include default devise modules. Others available are:
   # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
   devise :database_authenticatable, :registerable,
-         :recoverable, :rememberable, :validatable
+         :recoverable, :rememberable, :validatable,
+         authentication_keys: [:login]
+
+  # Virtual attribute: lets users log in with either username or email
+  attr_writer :login
+
+  def login
+    @login || username || email
+  end
+
+  def self.find_for_database_authentication(warden_conditions)
+    conditions = warden_conditions.dup
+    login = conditions.delete(:login)&.strip&.downcase
+    if login.present?
+      where(conditions.to_h)
+        .where("lower(username) = :value OR lower(email) = :value", value: login)
+        .first
+    elsif conditions.key?(:username) || conditions.key?(:email)
+      where(conditions.to_h).first
+    end
+  end
   has_many :contacts, foreign_key: :asker_id, dependent: :destroy
   has_many :challenges, through: :contacts
+  validates :username, presence: true, uniqueness: { case_sensitive: false },
+                       format: { without: /@/, message: "can't contain @" }
+  validates :name, presence: true
+  validates :last_name, presence: true
 
   # Can the user spin the roulette for a new challenge right now?
   def challenge_available?
@@ -28,6 +52,7 @@ class User < ApplicationRecord
     end
     streak
   end
+
   has_one_attached :photo
   has_many :messages, dependent: :destroy
 end
