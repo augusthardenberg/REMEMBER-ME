@@ -1,4 +1,4 @@
-<% if notice || alert %>
+<% if notice || alert || @new_badges.present? %>
   <div class="rm-flashes">
     <% if notice %>
       <div class="alert alert-info alert-dismissible fade show" role="alert">
@@ -11,6 +11,19 @@
         <%= alert %>
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
       </div>
+    <% end %>
+    <% if @new_badges.present? %>
+      <%= link_to profile_path, class: "rm-badge-toast", role: "status",
+                  data: { controller: "badge-toast", turbo_temporary: true } do %>
+        <span class="rm-badge-toast__art"><%= badge_sprite(@new_badges.first) %></span>
+        <span class="rm-badge-toast__text">
+          <span class="rm-badge-toast__eyebrow"><%= @new_badges.size > 1 ? "New badges" : "New badge" %></span>
+          <span class="rm-badge-toast__name">
+            <%= @new_badges.map { |b| b.level ? "#{b.name} #{b.level}" : b.name }.to_sentence %>
+          </span>
+        </span>
+        <i class="fa-solid fa-chevron-right rm-badge-toast__chevron" aria-hidden="true"></i>
+      <% end %>
     <% end %>
   </div>
 <% end %>

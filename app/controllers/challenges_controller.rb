@@ -32,6 +32,9 @@ class ChallengesController < ApplicationController
   def update
     if @challenge.update(challenge_params)
       if @challenge.status == "completed"
+        # @streak was set before the update (ApplicationController#set_streak).
+        # If it grew, the header plays the streak animation on the next page.
+        flash[:streak_up] = true if current_user.calculate_streak > @streak.to_i
         redirect_to root_path, notice: "Challenge completed! 🔥"
       else
         redirect_to challenge_path(@challenge)

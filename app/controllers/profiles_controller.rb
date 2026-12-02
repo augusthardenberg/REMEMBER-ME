@@ -32,7 +32,7 @@ class ProfilesController < ApplicationController
   private
 
   def set_user
-    @user = current_user
+    @user = @profile = current_user
   end
 
   def profile_params
