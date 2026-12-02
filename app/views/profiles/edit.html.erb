@@ -22,14 +22,25 @@
     <% end %>
 
     <div class="rm-field">
+      <%= f.label :photo, "Photo", class: "rm-field__label" %>
+      <%= f.file_field :photo, class: "rm-input", accept: "image/*" %>
+    </div>
+
+    <div class="rm-field">
       <%= f.label :name, "Name", class: "rm-field__label" %>
       <%= f.text_field :name, class: "rm-input", placeholder: "How should we call you?", autocomplete: "name" %>
     </div>
 
     <div class="rm-field">
-      <%= f.label :photo, "Photo", class: "rm-field__label" %>
-      <%= f.file_field :photo, class: "rm-input", accept: "image/*" %>
+      <%= f.label :last_name, "Last name", class: "rm-field__label" %>
+      <%= f.text_field :last_name, class: "rm-input", placeholder: "Your last name", autocomplete: "family-name" %>
     </div>
+
+    <div class="rm-field">
+      <%= f.label :username, "Username", class: "rm-field__label" %>
+      <%= f.text_field :username, class: "rm-input", placeholder: "Your username", autocomplete: "username" %>
+    </div>
+
 
     <div class="rm-field">
       <%= f.label :email, "Email", class: "rm-field__label" %>

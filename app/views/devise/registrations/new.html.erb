@@ -12,6 +12,21 @@
 
     <%= f.input :photo, as: :file, label: "Profile photo" %>
 
+    <%= f.input :name,
+                required: true,
+                autofocus: true,
+                input_html: { autocomplete: "given-name" } %>
+
+    <%= f.input :last_name,
+                required: true,
+                autofocus: true,
+                input_html: { autocomplete: "family-name" } %>
+
+    <%= f.input :username,
+                required: true,
+                autofocus: true,
+                input_html: { autocomplete: "username" } %>
+
     <%= f.input :email,
                 required: true,
                 autofocus: true,

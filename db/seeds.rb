@@ -1,11 +1,11 @@
 puts "Seeding test@mail.com..."
 
 user = User.find_or_initialize_by(email: "test@mail.com")
-if user.new_record?
-  user.password = "123456"
-  user.name = "Test User"
-  user.save!
-end
+user.password = "123456" if user.new_record?
+user.name = "Test"
+user.last_name = "User"
+user.username = "testuser"
+user.save!
 
 # Start clean for this user (challenges are destroyed through contacts)
 user.contacts.destroy_all
