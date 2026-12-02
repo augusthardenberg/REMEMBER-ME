@@ -12,8 +12,10 @@ class WhatsappWebhooksController < ApplicationController
 
       Message.create!(
         wa_chat_id: message[:chat_id], # the group id, ends with @g.us
-        user_id: User.find_by(name: whatsapp_name) || User.first,
-        content: message.dig(:text, :body)
+        user: User.find_by(name: whatsapp_name) || User.first,
+        content: message.dig(:text, :body),
+        challenge: Challenge.first,
+        phone_number: message[:from] || ""
       )
 
       caption = <<~TEXT
