@@ -27,11 +27,11 @@ contacts = contacts_data.map { |attrs| user.contacts.create!(attrs) }
 puts "  #{contacts.size} contacts created"
 
 completed_challenges = [
-  { contact: contacts[1], category: "call",    content: "Give Lucas a call and ask how the new job is going." },
-  { contact: contacts[2], category: "message", content: "Send Emma a photo that reminds you of a trip you took together." },
-  { contact: contacts[3], category: "meet",    content: "Grab a coffee with Marco this week." },
-  { contact: contacts[4], category: "message", content: "Send Ana a voice note telling her about your week." },
-  { contact: contacts[5], category: "call",    content: "Call Jack and plan your next get-together." }
+  { contact: contacts[1], category: "call",          content: "Call Lucas just to ask what he had for lunch. If you're still talking 5 minutes later, you win." },
+  { contact: contacts[2], category: "message",       content: "Send Emma the last photo in your camera roll. No context. None." },
+  { contact: contacts[3], category: "video_message", content: "Send Marco a video of your best impression of him. Under 15 seconds, and no apologising." },
+  { contact: contacts[4], category: "voice_message", content: "Send Ana a voice message with your day told as a weather forecast. Sunny spells, high chance of naps." },
+  { contact: contacts[5], category: "call",          content: "Call Jack and tell him about the most boring thing that happened to you today. Go into way too much detail." }
 ]
 
 completed_challenges.each_with_index do |attrs, i|
@@ -43,7 +43,7 @@ puts "  #{completed_challenges.size} completed challenges created"
 Challenge.create!(
   contact: contacts[0],
   category: "message",
-  content: "Send Sofia a message reminding her of your favourite memory together.",
+  content: "Send Sofia three emojis that sum up your week and make them guess the story.",
   status: "created"
 )
 puts "  1 active challenge created"

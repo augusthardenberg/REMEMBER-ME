@@ -32,6 +32,11 @@ class User < ApplicationRecord
   validates :name, presence: true
   validates :last_name, presence: true
 
+  # Can the user spin the roulette for a new challenge right now?
+  def challenge_available?
+    Challenge.unlimited? || !challenges.where(created_at: Time.current.all_day).exists?
+  end
+
   def calculate_streak
     days = challenges.where(status: "completed")
                      .pluck(:updated_at)
