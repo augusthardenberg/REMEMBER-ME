@@ -67,6 +67,15 @@
   <% end %>
 </nav>
 
+<section class="rm-section">
+  <h3 class="rm-section-title">Badges</h3>
+  <ul class="rm-trophies">
+    <% badge_shelf(current_user).each do |badge, earned| %>
+      <%= render "badges/badge", badge: badge, earned: earned %>
+    <% end %>
+  </ul>
+</section>
+
 <footer class="rm-footer">
   <%= link_to destroy_user_session_path, data: { turbo_method: :delete }, class: "rm-logout" do %>
     <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Log out

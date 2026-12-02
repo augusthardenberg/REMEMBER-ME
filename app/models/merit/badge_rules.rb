@@ -26,6 +26,54 @@ module Merit
       # Find badge by badge_id, badge_id takes presidence over badge
       # grant_on 'users#create', badge_id: 7, badge: 'just-registered', to: :itself
 
+      grant_on "devise/registrations#create", badge_id: 1, model_name: "User"
+
+      grant_on "profiles#update", badge_id: 2, model_name: "User", temporary: true do |user|
+        user.photo.attached?
+      end
+
+      # Favourites
+      [1, 3, 5].each do |count|
+        grant_on "contacts#favourite", badge: "Inner circle", level: count, temporary: true do |contact|
+          contact.asker.contacts.where(favourite: true).count >= count
+        end
+      end
+
+      # Streak
+      [3, 7, 30].each do |days|
+        grant_on "challenges#update", badge: "On fire", level: days do |challenge|
+          challenge.completed? && challenge.contact.asker.calculate_streak >= days
+        end
+      end
+
+      # Baby Challenge: first completed challenge
+      grant_on "challenges#update", badge_id: 9 do |challenge|
+        challenge.completed?
+      end
+
+      # Challenge Boss: 10 completed challenges
+      grant_on "challenges#update", badge_id: 10 do |challenge|
+        challenge.completed? && challenge.contact.asker.challenges.completed.count >= 10
+      end
+
+      # Social Butterfly: completed challenges with 5 / 10 different contacts
+      [5, 10].each do |people|
+        grant_on "challenges#update", badge: "Social Butterfly", level: people do |challenge|
+          challenge.completed? &&
+            challenge.contact.asker.challenges.completed.distinct.count(:contact_id) >= people
+        end
+      end
+
+      # Old Friends: 5 completed challenges with the same contact
+      grant_on "challenges#update", badge_id: 13 do |challenge|
+        challenge.completed? && challenge.contact.challenges.completed.count >= 5
+      end
+
+      # Quick Draw: completed on the same day the challenge was spun
+      grant_on "challenges#update", badge_id: 14 do |challenge|
+        challenge.completed? && challenge.created_at.to_date == Date.current
+      end
+
       # If it has 10 comments, grant commenter-10 badge
       # grant_on 'comments#create', badge: 'commenter', level: 10 do |comment|
       #   comment.user.comments.count == 10

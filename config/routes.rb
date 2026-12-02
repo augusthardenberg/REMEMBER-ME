@@ -21,6 +21,9 @@ Rails.application.routes.draw do
   end
   resource :profile, only: [:show, :edit, :update]
 
+  # Badge gallery for checking styles (development only)
+  get "badges", to: "badges#index" if Rails.env.development?
+
   post "/whatsapp/webhook/messages", to: "whatsapp_webhooks#create"
 
 end

@@ -1,0 +1,11 @@
+<li class="rm-trophy <%= "is-locked" unless earned %>">
+  <span class="rm-trophy__art"><%= badge_sprite(badge) %></span>
+  <% if badge.level %>
+    <span class="rm-trophy__level"><%= badge.level %></span>
+  <% end %>
+  <span class="rm-trophy__name"><%= badge.name %></span>
+  <span class="rm-trophy__desc"><%= badge.description %></span>
+  <% unless earned %>
+    <span class="rm-trophy__lock">Locked</span>
+  <% end %>
+</li>

@@ -1,0 +1,114 @@
+// RememberMe — pixel-art badges (profile page + /badges gallery)
+// Same warm tokens as the rest of the app; the pixel feel comes from the sprites,
+// the stepped frame, hard shadows and the Silkscreen labels (like the bottom nav).
+
+.rm-trophies {
+  --px-outline: #3A2F27;
+  --px-accent: var(--rm-accent);
+  --px-soft: #FFD9C9;
+  --px-gold: #F2B33D;
+  --px-leaf: #7BAE5B;
+  --px-shine: #FFFFFF;
+
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.rm-trophy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 12px 14px;
+  border: 1px solid var(--rm-border);
+  border-radius: 16px;
+  background: var(--rm-surface);
+  box-shadow: 4px 4px 0 var(--rm-border); // hard, pixel-style shadow
+  text-align: center;
+
+  &__art {
+    width: 64px;
+    height: 64px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 6px;
+    background: var(--rm-accent-soft);
+    // Stepped "pixel" corners
+    clip-path: polygon(
+      0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0,
+      calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px,
+      100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px),
+      calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%,
+      8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px)
+    );
+  }
+
+  &__sprite {
+    width: 48px;
+    height: 48px;
+    image-rendering: pixelated;
+  }
+
+  &:hover &__sprite { animation: rm-trophy-hop 500ms steps(2) 1; }
+
+  &__level {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 3px 6px 2px;
+    background: var(--rm-accent);
+    color: #FFFFFF;
+    font-family: "Silkscreen", monospace;
+    font-size: 10px;
+    line-height: 1;
+    box-shadow: 2px 2px 0 var(--px-outline);
+  }
+
+  &__name {
+    font-family: $headers-font;
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 1.2;
+  }
+
+  &__desc {
+    color: var(--rm-muted);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  &__lock {
+    margin-top: 4px;
+    font-family: "Silkscreen", monospace;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--rm-muted);
+  }
+
+  // Not earned yet: grey silhouette, dashed outline, no shadow
+  &.is-locked {
+    border-style: dashed;
+    background: transparent;
+    box-shadow: none;
+
+    .rm-trophy__art { background: var(--rm-border); }
+    .rm-trophy__sprite { filter: grayscale(1); opacity: 0.35; }
+    .rm-trophy__level { background: var(--rm-muted); box-shadow: none; }
+    .rm-trophy__name { color: var(--rm-muted); }
+    &:hover .rm-trophy__sprite { animation: none; }
+  }
+}
+
+@keyframes rm-trophy-hop {
+  50% { transform: translateY(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rm-trophy:hover .rm-trophy__sprite { animation: none; }
+}

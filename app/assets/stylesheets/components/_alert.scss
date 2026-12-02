@@ -1,8 +1,9 @@
-// Flash messages (notice / alert) — floating, top-centre, above everything.
+// Flash messages (notice / alert) and the "New badge" toast — floating at the bottom,
+// just above the bottom nav, so they don't cover the header (and the streak animation).
 // Scoped to .rm-flashes so in-page alerts (e.g. form errors) stay in the flow.
 .rm-flashes {
   position: fixed;
-  top: calc(env(safe-area-inset-top, 0px) + 16px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
   left: 50%;
   transform: translateX(-50%);
   width: calc(100% - 32px);
@@ -13,6 +14,11 @@
   gap: 8px;
   pointer-events: none;
 
+  // Signed-in pages have the fixed bottom nav (64px): sit above it
+  body:has(.bottom-nav) & {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 64px + 12px);
+  }
+
   .alert {
     margin: 0;
     pointer-events: auto;
@@ -20,5 +26,77 @@
     border-radius: 12px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
     font-size: 15px;
+    animation: rm-flash-in 400ms var(--rm-ease, ease-out);
   }
+}
+
+@keyframes rm-flash-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+// "New badge" toast (badge_toast_controller.js) — same look as the badge tiles
+.rm-badge-toast {
+  --px-outline: #3A2F27;
+  --px-accent: var(--rm-accent);
+  --px-soft: #FFD9C9;
+  --px-gold: #F2B33D;
+  --px-leaf: #7BAE5B;
+  --px-shine: #FFFFFF;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px 10px 10px;
+  border: 1px solid var(--rm-border);
+  border-radius: 14px;
+  background: var(--rm-surface);
+  box-shadow: 4px 4px 0 var(--rm-border);
+  color: var(--rm-ink);
+  text-decoration: none;
+  pointer-events: auto;
+
+  // Hidden until the controller slides it in
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 450ms var(--rm-ease), transform 450ms var(--rm-ease);
+  &.is-in { opacity: 1; transform: translateY(0); }
+
+  &:hover { color: var(--rm-ink); .rm-badge-toast__chevron { transform: translateX(3px); } }
+
+  &__art {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    background: var(--rm-accent-soft);
+    clip-path: polygon(
+      0 6px, 3px 6px, 3px 3px, 6px 3px, 6px 0,
+      calc(100% - 6px) 0, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px,
+      100% calc(100% - 6px), calc(100% - 3px) calc(100% - 6px), calc(100% - 3px) calc(100% - 3px),
+      calc(100% - 6px) calc(100% - 3px), calc(100% - 6px) 100%,
+      6px 100%, 6px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 6px), 0 calc(100% - 6px)
+    );
+    .rm-trophy__sprite { width: 32px; height: 32px; }
+  }
+
+  &__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+
+  &__eyebrow {
+    font-family: "Silkscreen", monospace;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--rm-accent);
+  }
+
+  &__name { font-family: $headers-font; font-weight: 700; font-size: 15px; line-height: 1.25; }
+
+  &__chevron { color: var(--rm-muted); font-size: 13px; transition: transform 150ms var(--rm-ease); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rm-flashes .alert { animation: none; }
+  .rm-badge-toast { transition: none; }
 }

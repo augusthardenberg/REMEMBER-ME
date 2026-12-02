@@ -1,0 +1,20 @@
+<% content_for :title, "Badge gallery · Remember Me" %>
+
+<section class="rm-section">
+  <h3 class="rm-section-title">Badge gallery</h3>
+  <p class="rm-section-sub">Development only. Every badge and level, as if you'd earned it.</p>
+  <ul class="rm-trophies">
+    <% @badges.each do |badge| %>
+      <%= render "badges/badge", badge: badge, earned: true %>
+    <% end %>
+  </ul>
+</section>
+
+<section class="rm-section">
+  <h3 class="rm-section-title">Locked</h3>
+  <ul class="rm-trophies">
+    <% @badges.each do |badge| %>
+      <%= render "badges/badge", badge: badge, earned: false %>
+    <% end %>
+  </ul>
+</section>

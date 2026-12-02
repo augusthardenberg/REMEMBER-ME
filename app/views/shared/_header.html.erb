@@ -2,7 +2,8 @@
   <%= content_for(:header_action) %>
   <h1 class="rm-logo">Remember<span>Me</span></h1>
   <% if user_signed_in? %>
-    <div class="rm-streak" aria-label="<%= pluralize(@streak, "day") %> streak">
+    <div class="rm-streak" aria-label="<%= pluralize(@streak, "day") %> streak"
+         <%= 'data-controller="streak"'.html_safe if flash[:streak_up] %>>
       <i class="fa-solid fa-fire" aria-hidden="true"></i>
       <span class="rm-streak__count"><%= @streak %></span>
       <span class="rm-streak__unit"><%= @streak == 1 ? "day" : "days" %></span>
