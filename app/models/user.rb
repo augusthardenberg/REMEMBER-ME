@@ -60,6 +60,6 @@ class User < ApplicationRecord
     contact = random_contact
     return if contact.nil?
 
-    p Challenge.create!(contact: contact, status: "created")
+    Challenge.create!(contact: contact, status: "created")
   end
 end
