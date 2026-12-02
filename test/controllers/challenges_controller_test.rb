@@ -5,7 +5,8 @@ class ChallengesControllerTest < ActionDispatch::IntegrationTest
 
   setup do
     @previous = ENV["UNLIMITED_CHALLENGES"]
-    @user = User.create!(email: "maria@example.com", password: "secret123")
+    @user = User.create!(email: "maria@example.com", password: "secret123",
+                         username: "maria", name: "Maria", last_name: "Silva")
     @user.contacts.create!(first_name: "Ana", phone_number: "+351 912 345 678")
     sign_in @user
   end

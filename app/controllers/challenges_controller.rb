@@ -20,7 +20,7 @@ class ChallengesController < ApplicationController
       return
     end
 
-    contact = pick_contact
+    contact = current_user.random_contact
     if contact.nil?
       redirect_to new_contact_path, alert: "Add contacts first!"
       return
