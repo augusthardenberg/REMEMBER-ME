@@ -1,6 +1,9 @@
 class Challenge < ApplicationRecord
   belongs_to :contact
   has_many :messages, dependent: :destroy
+
+  # Tell the user's open pages to refresh when a challenge is created (e.g. by the rake task)
+  after_create_commit -> { broadcast_refresh_to contact.asker, :challenges }
   enum :status, {created: "created", started: "started", completed: "completed"}
 
   STATUS_LABELS = { "created" => "Not started", "started" => "In progress", "completed" => "Completed" }.freeze

@@ -20,7 +20,7 @@ class ChallengesController < ApplicationController
       return
     end
 
-    contact = pick_contact
+    contact = current_user.random_contact
     if contact.nil?
       redirect_to new_contact_path, alert: "Add contacts first!"
       return
@@ -55,10 +55,5 @@ class ChallengesController < ApplicationController
 
   def challenge_params
     params.require(:challenge).permit(:status)
-  end
-
-  def pick_contact
-    pool = current_user.contacts.to_a.flat_map { |c| [c] * c.roulette_weight }
-    pool.sample
   end
 end
