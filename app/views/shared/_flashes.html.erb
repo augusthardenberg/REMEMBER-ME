@@ -1,13 +1,15 @@
 <% if notice || alert || @new_badges.present? %>
   <div class="rm-flashes">
     <% if notice %>
-      <div class="alert alert-info alert-dismissible fade show" role="alert">
+      <div class="alert alert-info alert-dismissible fade show" role="alert"
+           data-controller="autodismiss" data-turbo-temporary>
         <%= notice %>
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
       </div>
     <% end %>
     <% if alert %>
-      <div class="alert alert-warning alert-dismissible fade show" role="alert">
+      <div class="alert alert-warning alert-dismissible fade show" role="alert"
+           data-controller="autodismiss" data-turbo-temporary>
         <%= alert %>
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
       </div>
