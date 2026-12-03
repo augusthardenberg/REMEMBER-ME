@@ -1,4 +1,6 @@
 class Contact < ApplicationRecord
+  include HasPhoneNumber
+
   # Favourite contacts are this many times more likely to be picked by the challenge roulette
   FAVOURITE_WEIGHT = 3
 

@@ -1,0 +1,84 @@
+<% content_for :title, "Friends · Remember Me" %>
+
+<% content_for :header_action do %>
+  <%= link_to profile_path, class: "rm-back", aria: { label: "Back to profile" } do %>
+    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+  <% end %>
+<% end %>
+
+<% active = params[:tab] == "requests" ? "requests" : "find" %>
+
+<div data-controller="friends-tabs">
+  <div class="rm-friends-tabs" role="tablist">
+    <% [["find", "Find friends"], ["requests", "Requests"]].each do |key, label| %>
+      <button type="button" role="tab" class="rm-friends-tabs__tab <%= 'is-active' if active == key %>"
+              aria-selected="<%= active == key %>" data-panel="<%= key %>"
+              data-friends-tabs-target="tab" data-action="friends-tabs#show"
+              data-friends-tabs-panel-param="<%= key %>">
+        <%= label %>
+        <% if key == "requests" && @requests.any? %>
+          <span class="rm-friends-tabs__count"><%= @requests.size %></span>
+        <% end %>
+      </button>
+    <% end %>
+  </div>
+
+  <div data-friends-tabs-target="panel" data-panel="find" <%= "hidden" unless active == "find" %>>
+    <%= form_with url: friends_path, method: :get, class: "rm-form" do |f| %>
+      <div class="rm-field">
+        <%= f.label :query, "Username or name" %>
+        <%= f.search_field :query, value: params[:query], class: "rm-input", placeholder: "e.g. maria" %>
+      </div>
+      <%= f.submit "Search", class: "rm-btn" %>
+    <% end %>
+  </div>
+
+  <div data-friends-tabs-target="panel" data-panel="requests" <%= "hidden" unless active == "requests" %>>
+    <% if @requests.any? %>
+      <ul class="rm-card rm-friends">
+        <% @requests.each do |user| %>
+          <%= render "pages/friend_row", user: user, action: :request %>
+        <% end %>
+      </ul>
+    <% else %>
+      <div class="rm-card rm-empty">
+        <i class="fa-regular fa-envelope" aria-hidden="true"></i>
+        <p>No pending friend requests.</p>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<% if params[:query].present? %>
+  <h2 class="rm-section-title" id="results">Results</h2>
+  <% if @results.present? %>
+    <ul class="rm-card rm-friends">
+      <% @results.each do |user| %>
+        <%= render "pages/friend_row", user: user %>
+      <% end %>
+    </ul>
+    <% if @more %>
+      <%= link_to "Load more", friends_path(query: params[:query], limit: @limit + 5, anchor: "results"),
+                  class: "rm-btn" %>
+    <% end %>
+  <% else %>
+    <div class="rm-card rm-empty">
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+      <p>No one found for "<%= params[:query] %>". Try their username.</p>
+    </div>
+  <% end %>
+<% end %>
+
+<h2 class="rm-section-title">My friends</h2>
+<% if @friends.any? %>
+  <ul class="rm-card rm-friends">
+    <% @friends.each do |friend| %>
+      <%= render "pages/friend_row", user: friend, action: false %>
+    <% end %>
+  </ul>
+<% else %>
+  <div class="rm-card rm-empty">
+    <i class="fa-solid fa-user-group" aria-hidden="true"></i>
+    <p>You have no friends in the app yet. Search above to add some.</p>
+  </div>
+<% end %>

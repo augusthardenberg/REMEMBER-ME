@@ -1,0 +1,40 @@
+<%# locals: (user:, action: true) %>
+<li class="rm-friend">
+  <span class="rm-avatar rm-friend__avatar">
+    <% if user.photo.attached? %>
+      <%= cl_image_tag user.photo.key, width: 96, height: 96, crop: :fill, gravity: :face,
+                        alt: "", class: "rm-avatar__image" %>
+    <% else %>
+      <%= initials([user.name, user.last_name].compact.join(" ").presence || user.username) %>
+    <% end %>
+  </span>
+
+  <span class="rm-friend__body">
+    <span class="rm-friend__name"><%= [user.name, user.last_name].compact.join(" ").presence || display_name(user) %></span>
+    <span class="rm-friend__handle">@<%= user.username %></span>
+  </span>
+
+  <% if action == :request %>
+    <span class="rm-friend__actions">
+      <%= button_to accept_friend_path(user), method: :patch, class: "rm-friend-btn",
+                    form_class: "rm-friend__form", aria: { label: "Accept #{user.username}" } do %>
+        <i class="fa-solid fa-check" aria-hidden="true"></i> Accept
+      <% end %>
+      <%= button_to decline_friend_path(user), method: :delete, class: "rm-friend-btn is-decline",
+                    form_class: "rm-friend__form", aria: { label: "Decline #{user.username}" } do %>
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      <% end %>
+    </span>
+  <% elsif action %>
+    <% if current_user.pending_friends.include?(user) %>
+      <button type="button" class="rm-friend-btn is-pending" disabled>
+        <i class="fa-regular fa-clock" aria-hidden="true"></i> Sent
+      </button>
+    <% else %>
+      <%= button_to add_friend_path(user), class: "rm-friend-btn", form_class: "rm-friend__form",
+                    aria: { label: "Add #{user.username}" } do %>
+        <i class="fa-solid fa-user-plus" aria-hidden="true"></i> Add
+      <% end %>
+    <% end %>
+  <% end %>
+</li>
