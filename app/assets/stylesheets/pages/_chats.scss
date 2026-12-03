@@ -1,0 +1,449 @@
+// RememberMe — chats (list + conversation)
+// Same warm tokens as the rest of the app. The character comes from two things:
+//  1. every friend has their own colour (ChatsHelper#friend_hue_class): avatar ring,
+//     hard "pixel" shadow on their card, their bubbles in the conversation
+//  2. the pixel layer used by the nav and badges: Silkscreen stickers, hard offset
+//     shadows, stepped bubble tails, a dotted "graph paper" chat wallpaper
+
+// ---------------------------------------------------------------------------
+// Friend colours: strong (rings, stickers), soft (bubbles, shadows), ink (text on soft)
+// ---------------------------------------------------------------------------
+$rm-friend-hues: (
+  1: (#6FA85A, #E4F2DE, #2C5E24), // sage
+  2: (#4E9BD1, #DCEEFB, #1C4F75), // sky
+  3: (#9479D9, #EDE6FB, #4D3592), // lilac
+  4: (#E9A92C, #FFF0C7, #6E4A00), // butter
+  5: (#34A894, #D6F3EC, #17594E), // mint
+  6: (#D9668F, #FBE3EC, #8A2550)  // rose
+);
+
+@each $n, $hue in $rm-friend-hues {
+  .rm-hue-#{$n} {
+    --rm-hue: #{nth($hue, 1)};
+    --rm-hue-soft: #{nth($hue, 2)};
+    --rm-hue-ink: #{nth($hue, 3)};
+  }
+}
+
+$rm-px-outline: #3A2F27; // same dark outline as the badge stickers
+
+// Avatar with a ring in the friend's colour
+.rm-chat-avatar {
+  background: var(--rm-hue-soft, var(--rm-accent-soft));
+  color: var(--rm-hue-ink, var(--rm-accent));
+  box-shadow: 0 0 0 2px var(--rm-surface), 0 0 0 4px var(--rm-hue, var(--rm-accent));
+}
+
+// Pixel "sticker" label (Your turn / Say hi)
+@mixin rm-sticker($bg) {
+  padding: 4px 7px 3px;
+  background: $bg;
+  color: #FFFFFF;
+  font-family: "Silkscreen", monospace;
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 $rm-px-outline;
+}
+
+// ---------------------------------------------------------------------------
+// Chats index
+// ---------------------------------------------------------------------------
+.rm-chat-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); // let the one-line preview truncate instead of widening the card
+  gap: 14px;
+}
+
+.rm-chat-card {
+  animation: rm-fade-up 400ms var(--rm-ease) both;
+  @for $i from 2 through 8 {
+    &:nth-child(#{$i}) { animation-delay: #{($i - 1) * 50}ms; }
+  }
+
+  &__form { margin: 0; }
+
+  &__link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid var(--rm-border);
+    border-radius: 18px;
+    background: var(--rm-surface);
+    color: var(--rm-ink);
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--rm-hue-soft); // hard pixel shadow in the friend's colour
+    transition: transform 150ms var(--rm-ease), box-shadow 150ms var(--rm-ease), border-color 150ms ease;
+    -webkit-tap-highlight-color: transparent;
+
+    &:hover { color: var(--rm-ink); }
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--rm-hue);
+        transform: translate(-2px, -2px);
+        box-shadow: 6px 6px 0 var(--rm-hue);
+      }
+      &:hover .rm-chat-card__avatar { animation: rm-chat-hop 400ms steps(2) 1; }
+    }
+    &:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0 var(--rm-hue);
+      transition-duration: 60ms;
+    }
+    &:focus-visible { outline: 3px solid var(--rm-hue); outline-offset: 3px; }
+  }
+
+  // Friends you haven't talked to yet: dashed, like a slot waiting to be filled
+  &.is-new &__link { border-style: dashed; border-color: var(--rm-hue); }
+
+  &__avatar { width: 52px; height: 52px; font-size: 18px; }
+
+  &__body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  &__top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  &__name {
+    font-family: $headers-font;
+    font-weight: 700;
+    font-size: 17px;
+    line-height: 1.25;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &__time { flex-shrink: 0; color: var(--rm-muted); font-size: 12px; }
+  &__handle { color: var(--rm-hue-ink); font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+  &__preview {
+    color: var(--rm-muted);
+    font-size: 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &.is-new &__preview { font-style: italic; }
+  &__you { color: var(--rm-ink); font-weight: 700; }
+
+  // Sticker stuck on the card's top edge, slightly crooked
+  &__tag {
+    @include rm-sticker(var(--rm-hue));
+    position: absolute;
+    top: -9px;
+    right: 14px;
+    transform: rotate(3deg);
+  }
+  &:not(.is-new) &__tag { background: var(--rm-accent); transform: rotate(-3deg); }
+}
+
+@keyframes rm-chat-hop {
+  50% { transform: translateY(-4px); }
+}
+
+.rm-chat-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 36px 24px;
+
+  &__icon {
+    --pixel-accent: var(--rm-accent);
+    color: var(--rm-ink);
+    margin-bottom: 16px;
+    animation: rm-chat-bob 1.4s steps(2) infinite;
+    .pixel-icon { width: 64px; height: auto; display: block; }
+  }
+  .rm-section-title { margin-bottom: 6px; }
+  &__text { color: var(--rm-muted); font-size: 14px; line-height: 1.5; margin: 0 0 20px; }
+  &__cta {
+    padding: 10px 20px;
+    border-radius: 999px;
+    background: var(--rm-accent);
+    color: #FFFFFF;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 3px 3px 0 $rm-px-outline;
+    transition: transform 100ms ease, box-shadow 100ms ease;
+    &:hover { color: #FFFFFF; }
+    &:active { transform: translate(3px, 3px); box-shadow: none; }
+    &:focus-visible { outline: 3px solid var(--rm-accent); outline-offset: 3px; }
+  }
+}
+
+@keyframes rm-chat-bob {
+  50% { transform: translateY(-4px); }
+}
+
+// ---------------------------------------------------------------------------
+// Conversation (chats#show)
+// The page is pinned to the visual viewport (chat_controller.js sets --rm-vv-*),
+// so with the iPhone keyboard open the header + composer stay put and only the
+// messages scroll. Falls back to 100dvh; never 100vh.
+// ---------------------------------------------------------------------------
+.rm-page--chat {
+  overflow: hidden;
+  overscroll-behavior: none;
+  padding-bottom: 0; // no bottom nav inside a conversation (like iMessage / WhatsApp)
+
+  .bottom-nav { display: none; }
+
+  .rm-app {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: var(--rm-vv-top, 0px);
+    height: 100dvh;
+    height: var(--rm-vv-height, 100dvh);
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: calc(env(safe-area-inset-bottom) + 12px);
+  }
+
+}
+
+// Keyboard up: the home-indicator inset sits under the keyboard, don't reserve it
+.rm-keyboard-open .rm-page--chat .rm-app { padding-bottom: 8px; }
+
+.rm-chat {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--rm-surface);
+  border: 1px solid var(--rm-border);
+  border-radius: var(--rm-radius);
+  box-shadow: 4px 4px 0 var(--rm-hue-soft);
+
+  &__top {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px 12px 12px;
+    border-bottom: 1px solid var(--rm-border);
+    background: var(--rm-hue-soft);
+  }
+  &__back { flex-shrink: 0; width: 38px; height: 38px; margin-right: 2px; }
+  &__avatar { width: 44px; height: 44px; font-size: 16px; }
+  &__who { min-width: 0; display: flex; flex-direction: column; }
+  &__name {
+    margin: 0;
+    font-family: $headers-font;
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &__handle { color: var(--rm-hue-ink); font-size: 12px; font-weight: 700; }
+
+  // Scrollable message area
+  &__messages {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    padding: 4px 14px 10px;
+    border-bottom: 1px solid var(--rm-border);
+    background: var(--rm-surface);
+  }
+
+  // Day separator
+  &__day {
+    align-self: center;
+    margin: 10px 0 8px;
+    span {
+      display: block;
+      padding: 4px 8px 3px;
+      background: var(--rm-surface);
+      border: 1px solid var(--rm-border);
+      color: var(--rm-muted);
+      font-family: "Silkscreen", monospace;
+      font-size: 10px;
+      line-height: 1;
+      text-transform: uppercase;
+      box-shadow: 2px 2px 0 var(--rm-border);
+    }
+  }
+
+  &__empty {
+    margin: auto;
+    padding: 24px 16px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  &__empty-avatar { width: 88px; height: 88px; font-size: 30px; margin-bottom: 18px; }
+  &__wave {
+    position: absolute;
+    top: 82px;
+    left: calc(50% + 24px);
+    font-size: 26px;
+    transform-origin: 70% 80%;
+    animation: rm-chat-wave 1.6s steps(4) infinite;
+  }
+  &__empty-title { font-family: $headers-font; font-weight: 700; font-size: 18px; margin: 0 0 4px; }
+  &__empty-text { color: var(--rm-muted); font-size: 14px; margin: 0; }
+
+  // Composer: the send button lives inside the input pill, inside the card
+  &__composer {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 10px;
+    padding: 3px 3px 3px 16px;
+    border: 2px solid var(--rm-border);
+    border-radius: 999px;
+    background: var(--rm-bg);
+    transition: border-color 150ms ease;
+    &:focus-within { border-color: var(--rm-hue); }
+  }
+  &__input {
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--rm-ink);
+    font: inherit;
+    font-size: 16px; // 16px+ stops iOS from zooming in on focus
+    outline: none;
+    &::placeholder { color: var(--rm-muted); }
+  }
+  &__send {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--rm-border);
+    color: var(--rm-muted);
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease, transform 100ms ease;
+    -webkit-tap-highlight-color: transparent;
+
+    i { transform: translateX(-1px); transition: transform 250ms var(--rm-ease); }
+
+    &.is-ready {
+      background: var(--rm-accent);
+      color: #FFFFFF;
+      i { transform: translateX(-1px) rotate(-14deg) scale(1.08); }
+    }
+    &:active { transform: scale(0.88); }
+    &:focus-visible { outline: 3px solid var(--rm-accent); outline-offset: 2px; }
+  }
+}
+
+@keyframes rm-chat-wave {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(18deg); }
+  50% { transform: rotate(-8deg); }
+  75% { transform: rotate(14deg); }
+}
+
+// ---------------------------------------------------------------------------
+// Bubbles: me = app accent, them = their own colour. No sender labels.
+// ---------------------------------------------------------------------------
+.rm-bubble-row {
+  display: flex;
+  margin-bottom: 3px;
+
+  &.is-mine { justify-content: flex-end; }
+  &.is-last { margin-bottom: 10px; }
+}
+
+.rm-bubble {
+  position: relative;
+  max-width: 82%;
+  margin: 0;
+  padding: 10px 14px 9px 15px;
+  border-radius: 20px;
+  font-size: 16px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+
+  .is-mine & {
+    background: var(--rm-accent);
+    color: #FFFFFF;
+  }
+  .is-theirs & {
+    background: var(--rm-hue-soft);
+    color: var(--rm-hue-ink);
+  }
+
+  // Stepped pixel tail on the last bubble of a run
+  .is-last & {
+    &::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      width: 9px;
+      height: 9px;
+      background: inherit;
+    }
+  }
+  .is-mine.is-last & {
+    border-bottom-right-radius: 0;
+    &::after {
+      right: -8px;
+      clip-path: polygon(0 0, 33% 0, 33% 33%, 66% 33%, 66% 66%, 100% 66%, 100% 100%, 0 100%);
+    }
+  }
+  .is-theirs.is-last & {
+    border-bottom-left-radius: 0;
+    &::after {
+      left: -8px;
+      clip-path: polygon(100% 0, 66% 0, 66% 33%, 33% 33%, 33% 66%, 0 66%, 0 100%, 100% 100%);
+    }
+  }
+
+  // Newest bubble pops in (also when a morph refresh adds the one you just sent)
+  .rm-bubble-row:last-child & { animation: rm-bubble-in 350ms var(--rm-ease) both; }
+
+  &__time {
+    float: right;
+    margin: 7px -2px -3px 10px;
+    font-size: 10px;
+    line-height: 1;
+    opacity: 0.7;
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+  }
+}
+
+@keyframes rm-bubble-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.92); }
+  to { opacity: 1; transform: none; }
+}

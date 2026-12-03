@@ -40,6 +40,19 @@ module PixelIconHelper
       .XXXXXXXXXX.
       .XXXXXXXXXX.
       .XXXXXXXXXX.
+    ],
+    chat: %w[
+      .XXXXXXXXXXXX.
+      XXXXXXXXXXXXXX
+      XX..........XX
+      XX.oo.oo.oo.XX
+      XX.oo.oo.oo.XX
+      XX..........XX
+      XXXXXXXXXXXXXX
+      .XXXXXXXXXXXX.
+      ..XXX.........
+      ..XX..........
+      ..X...........
     ]
   }.freeze
 

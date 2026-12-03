@@ -1,0 +1,9 @@
+<%# locals: (user:, size: 96, css_class: "") %>
+<span class="rm-avatar rm-chat-avatar <%= css_class %>" aria-hidden="true">
+  <% if user.photo.attached? %>
+    <%= cl_image_tag user.photo.key, width: size, height: size, crop: :fill, gravity: :face,
+                      alt: "", class: "rm-avatar__image" %>
+  <% else %>
+    <%= initials(full_name(user)) %>
+  <% end %>
+</span>

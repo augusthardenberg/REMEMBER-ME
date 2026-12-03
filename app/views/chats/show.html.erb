@@ -1,25 +1,64 @@
-<% content_for :header_action do %>
-  <%= link_to chats_path, class: "rm-back", aria: { label: "Back" } do %>
-    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-  <% end %>
-<% end %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% content_for :title, "Chat with #{display_name(@friend)} · Remember Me" %>
+<% content_for :body_class, "rm-page--chat" %>
+<% content_for :hide_header, true %>
+<%# New messages from the other person morph in live (see ChatMessage#broadcast_refreshes) %>
+<%= turbo_stream_from @chat %>
 
-<h1 class="rm-section-title"><%= display_name(@chat.other_user(current_user)) %></h1>
-
-<div class="rm-card">
-  <% if @messages.any? %>
-    <% @messages.each do |message| %>
-      <p style="text-align: <%= message.user == current_user ? 'right' : 'left' %>;">
-        <strong><%= message.user == current_user ? "You" : display_name(message.user) %>:</strong>
-        <%= message.body %>
-      </p>
+<section class="rm-chat <%= friend_hue_class(@friend) %>" data-controller="chat">
+  <header class="rm-chat__top">
+    <%= link_to chats_path, class: "rm-back rm-chat__back", aria: { label: "Back to chats" } do %>
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
     <% end %>
-  <% else %>
-    <p>No messages yet. Say hi!</p>
-  <% end %>
-</div>
+    <%= render "chats/avatar", user: @friend, css_class: "rm-chat__avatar" %>
+    <div class="rm-chat__who">
+      <h1 class="rm-chat__name"><%= full_name(@friend) %></h1>
+      <span class="rm-chat__handle">@<%= @friend.username %></span>
+    </div>
+  </header>
 
-<%= form_with model: [@chat, @chat_message], url: chat_messages_path(@chat), class: "rm-form" do |f| %>
-  <%= f.text_field :body, placeholder: "Write a message…", required: true, autocomplete: "off", class: "rm-input" %>
-  <%= f.submit "Send", class: "rm-btn is-active" %>
-<% end %>
+  <div class="rm-chat__messages" id="chat-messages" data-chat-target="scroller"
+       role="log" aria-live="polite" aria-label="Messages with <%= display_name(@friend) %>">
+    <% if @messages.any? %>
+      <% @messages.chunk_while { |a, b| a.created_at.to_date == b.created_at.to_date }.each do |day| %>
+        <div class="rm-chat__day" id="day-<%= day.first.created_at.to_date %>">
+          <span><%= chat_day_label(day.first.created_at) %></span>
+        </div>
+
+        <% day.each_with_index do |message, i| %>
+          <% mine = message.user_id == current_user.id %>
+          <% last_in_group = day[i + 1].nil? || day[i + 1].user_id != message.user_id %>
+          <div id="<%= dom_id(message) %>" data-chat-target="message"
+               class="rm-bubble-row <%= mine ? 'is-mine' : 'is-theirs' %> <%= 'is-last' if last_in_group %>">
+            <p class="rm-bubble">
+              <span class="visually-hidden"><%= mine ? "You" : display_name(@friend) %>:</span>
+              <%= message.body %>
+              <time class="rm-bubble__time" datetime="<%= message.created_at.iso8601 %>">
+                <%= message.created_at.strftime("%H:%M") %>
+              </time>
+            </p>
+          </div>
+        <% end %>
+      <% end %>
+    <% else %>
+      <div class="rm-chat__empty">
+        <%= render "chats/avatar", user: @friend, size: 160, css_class: "rm-chat__empty-avatar" %>
+        <span class="rm-chat__wave" aria-hidden="true">👋</span>
+        <p class="rm-chat__empty-title">Say hi to <%= display_name(@friend) %>!</p>
+        <p class="rm-chat__empty-text">A tiny message is all it takes to reconnect.</p>
+      </div>
+    <% end %>
+  </div>
+
+  <%= form_with model: [@chat, @chat_message], url: chat_messages_path(@chat), class: "rm-chat__composer",
+                id: "chat-composer", # permanent: a live refresh never wipes what you're typing
+                data: { turbo_permanent: true, chat_target: "form", action: "turbo:submit-end->chat#sent" } do |f| %>
+    <%= f.text_field :body, placeholder: "Write a message…", required: true, autocomplete: "off",
+                            enterkeyhint: "send", class: "rm-chat__input", aria: { label: "Message" },
+                            data: { chat_target: "input", action: "input->chat#toggle focus->chat#settle" } %>
+    <%= f.button type: "submit", class: "rm-chat__send", aria: { label: "Send" },
+                 data: { chat_target: "send" } do %>
+      <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+    <% end %>
+  <% end %>
+</section>
