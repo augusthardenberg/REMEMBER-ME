@@ -1,6 +1,7 @@
 class User < ApplicationRecord
   has_friendship
   has_merit
+  include HasPhoneNumber
 
   # Include default devise modules. Others available are:
   # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable

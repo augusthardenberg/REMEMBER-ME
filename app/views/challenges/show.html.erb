@@ -1,11 +1,16 @@
 <% content_for :hide_navbar, true %>
 <% contact = @challenge.contact %>
 <% method_info = {
-     "call"          => { label: "Give them a call",     tip: "Pick a calm moment. If they don't pick up, that's a voicemail challenge now." },
-     "message"       => { label: "Send a message",       tip: "Keep it short. The weirder it is, the faster they reply." },
-     "voice_message" => { label: "Send a voice message", tip: "Hold the mic button and go. No re-recording allowed." },
-     "video_message" => { label: "Send a video message", tip: "Hold the camera button for a quick video note. Messy hair is fine." }
-   }.fetch(@challenge.category.to_s, { label: "Reach out your way", tip: "Any way you choose to reconnect counts." })
+     "call"          => { label: "Give them a call",     tip: "Pick a calm moment. If they don't pick up, that's a voicemail challenge now.",
+                          href: ("tel:+#{contact.whatsapp_number}" if contact.whatsapp_number), cta: "Call #{contact.first_name}" },
+     "message"       => { label: "Send a message",       tip: "Keep it short. The weirder it is, the faster they reply.",
+                          href: contact.whatsapp_link, cta: "Open WhatsApp with #{contact.first_name}" },
+     "voice_message" => { label: "Send a voice message", tip: "Hold the mic button and go. No re-recording allowed.",
+                          href: contact.whatsapp_link, cta: "Open WhatsApp with #{contact.first_name}" },
+     "video_message" => { label: "Send a video message", tip: "Hold the camera button for a quick video note. Messy hair is fine.",
+                          href: contact.whatsapp_link, cta: "Open WhatsApp with #{contact.first_name}" }
+   }.fetch(@challenge.category.to_s, { label: "Reach out your way", tip: "Any way you choose to reconnect counts.",
+                                       href: contact.whatsapp_link, cta: "Open WhatsApp with #{contact.first_name}" })
              .merge(icon: @challenge.category_icon) %>
 <% status_label = { "created" => "New", "started" => "In progress", "completed" => "Completed" }.fetch(@challenge.status.to_s, @challenge.status.to_s.humanize.presence || "New") %>
 
@@ -57,6 +62,14 @@
   </button>
 
   <div class="rm-scratch__actions" data-scratch-target="actions" hidden>
+    <% if method_info[:href] %>
+      <%= link_to method_info[:href], class: "rm-btn is-active", target: "_blank", rel: "noopener" do %>
+        <i class="<%= @challenge.category == "call" ? "fa-solid fa-phone" : "fa-brands fa-whatsapp" %>" aria-hidden="true"></i>
+        <%= method_info[:cta] %>
+      <% end %>
+    <% else %>
+      <%= link_to "Add #{contact.first_name}'s number to reach them", edit_contact_path(contact), class: "rm-link" %>
+    <% end %>
     <% unless @challenge.completed? %>
       <%= button_to challenge_path(@challenge),
             method: :patch,

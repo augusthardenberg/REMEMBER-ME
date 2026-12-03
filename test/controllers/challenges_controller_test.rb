@@ -36,7 +36,7 @@ class ChallengesControllerTest < ActionDispatch::IntegrationTest
     Challenge.last.update!(status: "completed")
     get root_path
     assert_select "form[action=?]", challenges_path, 0
-    assert_includes response.body, "All done for today"
+    assert_includes response.body, "Challenge done"
   end
 
   test "unlimited challenges with UNLIMITED_CHALLENGES=true" do
@@ -52,5 +52,23 @@ class ChallengesControllerTest < ActionDispatch::IntegrationTest
     get root_path
     assert_includes response.body, "Test mode"
     assert_select "form[action=?]", challenges_path
+  end
+
+  test "spinning the roulette queues the WhatsApp message and the page links to the friend's chat" do
+    ENV["UNLIMITED_CHALLENGES"] = "true"
+    assert_enqueued_with(job: ChallengeWhatsappJob) { post challenges_path }
+
+    challenge = Challenge.last
+    get challenge_path(challenge)
+    expected = challenge.category == "call" ? "tel:+351912345678" : "https://wa.me/351912345678"
+    assert_select "a[href=?][target=_blank]", expected
+  end
+
+  test "asks for the friend's number when it is missing" do
+    ENV["UNLIMITED_CHALLENGES"] = "true"
+    @user.contacts.first.update!(phone_number: nil)
+    post challenges_path
+    get challenge_path(Challenge.last)
+    assert_select "a[href=?]", edit_contact_path(@user.contacts.first)
   end
 end

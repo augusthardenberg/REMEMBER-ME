@@ -32,6 +32,12 @@
                 autofocus: true,
                 input_html: { autocomplete: "email", inputmode: "email" } %>
 
+    <%= f.input :phone_number,
+                as: :tel,
+                label: "WhatsApp number",
+                hint: "With country code. We'll send your daily challenge here.",
+                input_html: { autocomplete: "tel", placeholder: "+351 915 073 469" } %>
+
     <%= render "devise/shared/password_field",
                f: f, field: :password, label: "Password",
                autocomplete: "new-password",
