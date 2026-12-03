@@ -48,4 +48,23 @@ Challenge.create!(
 )
 puts "  1 active challenge created"
 
+friends_data = [
+  { email: "sofia@mail.com", username: "sofia", name: "Sofia", last_name: "Martínez" },
+  { email: "lucas@mail.com", username: "lucas", name: "Lucas", last_name: "Dubois" },
+  { email: "emma@mail.com",  username: "emma",  name: "Emma",  last_name: "Schmidt" }
+]
+
+friends_data.each do |attrs|
+  friend = User.find_or_initialize_by(email: attrs[:email])
+  friend.password = "123456" if friend.new_record?
+  friend.assign_attributes(attrs.except(:email))
+  friend.save!
+
+  next if user.friends_with?(friend)
+
+  user.friend_request(friend)
+  friend.accept_request(user)
+end
+puts "  #{friends_data.size} friends created (password 123456)"
+
 puts "Done! Log in with test@mail.com / 123456"

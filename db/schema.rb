@@ -62,6 +62,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_103238) do
     t.index ["contact_id"], name: "index_challenges_on_contact_id"
   end
 
+  create_table "chat_messages", force: :cascade do |t|
+    t.bigint "chat_id", null: false
+    t.bigint "user_id", null: false
+    t.text "body"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["chat_id"], name: "index_chat_messages_on_chat_id"
+    t.index ["user_id"], name: "index_chat_messages_on_user_id"
+  end
+
+  create_table "chats", force: :cascade do |t|
+    t.bigint "sender_id", null: false
+    t.bigint "recipient_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["recipient_id"], name: "index_chats_on_recipient_id"
+    t.index ["sender_id", "recipient_id"], name: "index_chats_on_sender_id_and_recipient_id", unique: true
+    t.index ["sender_id"], name: "index_chats_on_sender_id"
+  end
+
   create_table "contacts", force: :cascade do |t|
     t.bigint "asker_id", null: false
     t.bigint "receiver_id"
@@ -335,6 +355,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_103238) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "challenges", "contacts"
+  add_foreign_key "chat_messages", "chats"
+  add_foreign_key "chat_messages", "users"
+  add_foreign_key "chats", "users", column: "recipient_id"
+  add_foreign_key "chats", "users", column: "sender_id"
   add_foreign_key "contacts", "users", column: "asker_id"
   add_foreign_key "contacts", "users", column: "receiver_id"
   add_foreign_key "messages", "challenges"
