@@ -20,6 +20,10 @@ Rails.application.routes.draw do
     member { patch :favourite }
   end
   resource :profile, only: [:show, :edit, :update]
+  get "friends", to: "pages#friends", as: :friends
+  post "friends/:id", to: "pages#add_friend", as: :add_friend
+  patch "friends/:id/accept", to: "pages#accept_friend", as: :accept_friend
+  delete "friends/:id/decline", to: "pages#decline_friend", as: :decline_friend
 
   # Badge gallery for checking styles (development only)
   get "badges", to: "badges#index" if Rails.env.development?

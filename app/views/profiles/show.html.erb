@@ -48,6 +48,15 @@
     <i class="fa-solid fa-chevron-right rm-menu__chevron" aria-hidden="true"></i>
   <% end %>
 
+  <%= link_to friends_path, class: "rm-menu__item" do %>
+    <span class="rm-stat__icon" aria-hidden="true"><i class="fa-solid fa-user-group"></i></span>
+    <span class="rm-menu__text">
+      <span class="rm-menu__title">Friends in the app</span>
+      <span class="rm-menu__sub">People you know on Remember Me</span>
+    </span>
+    <i class="fa-solid fa-chevron-right rm-menu__chevron" aria-hidden="true"></i>
+  <% end %>
+
   <%= link_to memories_path, class: "rm-menu__item" do %>
     <span class="rm-stat__icon" aria-hidden="true"><i class="fa-solid fa-images"></i></span>
     <span class="rm-menu__text">

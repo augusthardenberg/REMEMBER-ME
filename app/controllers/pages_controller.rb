@@ -17,4 +17,37 @@ class PagesController < ApplicationController
     @completed_count = completed.count
     @reconnected_count = completed.distinct.count(:contact_id)
   end
+
+  # Friends in the app (has_friendship): current_user.friends, .pending_friends, .requested_friends
+  def friends
+    @friends = current_user.friends
+    @requests = current_user.requested_friends # people who sent me a request
+    return unless params[:query].present?
+
+    # Show 5 results, "Load more" adds 5 each time. Friends are excluded here (not in the view)
+    # so every page really shows @limit people.
+    @limit = params.fetch(:limit, 5).to_i.clamp(5, 100)
+    results = User.search_by_name_and_username(params[:query])
+                  .where.not(id: current_user.id)
+                  .where.not(id: current_user.friends.select(:id))
+                  .limit(@limit + 1).to_a
+    @more = results.size > @limit
+    @results = results.first(@limit)
+  end
+
+  def add_friend
+    friend = User.find(params[:id])
+    current_user.friend_request(friend)
+    redirect_back fallback_location: friends_path
+  end
+
+  def accept_friend
+    current_user.accept_request(User.find(params[:id]))
+    redirect_to friends_path(tab: "requests")
+  end
+
+  def decline_friend
+    current_user.decline_request(User.find(params[:id]))
+    redirect_to friends_path(tab: "requests")
+  end
 end
