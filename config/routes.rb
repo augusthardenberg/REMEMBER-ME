@@ -15,8 +15,11 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   # root "posts#index"
   get "memories", to: "challenges#index", as: :memories
-  resources :challenges, only: [:show, :create, :update]
+  resources :challenges, only: [:show, :create, :update] do
+    collection { post :bonus } # unlimited extra challenge with a friend (home carousel)
+  end
   resources :contacts, only: [:index, :new, :create, :edit, :update] do
+    collection { get :whatsapp }
     member { patch :favourite }
   end
   resource :profile, only: [:show, :edit, :update]

@@ -10,6 +10,9 @@ class Contact < ApplicationRecord
 
   validates :first_name, presence: true
 
+  # If someone on RememberMe has this number, link the contact to their account
+  before_save :link_receiver, if: :will_save_change_to_phone_number?
+
   # Finds contacts whose saved number matches an incoming WhatsApp number.
   # Compares digits only, so "+351 912 345 678" matches "351912345678", and a number
   # saved without the country code ("912 345 678") still matches by its ending.
@@ -25,5 +28,11 @@ class Contact < ApplicationRecord
 
   def roulette_weight
     favourite? ? FAVOURITE_WEIGHT : 1
+  end
+
+  private
+
+  def link_receiver
+    self.receiver = whatsapp_number && User.with_whatsapp_number(whatsapp_number).where.not(id: asker_id).first
   end
 end

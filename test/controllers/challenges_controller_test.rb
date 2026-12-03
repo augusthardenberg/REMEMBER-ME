@@ -5,7 +5,7 @@ class ChallengesControllerTest < ActionDispatch::IntegrationTest
 
   setup do
     @previous = ENV["UNLIMITED_CHALLENGES"]
-    @user = User.create!(email: "maria@example.com", password: "secret123",
+    @user = User.create!(phone_number: "+351 960 000 003", email: "maria@example.com", password: "secret123",
                          username: "maria", name: "Maria", last_name: "Silva")
     @user.contacts.create!(first_name: "Ana", phone_number: "+351 912 345 678")
     sign_in @user
@@ -36,10 +36,11 @@ class ChallengesControllerTest < ActionDispatch::IntegrationTest
     Challenge.last.update!(status: "completed")
     get root_path
     assert_select "form[action=?]", challenges_path, 0
-    assert_includes response.body, "Challenge done"
+    assert_includes response.body, "Come back tomorrow"
   end
 
   test "unlimited challenges with UNLIMITED_CHALLENGES=true" do
+    skip "Unlimited mode is parked for now (see User#challenge_available?)"
     ENV["UNLIMITED_CHALLENGES"] = "true"
 
     assert_difference -> { @user.challenges.count }, 5 do

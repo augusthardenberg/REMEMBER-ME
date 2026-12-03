@@ -20,6 +20,30 @@ class Whatsapp
     post("/groups", { subject: name, participants: phone_numbers })
   end
 
+  def self.contacts(count: 100)
+    response = get("/contacts", count: count)
+    response ? response["contacts"].to_a : []
+  end
+
+  def self.get(path, params = {})
+    return unless configured?
+
+    uri = URI(BASE_URL + path)
+    uri.query = URI.encode_www_form(params)
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: OPEN_TIMEOUT,
+                                                   read_timeout: READ_TIMEOUT) do |http|
+      http.request(Net::HTTP::Get.new(uri, "Authorization" => "Bearer #{ENV.fetch('WHAPI_TOKEN')}"))
+    end
+    unless response.is_a?(Net::HTTPSuccess)
+      return Rails.logger.error("[Whatsapp] #{path} failed: #{response.code}") && nil
+    end
+
+    JSON.parse(response.body)
+  rescue StandardError => e
+    Rails.logger.error("[Whatsapp] #{path} error: #{e.message}")
+    nil
+  end
+
   def self.configured?
     ENV["WHAPI_TOKEN"].present?
   end

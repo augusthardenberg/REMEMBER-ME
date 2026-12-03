@@ -38,11 +38,38 @@ class User < ApplicationRecord
   validates :username, presence: true, uniqueness: { case_sensitive: false },
                        format: { without: /@/, message: "can't contain @" }
   validates :name, presence: true
+
+  # The WhatsApp number is the user's identity: challenge messages go there, and contacts with
+  # this number are linked to this account (contact.receiver). Required for new accounts; existing
+  # accounts without one keep working until they set it, after which it can't be removed.
+  validates :phone_number, presence: true, if: -> { new_record? || will_save_change_to_phone_number? }
+  validate :phone_number_not_taken
+  after_save :link_contacts_with_my_number, if: :saved_change_to_phone_number?
   validates :last_name, presence: true
 
   # Can the user spin the roulette for a new challenge right now?
+  # One challenge per day. Unlimited mode is parked for now; to bring it back, restore:
+  #   Challenge.unlimited? || !challenges.where(created_at: Time.current.all_day).exists?
+  # Bonus challenges don't count.
   def challenge_available?
-    Challenge.unlimited? || !challenges.where(created_at: Time.current.all_day).exists?
+    !challenges.daily.where(created_at: Time.current.all_day).exists?
+  end
+
+  # A friend for the home "reconnect" carousel, with the last message of your in-app chat (nil if you never chatted)
+  Reconnect = Struct.new(:friend, :last_message)
+
+  # Up to `limit` random friends, the ones you haven't spoken to for the longest first (never spoken = first of all)
+  def reconnect_suggestions(limit: 10)
+    picks = friends.with_attached_photo.to_a.sample(limit)
+    ids = picks.map(&:id)
+    my_chats = chats.where("sender_id IN (:ids) OR recipient_id IN (:ids)", ids: ids).to_a
+    last_messages = ChatMessage.latest_per_chat(my_chats).index_by(&:chat_id)
+
+    reconnects = picks.map do |friend|
+      chat = my_chats.find { |c| c.participant?(friend) }
+      Reconnect.new(friend, chat && last_messages[chat.id])
+    end
+    reconnects.sort_by { |r| r.last_message&.created_at || Time.zone.at(0) }
   end
 
   def calculate_streak
@@ -84,5 +111,22 @@ class User < ApplicationRecord
     return if contact.nil?
 
     Challenge.create!(contact: contact, status: "created")
+  end
+
+  private
+
+  def phone_number_not_taken
+    return if whatsapp_number.blank?
+    return unless User.with_whatsapp_number(whatsapp_number).where.not(id: id).exists?
+
+    errors.add(:phone_number, "is already used by another account")
+  end
+
+  # Every contact (in anyone's list) with this number now points to this account
+  def link_contacts_with_my_number
+    Contact.where(receiver_id: id).update_all(receiver_id: nil) # number changed: drop old links
+    return if whatsapp_number.blank?
+
+    Contact.with_whatsapp_number(whatsapp_number).where.not(asker_id: id).update_all(receiver_id: id)
   end
 end

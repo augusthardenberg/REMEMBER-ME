@@ -2,7 +2,7 @@ require "test_helper"
 
 class ContactTest < ActiveSupport::TestCase
   setup do
-    @user = User.create!(email: "maria@example.com", password: "secret123",
+    @user = User.create!(phone_number: "+351 960 000 001", email: "maria@example.com", password: "secret123",
                          username: "maria", name: "Maria", last_name: "Cruz")
   end
 

@@ -8,6 +8,11 @@ class Chat < ApplicationRecord
     where(sender: user, recipient: other).or(where(sender: other, recipient: user))
   }
 
+  # The existing chat between the two users, or a new one started by `user`
+  def self.find_or_start!(user, other)
+    between(user, other).first || create!(sender: user, recipient: other)
+  end
+
   def participant?(user)
     user.present? && (sender_id == user.id || recipient_id == user.id)
   end
