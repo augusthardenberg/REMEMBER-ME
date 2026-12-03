@@ -3,7 +3,7 @@ import { pixelBurst } from "controllers/pixel_burst"
 
 // "New badge" toast: slides up gently, drops a little pixel confetti, then fades away by itself.
 export default class extends Controller {
-  static values = { delay: { type: Number, default: 900 }, duration: { type: Number, default: 6000 } }
+  static values = { delay: { type: Number, default: 900 }, duration: { type: Number, default: 5000 } }
 
   connect() {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
