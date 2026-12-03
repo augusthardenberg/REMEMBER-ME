@@ -1,27 +1,18 @@
-<%# Bottom navigation bar — fill in the paths below %>
-<% home_path_link     = "#" %>
-<% memories_path_link = memories_path %>
-<% profile_path_link  = profile_path %>
+<%# Bottom navigation. Icons are outlined, and solid on the active tab. %>
+<% items = [
+     { path: root_path,     icon: "heart",   label: "Home", logo: true },
+     { path: chats_path,    icon: "comment", label: "Chats" },
+     { path: memories_path, icon: "images",  label: "Memories" },
+     { path: profile_path,  icon: "user",    label: "Profile" }
+   ] %>
 
 <nav class="bottom-nav" aria-label="Main navigation">
-  <%= link_to root_path, class: "bottom-nav__link bottom-nav__link--logo #{'is-active' if current_page?(root_path)}" do %>
-    <%= pixel_icon :logo %>
-    <span class="bottom-nav__label">Home</span>
-  <% end %>
-
-  <%= link_to chats_path, class: "bottom-nav__link #{'is-active' if current_page?(chats_path)}" do %>
-    <%= pixel_icon :memories %>
-    <span class="bottom-nav__label">Chats</span>
-  <% end %>
-
-  <%= link_to memories_path, class: "bottom-nav__link #{'is-active' if current_page?(memories_path)}" do %>
-    <%= pixel_icon :memories %>
-    <span class="bottom-nav__label">Memories</span>
-  <% end %>
-
-
-  <%= link_to profile_path, class: "bottom-nav__link #{'is-active' if current_page?(profile_path)}" do %>
-    <%= pixel_icon :profile %>
-    <span class="bottom-nav__label">Profile</span>
+  <% items.each do |item| %>
+    <% active = current_page?(item[:path]) %>
+    <%= link_to item[:path], class: ["bottom-nav__link", ("bottom-nav__link--logo" if item[:logo]), ("is-active" if active)],
+                             aria: { current: ("page" if active) } do %>
+      <i class="<%= active ? 'fa-solid' : 'fa-regular' %> fa-<%= item[:icon] %> bottom-nav__icon" aria-hidden="true"></i>
+      <span class="bottom-nav__label"><%= item[:label] %></span>
+    <% end %>
   <% end %>
 </nav>

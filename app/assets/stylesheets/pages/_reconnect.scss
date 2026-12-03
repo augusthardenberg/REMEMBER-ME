@@ -1,0 +1,74 @@
+// Home: "reconnect" coverflow carousel shown under the "Today's challenge is done" card
+.rm-reconnect {
+  margin-top: 28px;
+
+  .rm-greeting__sub { margin: 0 0 12px; }
+
+  &__swiper {
+    // Let the side cards bleed to the screen edges past .rm-app's 16px gutter
+    margin: 0 -16px;
+    padding: 8px 0 36px;
+    --swiper-pagination-color: var(--rm-accent);
+    --swiper-pagination-bullet-inactive-color: var(--rm-muted);
+    --swiper-pagination-bottom: 8px;
+  }
+
+  &__card {
+    width: 240px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--rm-radius);
+    background: var(--rm-surface);
+    border: 1px solid var(--rm-border);
+    box-shadow: 0 8px 24px rgba(31, 27, 22, 0.08);
+  }
+
+  &__photo {
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    background: var(--rm-accent-soft);
+  }
+  &__image { width: 100%; height: 100%; object-fit: cover; display: block; }
+  &__initials {
+    font-family: $headers-font;
+    font-weight: 700;
+    font-size: 56px;
+    color: var(--rm-accent);
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 16px 16px;
+    flex: 1;
+  }
+  &__name {
+    margin: 0;
+    font-family: $headers-font;
+    font-weight: 700;
+    font-size: 18px;
+  }
+  &__since {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--rm-accent);
+    font-weight: 700;
+    font-size: 13px;
+  }
+  &__last {
+    margin: 0 0 6px;
+    color: var(--rm-muted);
+    font-size: 13px;
+    line-height: 1.4;
+    min-height: 2.8em; // two lines, so the buttons line up across cards
+    overflow-wrap: anywhere;
+    strong { color: var(--rm-ink); font-weight: 600; }
+  }
+  &__form { margin-top: auto; }
+  &__cta { min-height: 44px; font-size: 15px; }
+}

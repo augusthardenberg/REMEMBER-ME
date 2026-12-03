@@ -78,6 +78,7 @@
   <h3 class="rm-challenge__title rm-done__title">Today's challenge is done!</h3>
   <p class="rm-done__sub">Come back tomorrow for your next daily challenge.</p>
 </section>
+<%= render "reconnect_carousel", reconnects: @reconnects if @reconnects.any? %>
 <% end %>
 
 <section class="rm-journey">

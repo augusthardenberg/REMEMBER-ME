@@ -1,4 +1,4 @@
-# Pixel-art badges, drawn as ASCII art like the navbar icons in PixelIconHelper,
+# Pixel-art badges, drawn as ASCII art,
 # but with a small multi-colour palette:
 #   "o" = outline   "a" = brand accent   "s" = soft highlight
 #   "y" = gold      "g" = leaf green     "w" = white shine   "." = empty

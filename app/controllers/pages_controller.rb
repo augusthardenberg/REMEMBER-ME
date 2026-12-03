@@ -8,7 +8,7 @@ class PagesController < ApplicationController
     authenticate_user!
     @page = current_user # target object for merit's "Here to Stay" badge rules
 
-    @current_challenge = current_user.challenges
+    @current_challenge = current_user.challenges.daily
                                      .includes(:contact)
                                      .where.not(status: "completed")
                                      .order(:created_at)
@@ -16,6 +16,7 @@ class PagesController < ApplicationController
     completed = current_user.challenges.completed
     @completed_count = completed.count
     @reconnected_count = completed.distinct.count(:contact_id)
+    @reconnects = daily_done? ? current_user.reconnect_suggestions : []
   end
 
   # Friends in the app (has_friendship): current_user.friends, .pending_friends, .requested_friends
@@ -49,5 +50,12 @@ class PagesController < ApplicationController
   def decline_friend
     current_user.decline_request(User.find(params[:id]))
     redirect_to friends_path(tab: "requests")
+  end
+
+  private
+
+  # Home's "Today's challenge is done" state, where the reconnect carousel is shown
+  def daily_done?
+    @current_challenge.nil? && current_user.contacts.any? && !current_user.challenge_available?
   end
 end

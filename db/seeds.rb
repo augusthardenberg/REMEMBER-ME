@@ -1,3 +1,5 @@
+require "open-uri"
+
 puts "Seeding test@mail.com..."
 
 user = User.find_or_initialize_by(email: "test@mail.com")
@@ -49,16 +51,28 @@ Challenge.create!(
 puts "  1 active challenge created"
 
 friends_data = [
-  { email: "sofia@mail.com", username: "sofia", name: "Sofia", last_name: "Martínez" },
-  { email: "lucas@mail.com", username: "lucas", name: "Lucas", last_name: "Dubois" },
-  { email: "emma@mail.com",  username: "emma",  name: "Emma",  last_name: "Schmidt" }
+  { email: "sofia@mail.com", username: "sofia", name: "Sofia", last_name: "Martínez",
+    photo_url: "https://randomuser.me/api/portraits/women/44.jpg" },
+  { email: "lucas@mail.com", username: "lucas", name: "Lucas", last_name: "Dubois",
+    photo_url: "https://randomuser.me/api/portraits/men/32.jpg" },
+  { email: "emma@mail.com",  username: "emma",  name: "Emma",  last_name: "Schmidt",
+    photo_url: "https://randomuser.me/api/portraits/women/65.jpg" }
 ]
 
 friends_data.each do |attrs|
   friend = User.find_or_initialize_by(email: attrs[:email])
   friend.password = "123456" if friend.new_record?
-  friend.assign_attributes(attrs.except(:email))
+  friend.assign_attributes(attrs.except(:email, :photo_url))
   friend.save!
+
+  unless friend.photo.attached?
+    begin
+      file = URI.parse(attrs[:photo_url]).open
+      friend.photo.attach(io: file, filename: "#{attrs[:username]}.jpg", content_type: "image/jpeg")
+    rescue StandardError => e
+      puts "  Could not attach photo for #{attrs[:username]}: #{e.message}"
+    end
+  end
 
   next if user.friends_with?(friend)
 
