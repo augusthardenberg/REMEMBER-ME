@@ -1,5 +1,7 @@
 class User < ApplicationRecord
   has_merit
+  has_many :chats, dependent: :destroy
+  has_many :chat_messages, dependent: :destroy
 
   # Include default devise modules. Others available are:
   # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
@@ -55,6 +57,16 @@ class User < ApplicationRecord
 
   has_one_attached :photo
   has_many :messages, dependent: :destroy
+
+  # In-app chat: a user can be in a chat as the one who started it (sender) or the other person (recipient)
+  has_many :sent_chats,     class_name: "Chat", foreign_key: :sender_id,    dependent: :destroy
+  has_many :received_chats, class_name: "Chat", foreign_key: :recipient_id, dependent: :destroy
+  has_many :chat_messages, dependent: :destroy
+
+  # All chats this user is part of, whichever side they're on
+  def chats
+    Chat.where(sender: self).or(Chat.where(recipient: self))
+  end
 
   # Picks a random contact, favourites weighted higher (see Contact::FAVOURITE_WEIGHT)
   def random_contact
