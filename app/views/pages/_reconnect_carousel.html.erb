@@ -1,0 +1,52 @@
+<%# locals: (reconnects:) %>
+<%# Shown under "Today's challenge is done". Permanent so the home morph refresh doesn't reshuffle it or undo Swiper's DOM. %>
+<section class="rm-reconnect" id="rm-reconnect" data-turbo-permanent>
+  <h3 class="rm-section-title">Keep the streak going</h3>
+  <p class="rm-greeting__sub">Friends you haven't spoken to in a while. Start a bonus challenge with one of them.</p>
+
+  <div class="swiper rm-reconnect__swiper" data-controller="coverflow">
+    <div class="swiper-wrapper">
+      <% reconnects.each do |reconnect| %>
+        <% friend = reconnect.friend %>
+        <% message = reconnect.last_message %>
+        <% full_name = [friend.name, friend.last_name].compact.join(" ").presence || display_name(friend) %>
+        <article class="swiper-slide rm-reconnect__card">
+          <div class="rm-reconnect__photo">
+            <% if friend.photo.attached? %>
+              <%= cl_image_tag friend.photo.key, width: 480, height: 480, crop: :fill, gravity: :face,
+                                alt: full_name, class: "rm-reconnect__image" %>
+            <% else %>
+              <span class="rm-reconnect__initials" aria-hidden="true"><%= initials(full_name) %></span>
+            <% end %>
+          </div>
+
+          <div class="rm-reconnect__body">
+            <h4 class="rm-reconnect__name"><%= full_name %></h4>
+            <p class="rm-reconnect__since">
+              <i class="fa-regular fa-clock" aria-hidden="true"></i>
+              <% if message %>
+                Last spoke <%= time_ago_in_words(message.created_at) %> ago
+              <% else %>
+                You haven't chatted yet
+              <% end %>
+            </p>
+            <p class="rm-reconnect__last">
+              <% if message %>
+                <strong><%= message.user_id == current_user.id ? "You" : display_name(friend) %>:</strong>
+                <%= truncate(message.body, length: 70) %>
+              <% else %>
+                Be the first to say hi.
+              <% end %>
+            </p>
+
+            <%= button_to bonus_challenges_path(friend_id: friend.id), class: "rm-btn is-active rm-reconnect__cta",
+                          form_class: "rm-reconnect__form" do %>
+              <i class="fa-solid fa-bolt" aria-hidden="true"></i> Bonus challenge
+            <% end %>
+          </div>
+        </article>
+      <% end %>
+    </div>
+    <div class="swiper-pagination"></div>
+  </div>
+</section>

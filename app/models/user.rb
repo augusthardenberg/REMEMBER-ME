@@ -48,8 +48,28 @@ class User < ApplicationRecord
   validates :last_name, presence: true
 
   # Can the user spin the roulette for a new challenge right now?
+  # One challenge per day. Unlimited mode is parked for now; to bring it back, restore:
+  #   Challenge.unlimited? || !challenges.where(created_at: Time.current.all_day).exists?
+  # Bonus challenges don't count.
   def challenge_available?
-    Challenge.unlimited? || !challenges.where(created_at: Time.current.all_day).exists?
+    !challenges.daily.where(created_at: Time.current.all_day).exists?
+  end
+
+  # A friend for the home "reconnect" carousel, with the last message of your in-app chat (nil if you never chatted)
+  Reconnect = Struct.new(:friend, :last_message)
+
+  # Up to `limit` random friends, the ones you haven't spoken to for the longest first (never spoken = first of all)
+  def reconnect_suggestions(limit: 10)
+    picks = friends.with_attached_photo.to_a.sample(limit)
+    ids = picks.map(&:id)
+    my_chats = chats.where("sender_id IN (:ids) OR recipient_id IN (:ids)", ids: ids).to_a
+    last_messages = ChatMessage.latest_per_chat(my_chats).index_by(&:chat_id)
+
+    reconnects = picks.map do |friend|
+      chat = my_chats.find { |c| c.participant?(friend) }
+      Reconnect.new(friend, chat && last_messages[chat.id])
+    end
+    reconnects.sort_by { |r| r.last_message&.created_at || Time.zone.at(0) }
   end
 
   def calculate_streak

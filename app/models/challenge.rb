@@ -21,6 +21,9 @@ class Challenge < ApplicationRecord
 
   validates :category, inclusion: { in: CATEGORIES.keys }, allow_blank: true
 
+  # The roulette's one-per-day challenge vs. the unlimited bonus ones started from the home carousel
+  scope :daily, -> { where(bonus: false) }
+
   # Normally one challenge per day. Unlimited in development, or anywhere with UNLIMITED_CHALLENGES=true (for testing)
   def self.unlimited?
     Rails.env.development? || ENV["UNLIMITED_CHALLENGES"] == "true"
