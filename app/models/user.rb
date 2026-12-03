@@ -11,6 +11,12 @@ class User < ApplicationRecord
   # Virtual attribute: lets users log in with either username or email
   attr_writer :login
 
+  include PgSearch::Model
+
+  pg_search_scope :search_by_name_and_username,
+                  against: %i[username name last_name],
+                  using: { tsearch: { prefix: true } }
+
   def login
     @login || username || email
   end
