@@ -18,6 +18,23 @@ class ChatsControllerTest < ActionDispatch::IntegrationTest
     assert_match "Bob", response.body
   end
 
+  test "index previews the last message and lists recent chats first" do
+    dave = create_user("dave")
+    @alice.friend_request(dave)
+    dave.accept_request(@alice)
+    chat = Chat.create!(sender: dave, recipient: @alice)
+    chat.chat_messages.create!(user: @alice, body: "First")
+    chat.chat_messages.create!(user: dave, body: "Latest from Dave")
+
+    sign_in @alice
+    get chats_path
+    assert_response :success
+    assert_match "Latest from Dave", response.body
+    assert_no_match "First", response.body
+    assert_match "Your turn", response.body
+    assert_operator response.body.index("Dave Test"), :<, response.body.index("Bob Test")
+  end
+
   test "create opens a chat with a friend and reuses it from either side" do
     sign_in @alice
     assert_difference -> { Chat.count }, 1 do

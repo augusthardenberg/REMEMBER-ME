@@ -1,11 +1,65 @@
-<h1 class="rm-section-title">Chats</h1>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<%# Previews and order update live when a friend messages you (see ChatMessage#broadcast_refreshes) %>
+<%= turbo_stream_from current_user, :chats %>
+
+<div class="rm-greeting">
+  <h1 class="rm-greeting__title">Chats</h1>
+  <p class="rm-greeting__sub">Pick up where you left off, or say hi to someone new.</p>
+</div>
 
 <% if @friends.any? %>
-  <ul>
+  <ul class="rm-chat-list">
     <% @friends.each do |friend| %>
-      <li><%= button_to display_name(friend), chats_path(recipient_id: friend.id), class: "rm-btn is-active" %></li>
+      <% chat = @chats_by_friend[friend.id] %>
+      <% last = chat && @last_messages[chat.id] %>
+      <% your_turn = last && last.user_id == friend.id %>
+
+      <li class="rm-chat-card <%= friend_hue_class(friend) %> <%= 'is-new' unless last %>">
+        <% card = capture do %>
+          <%= render "chats/avatar", user: friend, css_class: "rm-chat-card__avatar" %>
+
+          <span class="rm-chat-card__body">
+            <span class="rm-chat-card__top">
+              <span class="rm-chat-card__name"><%= full_name(friend) %></span>
+              <% if last %>
+                <time class="rm-chat-card__time" datetime="<%= last.created_at.iso8601 %>">
+                  <%= chat_list_time(last.created_at) %>
+                </time>
+              <% end %>
+            </span>
+            <span class="rm-chat-card__handle">@<%= friend.username %></span>
+            <span class="rm-chat-card__preview">
+              <% if last %>
+                <% if last.user_id == current_user.id %><span class="rm-chat-card__you">You:</span><% end %>
+                <%= last.body %>
+              <% else %>
+                No messages yet. Break the ice!
+              <% end %>
+            </span>
+          </span>
+
+          <% if your_turn %>
+            <span class="rm-chat-card__tag">Your turn</span>
+          <% elsif !last %>
+            <span class="rm-chat-card__tag">Say hi</span>
+          <% end %>
+        <% end %>
+
+        <% if chat %>
+          <%= link_to card, chat_path(chat), class: "rm-chat-card__link",
+                      aria: { label: "Chat with #{full_name(friend)}" } %>
+        <% else %>
+          <%= button_to card, chats_path(recipient_id: friend.id), class: "rm-chat-card__link",
+                        form_class: "rm-chat-card__form", aria: { label: "Start a chat with #{full_name(friend)}" } %>
+        <% end %>
+      </li>
     <% end %>
   </ul>
 <% else %>
-  <p>Add friends to start chatting.</p>
+  <div class="rm-card rm-chat-empty">
+    <span class="rm-chat-empty__icon"><i class="fa-regular fa-comment" aria-hidden="true"></i></span>
+    <h2 class="rm-section-title">No one to chat with yet</h2>
+    <p class="rm-chat-empty__text">Add a friend and your conversations will show up here.</p>
+    <%= link_to "Find friends", friends_path, class: "rm-chat-empty__cta" %>
+  </div>
 <% end %>

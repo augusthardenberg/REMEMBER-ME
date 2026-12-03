@@ -23,10 +23,10 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
+  <body class="<%= content_for(:body_class) %>">
     <%= render "shared/flashes" %>
     <div class="rm-app">
-      <%= render "shared/header" if user_signed_in? %>
+      <%= render "shared/header" if user_signed_in? && !content_for?(:hide_header) %>
       <%= yield %>
       <%= render "shared/navbar" if user_signed_in? %>
     </div>
