@@ -36,10 +36,11 @@ class ChallengesControllerTest < ActionDispatch::IntegrationTest
     Challenge.last.update!(status: "completed")
     get root_path
     assert_select "form[action=?]", challenges_path, 0
-    assert_includes response.body, "Challenge done"
+    assert_includes response.body, "Come back tomorrow"
   end
 
   test "unlimited challenges with UNLIMITED_CHALLENGES=true" do
+    skip "Unlimited mode is parked for now (see User#challenge_available?)"
     ENV["UNLIMITED_CHALLENGES"] = "true"
 
     assert_difference -> { @user.challenges.count }, 5 do

@@ -41,8 +41,10 @@ class User < ApplicationRecord
   validates :last_name, presence: true
 
   # Can the user spin the roulette for a new challenge right now?
+  # One challenge per day. Unlimited mode is parked for now; to bring it back, restore:
+  #   Challenge.unlimited? || !challenges.where(created_at: Time.current.all_day).exists?
   def challenge_available?
-    Challenge.unlimited? || !challenges.where(created_at: Time.current.all_day).exists?
+    !challenges.where(created_at: Time.current.all_day).exists?
   end
 
   def calculate_streak

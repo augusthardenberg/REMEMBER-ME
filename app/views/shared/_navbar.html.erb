@@ -9,10 +9,16 @@
     <span class="bottom-nav__label">Home</span>
   <% end %>
 
+  <%= link_to chats_path, class: "bottom-nav__link #{'is-active' if current_page?(chats_path)}" do %>
+    <%= pixel_icon :memories %>
+    <span class="bottom-nav__label">Chats</span>
+  <% end %>
+
   <%= link_to memories_path, class: "bottom-nav__link #{'is-active' if current_page?(memories_path)}" do %>
     <%= pixel_icon :memories %>
     <span class="bottom-nav__label">Memories</span>
   <% end %>
+
 
   <%= link_to profile_path, class: "bottom-nav__link #{'is-active' if current_page?(profile_path)}" do %>
     <%= pixel_icon :profile %>
