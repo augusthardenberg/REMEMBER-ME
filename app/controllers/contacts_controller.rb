@@ -13,12 +13,29 @@ class ContactsController < ApplicationController
     authorize @contact
   end
 
+  # WhatsApp contacts (from Whapi) the user hasn't added yet. The link to a Rails Contact is the phone number.
+  def whatsapp
+    authorize Contact
+    skip_numbers = current_user.contacts.filter_map(&:whatsapp_number) + [current_user.whatsapp_number]
+
+    @whatsapp_contacts = Rails.cache.fetch("whapi_contacts", expires_in: 10.minutes) { Whatsapp.contacts }
+                              .map { |c| { name: c["name"].presence || c["pushname"].presence, number: c["id"].to_s[/\d+/] } }
+                              .select { |c| c[:name] && c[:number] }
+                              .reject { |c| skip_numbers.include?(c[:number]) }
+                              .sort_by { |c| c[:name].downcase }
+  end
+
   def create
     @contact = Contact.new(contact_params)
     @contact.asker = current_user
     authorize @contact
+    # Quick-add from the WhatsApp page returns there; the normal form keeps its flow
+    from_whatsapp = URI(request.referer.to_s).path == whatsapp_contacts_path
+
     if @contact.save
-      redirect_to contacts_path, notice: "Contact saved!"
+      redirect_to (from_whatsapp ? whatsapp_contacts_path : contacts_path), notice: "#{@contact.first_name} added!"
+    elsif from_whatsapp
+      redirect_to whatsapp_contacts_path, alert: @contact.errors.full_messages.to_sentence
     else
       render :new, status: :unprocessable_entity
     end

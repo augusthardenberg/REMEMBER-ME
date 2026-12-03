@@ -314,3 +314,14 @@
   .fa-star { color: var(--rm-accent); }
   &:has(:checked) { border-color: var(--rm-accent); background: var(--rm-accent-soft); }
 }
+
+// Contacts page: ways to add someone
+.rm-add-links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.rm-add-actions { display: flex; flex-direction: column; gap: 10px; }
+
+// "+" on the Add from WhatsApp page
+.rm-wa-add {
+  background: var(--rm-accent-soft);
+  color: var(--rm-accent);
+  &:hover { background: var(--rm-accent); color: #fff; }
+}

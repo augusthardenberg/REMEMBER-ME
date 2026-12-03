@@ -5,6 +5,7 @@ user.password = "123456" if user.new_record?
 user.name = "Test"
 user.last_name = "User"
 user.username = "testuser"
+user.phone_number = "+351 910 000 000"
 user.save!
 
 # Start clean for this user (challenges are destroyed through contacts)

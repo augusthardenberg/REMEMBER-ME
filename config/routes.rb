@@ -17,6 +17,7 @@ Rails.application.routes.draw do
   get "memories", to: "challenges#index", as: :memories
   resources :challenges, only: [:show, :create, :update]
   resources :contacts, only: [:index, :new, :create, :edit, :update] do
+    collection { get :whatsapp }
     member { patch :favourite }
   end
   resource :profile, only: [:show, :edit, :update]
