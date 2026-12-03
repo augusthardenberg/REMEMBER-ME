@@ -38,6 +38,13 @@ class User < ApplicationRecord
   validates :username, presence: true, uniqueness: { case_sensitive: false },
                        format: { without: /@/, message: "can't contain @" }
   validates :name, presence: true
+
+  # The WhatsApp number is the user's identity: challenge messages go there, and contacts with
+  # this number are linked to this account (contact.receiver). Required for new accounts; existing
+  # accounts without one keep working until they set it, after which it can't be removed.
+  validates :phone_number, presence: true, if: -> { new_record? || will_save_change_to_phone_number? }
+  validate :phone_number_not_taken
+  after_save :link_contacts_with_my_number, if: :saved_change_to_phone_number?
   validates :last_name, presence: true
 
   # Can the user spin the roulette for a new challenge right now?
@@ -84,5 +91,22 @@ class User < ApplicationRecord
     return if contact.nil?
 
     Challenge.create!(contact: contact, status: "created")
+  end
+
+  private
+
+  def phone_number_not_taken
+    return if whatsapp_number.blank?
+    return unless User.with_whatsapp_number(whatsapp_number).where.not(id: id).exists?
+
+    errors.add(:phone_number, "is already used by another account")
+  end
+
+  # Every contact (in anyone's list) with this number now points to this account
+  def link_contacts_with_my_number
+    Contact.where(receiver_id: id).update_all(receiver_id: nil) # number changed: drop old links
+    return if whatsapp_number.blank?
+
+    Contact.with_whatsapp_number(whatsapp_number).where.not(asker_id: id).update_all(receiver_id: id)
   end
 end

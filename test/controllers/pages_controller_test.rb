@@ -4,7 +4,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
 
   def create_user(created_at:)
-    User.create!(email: "lea@example.com", password: "secret123", username: "lea",
+    User.create!(phone_number: "+351 960 000 005", email: "lea@example.com", password: "secret123", username: "lea",
                  name: "Lea", last_name: "Moreau", created_at: created_at)
   end
 
