@@ -1,0 +1,25 @@
+<% content_for :header_action do %>
+  <%= link_to chats_path, class: "rm-back", aria: { label: "Back" } do %>
+    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+  <% end %>
+<% end %>
+
+<h1 class="rm-section-title"><%= display_name(@chat.other_user(current_user)) %></h1>
+
+<div class="rm-card">
+  <% if @messages.any? %>
+    <% @messages.each do |message| %>
+      <p style="text-align: <%= message.user == current_user ? 'right' : 'left' %>;">
+        <strong><%= message.user == current_user ? "You" : display_name(message.user) %>:</strong>
+        <%= message.body %>
+      </p>
+    <% end %>
+  <% else %>
+    <p>No messages yet. Say hi!</p>
+  <% end %>
+</div>
+
+<%= form_with model: [@chat, @chat_message], url: chat_messages_path(@chat), class: "rm-form" do |f| %>
+  <%= f.text_field :body, placeholder: "Write a message…", required: true, autocomplete: "off", class: "rm-input" %>
+  <%= f.submit "Send", class: "rm-btn is-active" %>
+<% end %>

@@ -1,0 +1,11 @@
+<h1 class="rm-section-title">Chats</h1>
+
+<% if @friends.any? %>
+  <ul>
+    <% @friends.each do |friend| %>
+      <li><%= button_to display_name(friend), chats_path(recipient_id: friend.id), class: "rm-btn is-active" %></li>
+    <% end %>
+  </ul>
+<% else %>
+  <p>Add friends to start chatting.</p>
+<% end %>

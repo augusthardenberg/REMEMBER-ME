@@ -30,7 +30,7 @@ Rails.application.routes.draw do
 
   post "/whatsapp/webhook/messages", to: "whatsapp_webhooks#create"
 
-  resources :chats, only: [:index, :show, :new, :create] do
-    resources :messages, only: [:new, :create, :update, :edit]
+  resources :chats, only: [:index, :show, :create] do
+    resources :messages, only: [:create]
   end
 end
