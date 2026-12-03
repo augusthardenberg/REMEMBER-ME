@@ -28,6 +28,7 @@ class ChallengesController < ApplicationController
 
     @challenge = Challenge.new(contact: contact, status: "created", **Challenge.random_idea_for(contact))
     if @challenge.save
+      ChallengeWhatsappJob.perform_later(@challenge.id)
       redirect_to challenge_path(@challenge)
     else
       redirect_to root_path, alert: "It was not possible to create the challenge."

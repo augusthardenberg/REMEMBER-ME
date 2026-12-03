@@ -21,7 +21,7 @@ class ProfilesController < ApplicationController
               @user.update_with_password(profile_params)
               @user.update(profile_params.slice(:photo))
             else
-              @user.update(profile_params.slice(:name, :last_name, :username, :photo))
+              @user.update(profile_params.slice(:name, :last_name, :username, :photo, :phone_number))
             end
 
     if saved
@@ -40,7 +40,7 @@ class ProfilesController < ApplicationController
 
   def profile_params
     params.require(:user).permit(:name, :last_name, :username, :email, :password, :password_confirmation,
-                                 :current_password, :photo)
+                                 :current_password, :photo, :phone_number)
   end
 
   def sensitive_change?
