@@ -1,0 +1,128 @@
+// RememberMe — friends page (search results + friend list)
+
+.rm-friends {
+  list-style: none;
+  padding: 4px 16px;
+  margin: 0 0 24px;
+}
+
+.rm-friend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  animation: rm-friend-in 350ms var(--rm-ease) both;
+  & + & { border-top: 1px solid var(--rm-border); }
+  @for $i from 2 through 6 {
+    &:nth-child(#{$i}) { animation-delay: #{($i - 1) * 40}ms; }
+  }
+
+  &__avatar {
+    width: 48px; height: 48px;
+    font-size: 17px;
+    box-shadow: 0 0 0 2px var(--rm-surface), 0 0 0 4px var(--rm-accent-soft);
+  }
+
+  &__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  &__name {
+    font-family: $headers-font;
+    font-weight: 700;
+    font-size: 16px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  &__handle { color: var(--rm-muted); font-size: 13px; }
+  &__form { margin: 0; flex-shrink: 0; }
+}
+
+.rm-friend-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rm-accent);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 4px 12px -4px rgba(226, 96, 58, 0.6);
+  transition: transform 150ms var(--rm-ease), box-shadow 150ms ease, background 150ms ease;
+
+  &:hover { background: darken(#E2603A, 6%); transform: translateY(-1px); }
+  &:hover i { animation: rm-pop 400ms var(--rm-ease); }
+  &:active { transform: scale(0.94); box-shadow: none; }
+  &:focus-visible { outline: 3px solid var(--rm-accent); outline-offset: 2px; }
+
+  // Non-interactive states
+  &.is-friends,
+  &.is-pending { cursor: default; box-shadow: none; transform: none; }
+  &.is-friends { background: var(--rm-accent-soft); color: var(--rm-accent); }
+  &.is-pending { background: var(--rm-bg); color: var(--rm-muted); border: 1px solid var(--rm-border); }
+}
+
+.rm-friend__actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+.rm-friend-btn.is-decline {
+  padding: 0;
+  width: 40px;
+  justify-content: center;
+  background: var(--rm-bg);
+  color: var(--rm-muted);
+  border: 1px solid var(--rm-border);
+  box-shadow: none;
+  &:hover { background: var(--rm-border); }
+}
+
+// "Find friends | Requests" toggle, styled like section titles
+.rm-friends-tabs {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  margin: 0 0 12px;
+
+  &__tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: $headers-font;
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--rm-muted);
+    cursor: pointer;
+    transition: color 150ms ease;
+
+    &.is-active { color: inherit; }
+    &:hover { color: var(--rm-accent); }
+    &:focus-visible { outline: 3px solid var(--rm-accent); outline-offset: 2px; border-radius: 4px; }
+  }
+
+  &__count {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--rm-accent);
+    color: #fff;
+    font-size: 12px;
+    line-height: 20px;
+    text-align: center;
+  }
+}
+
+@keyframes rm-friend-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rm-friend, .rm-friend-btn:hover i { animation: none; }
+  .rm-friend-btn { transition: none; }
+}
