@@ -33,7 +33,7 @@ class ChallengeWhatsappJobTest < ActiveJob::TestCase
   end
 
   test "does nothing when the user has no WhatsApp number" do
-    @user.update!(phone_number: nil)
+    @user.update_column(:phone_number, nil) # an older account, created before the number was required
     challenge = @contact.challenges.create!(category: "message", content: "Hi", status: "created")
     ChallengeWhatsappJob.perform_now(challenge.id)
     assert_empty @sent

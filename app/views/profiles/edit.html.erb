@@ -49,8 +49,8 @@
 
     <div class="rm-field">
       <%= f.label :phone_number, "WhatsApp number", class: "rm-field__label" %>
-      <%= f.telephone_field :phone_number, class: "rm-input", autocomplete: "tel", placeholder: "+351 915 073 469" %>
-      <p class="rm-field__hint">With country code. We'll send your daily challenge here.</p>
+      <%= f.telephone_field :phone_number, class: "rm-input", required: true, autocomplete: "tel" %>
+      <p class="rm-field__hint">With the country code.</p>
     </div>
 
     <details class="rm-disclosure" <%= "open" if @user.errors.include?(:password) || @user.errors.include?(:password_confirmation) %>>

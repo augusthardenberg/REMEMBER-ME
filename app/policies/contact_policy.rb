@@ -11,6 +11,11 @@ class ContactPolicy < ApplicationPolicy
   end
   # new? delegates to create? (see ApplicationPolicy)
 
+  # Page listing WhatsApp contacts to quick-add
+  def whatsapp?
+    create?
+  end
+
   def update?
     owner?
   end

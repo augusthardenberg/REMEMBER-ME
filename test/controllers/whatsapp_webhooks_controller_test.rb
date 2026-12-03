@@ -7,7 +7,7 @@ class WhatsappWebhooksControllerTest < ActionDispatch::IntegrationTest
     @previous_secret = ENV["WHAPI_WEBHOOK_SECRET"]
     ENV["WHAPI_WEBHOOK_SECRET"] = SECRET
 
-    @user = User.create!(email: "maria@example.com", password: "secret123", username: "maria", name: "Maria", last_name: "Cruz")
+    @user = User.create!(phone_number: "+351 960 000 004", email: "maria@example.com", password: "secret123", username: "maria", name: "Maria", last_name: "Cruz")
     @contact = @user.contacts.create!(first_name: "Ana", phone_number: "+351 912 345 678")
     @challenge = @contact.challenges.create!(content: "Send Ana a message", status: "started")
   end

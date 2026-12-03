@@ -19,6 +19,7 @@ Rails.application.routes.draw do
     collection { post :bonus } # unlimited extra challenge with a friend (home carousel)
   end
   resources :contacts, only: [:index, :new, :create, :edit, :update] do
+    collection { get :whatsapp }
     member { patch :favourite }
   end
   resource :profile, only: [:show, :edit, :update]
