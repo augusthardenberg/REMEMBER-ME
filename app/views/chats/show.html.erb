@@ -44,9 +44,19 @@
           <% last_in_group = day[i + 1].nil? || day[i + 1].user_id != message.user_id %>
           <div id="<%= dom_id(message) %>" data-chat-target="message"
                class="rm-bubble-row <%= mine ? 'is-mine' : 'is-theirs' %> <%= 'is-last' if last_in_group %>">
-            <p class="rm-bubble">
+            <p class="rm-bubble <%= 'has-photo' if message.photo.attached? %>">
               <span class="visually-hidden"><%= mine ? "You" : display_name(@friend) %>:</span>
-              <%= message.body %>
+              <% if message.photo.attached? %>
+                <%# Cloudinary sends a resized, compressed copy (also turns iPhone HEIC into something browsers show) %>
+                <%= link_to cl_image_path(message.photo.key, fetch_format: :auto), target: "_blank", rel: "noopener",
+                      class: "rm-bubble__photo-link", aria: { label: "Open photo" } do %>
+                  <%= cl_image_tag message.photo.key, width: 600, crop: :limit, fetch_format: :auto, quality: :auto,
+                        loading: "lazy", class: "rm-bubble__photo",
+                        alt: "Photo from #{mine ? 'you' : display_name(@friend)}",
+                        data: { action: "load->chat#imageLoaded" } %>
+                <% end %>
+              <% end %>
+              <% if message.body.present? %><span class="rm-bubble__text"><%= message.body %></span><% end %>
               <time class="rm-bubble__time" datetime="<%= message.created_at.iso8601 %>">
                 <%= message.created_at.strftime("%H:%M") %>
               </time>
@@ -66,8 +76,23 @@
 
   <%= form_with model: [@chat, @chat_message], url: chat_messages_path(@chat), class: "rm-chat__composer",
                 id: "chat-composer", # permanent: a live refresh never wipes what you're typing
-                data: { turbo_permanent: true, chat_target: "form", action: "turbo:submit-end->chat#sent" } do |f| %>
-    <%= f.text_field :body, placeholder: "Write a message…", required: true, autocomplete: "off",
+                data: { turbo_permanent: true, chat_target: "form",
+                        action: "submit->chat#guard turbo:submit-start->chat#sending turbo:submit-end->chat#sent" } do |f| %>
+    <%# Photo picked but not sent yet: thumbnail above the input, with a remove button %>
+    <div class="rm-chat__preview" data-chat-target="preview" hidden>
+      <img alt="Photo to send">
+      <button type="button" class="rm-chat__preview-remove" data-action="chat#clearPhoto" aria-label="Remove photo">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+    <%# accept="image/*" (no capture attribute): phones offer both "Take Photo" and the photo library %>
+    <label class="rm-chat__attach" aria-label="Add a photo">
+      <i class="fa-solid fa-camera" aria-hidden="true"></i>
+      <%= f.file_field :photo, accept: "image/*", class: "visually-hidden",
+                      data: { chat_target: "photo", action: "change->chat#preview" } %>
+    </label>
+    <%# Not required: a photo on its own is a message too (chat#guard stops empty sends) %>
+    <%= f.text_field :body, placeholder: "Write a message…", autocomplete: "off",
                             enterkeyhint: "send", class: "rm-chat__input", aria: { label: "Message" },
                             data: { chat_target: "input", action: "input->chat#toggle focus->chat#settle" } %>
     <%= f.button type: "submit", class: "rm-chat__send", aria: { label: "Send" },

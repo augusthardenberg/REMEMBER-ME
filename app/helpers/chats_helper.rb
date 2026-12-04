@@ -11,6 +11,11 @@ module ChatsHelper
     [user.name, user.last_name].compact_blank.join(" ").presence || display_name(user)
   end
 
+  # One-line text for chat lists: the message, or "📷 Photo" when it's just a picture
+  def message_preview(message)
+    message.body.presence || (message.photo.attached? ? "📷 Photo" : "")
+  end
+
   # "Today" / "Yesterday" / "Mon 3 Nov" / "3 Nov 2025" for the separators between days
   def chat_day_label(time)
     date = time.to_date

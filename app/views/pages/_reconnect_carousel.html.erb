@@ -33,7 +33,7 @@
             <p class="rm-reconnect__last">
               <% if message %>
                 <strong><%= message.user_id == current_user.id ? "You" : display_name(friend) %>:</strong>
-                <%= truncate(message.body, length: 70) %>
+                <%= truncate(message_preview(message), length: 70) %>
               <% else %>
                 Be the first to say hi.
               <% end %>
