@@ -485,3 +485,90 @@ $rm-px-outline: #3A2F27; // same dark outline as the badge stickers
     }
   }
 }
+
+// ---------------------------------------------------------------------------
+// Photos: camera button in the composer, preview before sending, photo bubbles
+// ---------------------------------------------------------------------------
+.rm-chat__composer {
+  position: relative; // anchors the photo preview above it
+  padding-left: 3px;  // the camera button takes the place of the left padding
+}
+
+.rm-chat__attach {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--rm-muted);
+  font-size: 16px;
+  cursor: pointer;
+  transition: color 150ms ease, background-color 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+
+  &:hover { color: var(--rm-hue, var(--rm-accent)); background: var(--rm-hue-soft, var(--rm-accent-soft)); }
+  &:active { transform: scale(0.9); }
+  &:focus-within { outline: 3px solid var(--rm-hue, var(--rm-accent)); outline-offset: 2px; }
+}
+
+// Thumbnail of the photo you're about to send, sticker-style like the rest of the chat
+.rm-chat__preview {
+  position: absolute;
+  left: 6px;
+  bottom: calc(100% + 10px);
+  padding: 4px;
+  background: var(--rm-surface);
+  border: 1px solid var(--rm-border);
+  border-radius: 14px;
+  box-shadow: 3px 3px 0 var(--rm-hue-soft, var(--rm-border));
+  animation: rm-bubble-in 250ms var(--rm-ease) both;
+
+  img { display: block; max-width: 140px; max-height: 120px; border-radius: 10px; object-fit: cover; }
+}
+.rm-chat__preview-remove {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 2px solid var(--rm-surface);
+  border-radius: 50%;
+  background: $rm-px-outline;
+  color: #FFFFFF;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+// Uploading: the send button pulses and can't be tapped twice
+.rm-chat__send.is-sending {
+  background: var(--rm-accent);
+  color: #FFFFFF;
+  cursor: progress;
+  i { animation: rm-chat-sending 700ms steps(2) infinite; }
+}
+@keyframes rm-chat-sending {
+  50% { opacity: 0.4; }
+}
+
+// Photo inside a bubble: the bubble becomes a thin frame around it
+.rm-bubble.has-photo {
+  padding: 4px 4px 7px;
+  .rm-bubble__time { margin-right: 8px; }
+}
+.rm-bubble__photo-link { display: block; }
+.rm-bubble__photo {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  max-height: 340px;
+  object-fit: cover;
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.06); // placeholder while it loads
+}
+// Caption under a photo gets the normal bubble padding back
+.rm-bubble.has-photo .rm-bubble__text { display: block; padding: 6px 10px 0; }
