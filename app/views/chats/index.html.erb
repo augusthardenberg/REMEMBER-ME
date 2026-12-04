@@ -31,7 +31,7 @@
             <span class="rm-chat-card__preview">
               <% if last %>
                 <% if last.user_id == current_user.id %><span class="rm-chat-card__you">You:</span><% end %>
-                <%= last.body %>
+                <%= message_preview(last) %>
               <% else %>
                 No messages yet. Break the ice!
               <% end %>

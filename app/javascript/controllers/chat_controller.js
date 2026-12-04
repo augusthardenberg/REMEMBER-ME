@@ -4,9 +4,10 @@ import { Controller } from "@hotwired/stimulus"
 // - keeps the newest message in view (on load, after sending, after a morph adds messages)
 // - pins the page to the *visual* viewport so on iPhone the header and the input stay
 //   visible with the keyboard open and only the messages scroll (100dvh ignores the keyboard)
-// - lights up the send button once there's something to send
+// - lights up the send button once there's something to send (text or a photo)
+// - photo preview before sending, "sending…" state while it uploads
 export default class extends Controller {
-  static targets = ["scroller", "message", "form", "input", "send"]
+  static targets = ["scroller", "message", "form", "input", "send", "photo", "preview"]
 
   connect() {
     this.root = document.documentElement
@@ -50,21 +51,63 @@ export default class extends Controller {
     setTimeout(() => this.scrollToBottom(true), 300)
   }
 
+  hasContent() {
+    const hasText = this.inputTarget.value.trim().length > 0
+    const hasPhoto = this.hasPhotoTarget && this.photoTarget.files.length > 0
+    return hasText || hasPhoto
+  }
+
   toggle() {
     if (!this.hasSendTarget) return
-    this.sendTarget.classList.toggle("is-ready", this.inputTarget.value.trim().length > 0)
+    this.sendTarget.classList.toggle("is-ready", this.hasContent())
+  }
+
+  // Nothing typed and no photo: don't send (the text field isn't `required` anymore)
+  guard(event) {
+    if (!this.hasContent()) event.preventDefault()
+  }
+
+  // Photos take a moment to upload: spinner on the send button, no double sends
+  sending() {
+    this.sendTarget.disabled = true
+    this.sendTarget.classList.add("is-sending")
   }
 
   sent(event) {
+    this.sendTarget.disabled = false
+    this.sendTarget.classList.remove("is-sending")
     if (!event.detail.success) return
-    this.formTarget.reset()
+    this.formTarget.reset() // also empties the file input
+    this.preview()
+  }
+
+  // Photo picked (camera or library): show it above the input before sending
+  preview() {
+    if (!this.hasPhotoTarget || !this.hasPreviewTarget) return this.toggle()
+
+    const file = this.photoTarget.files[0]
+    const img = this.previewTarget.querySelector("img")
+    if (img.src.startsWith("blob:")) URL.revokeObjectURL(img.src) // free the previous thumbnail
+    if (file) img.src = URL.createObjectURL(file)
+    else img.removeAttribute("src")
+    this.previewTarget.hidden = !file
     this.toggle()
   }
 
-  isNearBottom() {
+  clearPhoto() {
+    this.photoTarget.value = ""
+    this.preview()
+  }
+
+  // Photos load after the page and make the chat taller: stay at the newest message
+  imageLoaded() {
+    if (this.isNearBottom(400)) this.scrollToBottom(false)
+  }
+
+  isNearBottom(margin = 80) {
     if (!this.hasScrollerTarget) return true
     const el = this.scrollerTarget
-    return el.scrollHeight - el.scrollTop - el.clientHeight < 80
+    return el.scrollHeight - el.scrollTop - el.clientHeight < margin
   }
 
   scrollToBottom(smooth) {
