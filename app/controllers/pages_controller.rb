@@ -17,6 +17,7 @@ class PagesController < ApplicationController
     @completed_count = completed.count
     @reconnected_count = completed.distinct.count(:contact_id)
     @reconnects = daily_done? ? current_user.reconnect_suggestions : []
+    @wrapped = Wrapped.new(current_user)
   end
 
   # Friends in the app (has_friendship): current_user.friends, .pending_friends, .requested_friends

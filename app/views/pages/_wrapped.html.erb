@@ -1,0 +1,128 @@
+<%# locals: (wrapped:) %>
+<%# Weekly "Wrapped" under Your journey (see Wrapped model, wrapped_controller.js, scroll_fx_controller.js).
+    It starts wrapped on every page load. Permanent so a live morph refresh doesn't close a card you just opened. %>
+<% top = wrapped.top %>
+<% friend = top.user %>
+<% first_name = display_name(friend) %>
+<% full_name = [friend.name, friend.last_name].compact.join(" ").presence || first_name %>
+
+<section class="rm-wrapped" id="rm-wrapped" data-turbo-permanent
+         data-controller="wrapped scroll-fx">
+
+  <%# 1. Mysterious intro, driven by scroll %>
+  <header class="rm-wrapped__intro" data-scroll-fx-target="item">
+    <p class="rm-wrapped__kicker"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Your week, wrapped</p>
+    <h3 class="rm-wrapped__title">One person stood out this week…</h3>
+  </header>
+
+  <%# 2. The wrapped card: tap it until the paper tears %>
+  <div class="rm-wrapped__stage" data-wrapped-target="stage" data-scroll-fx-target="item">
+    <span class="rm-wrapped__stars" aria-hidden="true"></span>
+
+    <div class="rm-wrapped__card" data-wrapped-target="card">
+      <%# What's inside: your #1 friend %>
+      <div class="rm-wrapped__friend" data-wrapped-target="prize" aria-hidden="true">
+        <span class="rm-wrapped__badge"><i class="fa-solid fa-crown" aria-hidden="true"></i> Your #1 this week</span>
+        <div class="rm-wrapped__halo">
+          <%= render "wrapped_avatar", user: friend, size: 320, css_class: "rm-wrapped__photo" %>
+          <i class="fa-solid fa-crown rm-wrapped__crown" aria-hidden="true"></i>
+        </div>
+        <h4 class="rm-wrapped__name"><%= full_name %></h4>
+        <p class="rm-wrapped__username">@<%= friend.username %></p>
+        <p class="rm-wrapped__total">
+          <strong><%= top.messages_total %></strong>
+          <%= "message".pluralize(top.messages_total) %> between you two
+        </p>
+        <%= button_to chats_path, params: { recipient_id: friend.id }, class: "rm-btn is-active rm-wrapped__cta",
+                      form_class: "rm-wrapped__form" do %>
+          <i class="fa-solid fa-comment" aria-hidden="true"></i> Say hi to <%= first_name %>
+        <% end %>
+      </div>
+
+      <%# Bright light under the paper: what shows through the tear (never the friend) %>
+      <span class="rm-wrapped__light" aria-hidden="true"></span>
+
+      <%# The paper, in two halves split along a zigzag %>
+      <button type="button" class="rm-wrapped__paper" data-wrapped-target="paper" data-action="wrapped#tap"
+              aria-label="Tap the card several times to tear it open">
+        <% %w[left right].each do |side| %>
+          <span class="rm-wrapped__half rm-wrapped__half--<%= side %>" aria-hidden="true">
+            <span class="rm-wrapped__mark">?</span>
+            <span class="rm-wrapped__hint" data-wrapped-target="hint">Tap to tear it open</span>
+          </span>
+        <% end %>
+        <span class="rm-wrapped__seam" aria-hidden="true"></span>
+      </button>
+    </div>
+
+    <span class="rm-wrapped__beam" aria-hidden="true"></span>
+  </div>
+
+  <%# 3. Unlocked once the card is open %>
+  <div class="rm-wrapped__more" data-wrapped-target="more" hidden>
+    <div class="rm-quotes">
+      <blockquote class="rm-quote rm-quote--left" data-scroll-fx-target="item">
+        <span class="rm-quote__icon"><i class="fa-solid fa-comment-dots" aria-hidden="true"></i></span>
+        <p>
+          You and <%= first_name %> have sent each other
+          <strong><%= pluralize(top.messages_this_week, "message") %></strong> this week!
+        </p>
+      </blockquote>
+
+      <blockquote class="rm-quote rm-quote--right" data-scroll-fx-target="item">
+        <span class="rm-quote__icon"><i class="fa-solid fa-bolt" aria-hidden="true"></i></span>
+        <p>
+          <% if top.challenges_count.positive? %>
+            You've shared <strong><%= pluralize(top.challenges_count, "challenge") %></strong> together!
+          <% else %>
+            No challenges together yet. <strong>Time for your first one!</strong>
+          <% end %>
+        </p>
+      </blockquote>
+
+      <blockquote class="rm-quote rm-quote--left" data-scroll-fx-target="item">
+        <span class="rm-quote__icon"><i class="fa-solid fa-handshake" aria-hidden="true"></i></span>
+        <p>
+          <% if top.friends_since %>
+            Friends since <strong><%= l(top.friends_since.to_date, format: :long) %></strong>!
+            <small>That's <%= time_ago_in_words(top.friends_since) %> of friendship.</small>
+          <% else %>
+            <strong>Best friends</strong> in the making!
+          <% end %>
+        </p>
+      </blockquote>
+    </div>
+
+    <% if wrapped.runners_up.any? %>
+      <section class="rm-wrapped__runners">
+        <h3 class="rm-section-title">Your next favourites</h3>
+        <div class="swiper rm-reconnect__swiper" data-controller="coverflow" data-coverflow-loop-value="false">
+          <div class="swiper-wrapper">
+            <% wrapped.runners_up.each.with_index(2) do |runner, rank| %>
+              <% person = runner.user %>
+              <article class="swiper-slide rm-reconnect__card rm-runner">
+                <div class="rm-reconnect__photo">
+                  <span class="rm-runner__rank">#<%= rank %></span>
+                  <%= render "wrapped_avatar", user: person, size: 480, css_class: "rm-reconnect__image" %>
+                </div>
+                <div class="rm-reconnect__body">
+                  <h4 class="rm-reconnect__name"><%= [person.name, person.last_name].compact.join(" ") %></h4>
+                  <p class="rm-runner__username">@<%= person.username %></p>
+                  <ul class="rm-runner__facts">
+                    <li><i class="fa-solid fa-comment-dots" aria-hidden="true"></i>
+                      <%= pluralize(runner.messages_this_week, "message") %> this week</li>
+                    <li><i class="fa-solid fa-bolt" aria-hidden="true"></i>
+                      <%= pluralize(runner.challenges_count, "challenge") %> shared</li>
+                    <li><i class="fa-solid fa-handshake" aria-hidden="true"></i>
+                      <%= runner.friends_since ? "Friends since #{l(runner.friends_since.to_date, format: :long)}" : "New friends" %></li>
+                  </ul>
+                </div>
+              </article>
+            <% end %>
+          </div>
+          <div class="swiper-pagination"></div>
+        </div>
+      </section>
+    <% end %>
+  </div>
+</section>

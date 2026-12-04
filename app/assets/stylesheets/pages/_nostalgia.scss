@@ -1,7 +1,7 @@
 // RememberMe — nostalgic "photo album" layer
 // Keeps the original light palette from _home.scss (cream background, white cards,
 // terracotta accent, dark buttons) and adds album details on top: a cozy wallpaper,
-// polaroid photos, washi tape, handwritten titles, typewriter dates and ink-stamp pills.
+// polaroid photos, washi tape and ink-stamp pills.
 // Loaded last (see pages/_index.scss); remove the import to turn it all off.
 
 $rm-tape: rgba(226, 96, 58, 0.16);        // accent, very transparent
@@ -37,23 +37,12 @@ body {
 }
 
 // ---------------------------------------------------------------------------
-// Handwriting + typewriter
+// Titles (fonts are the original Nunito / Work Sans)
 // ---------------------------------------------------------------------------
-.rm-logo {
-  font-family: $hand-font;
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 1;
-}
-
 .rm-section-title {
   display: inline-block;
   position: relative;
   padding-bottom: 6px;
-  font-family: $hand-font;
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1.1;
   &::after {
     content: "";
     position: absolute;
@@ -63,16 +52,6 @@ body {
   }
 }
 
-.rm-greeting__eyebrow,
-.rm-memory__date,
-.rm-month,
-.rm-reveal__location,
-.bottom-nav__label {
-  font-family: $typewriter-font;
-  font-weight: 400;
-  letter-spacing: 0.03em;
-}
-
 // Month headers in Memories look like label-maker strips
 .rm-month {
   display: inline-block;
@@ -80,12 +59,6 @@ body {
   color: var(--rm-ink);
   background: var(--rm-accent-soft);
   transform: rotate(-1.5deg);
-}
-
-.rm-avatar {
-  font-family: $hand-font;
-  font-size: 20px;
-  &--lg { font-size: 34px; }
 }
 
 // ---------------------------------------------------------------------------
@@ -109,7 +82,7 @@ body {
 // ---------------------------------------------------------------------------
 // Polaroids
 // ---------------------------------------------------------------------------
-// Reconnect carousel: white frame around the photo, name written by hand
+// Reconnect carousel: white frame around the photo
 .rm-reconnect__card {
   border-radius: 4px;
   padding: 10px 10px 0;
@@ -117,9 +90,7 @@ body {
 }
 .rm-reconnect__photo { border-radius: 2px; overflow: hidden; }
 .rm-reconnect__image { filter: sepia(0.15) saturate(0.95); }
-.rm-reconnect__initials { font-family: $hand-font; font-size: 72px; }
 .rm-reconnect__body { padding: 12px 6px 14px; }
-.rm-reconnect__name { font-family: $hand-font; font-size: 28px; line-height: 1; }
 
 // Today's reveal photo
 .rm-reveal {
@@ -135,7 +106,6 @@ body {
     color: var(--rm-ink);
     background: none;
   }
-  &__name { font-family: $hand-font; font-size: 30px; line-height: 1; }
   &__location { color: var(--rm-muted); opacity: 1; }
   &.is-revealed {
     transform: rotate(-1.5deg);
@@ -152,10 +122,6 @@ body {
   border-radius: 4px;
   background: transparent !important;
   border: 1.5px solid currentColor;
-  font-family: $typewriter-font;
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   transform: rotate(-2deg);
 }
 
@@ -167,9 +133,8 @@ body {
 
 .rm-streak { border: 1.5px dashed currentColor; }
 
-// Memories: notebook-style separators and quoted text
+// Memories: notebook-style separators
 .rm-memory + .rm-memory { border-top-style: dashed; }
-.rm-memory__text { font-style: italic; }
 
 @media (prefers-reduced-motion: reduce) {
   .rm-stat, .rm-reveal, .rm-month, .rm-status, .rm-done__badge { transform: none !important; }

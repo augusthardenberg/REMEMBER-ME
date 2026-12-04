@@ -1,9 +1,6 @@
 // Import Google fonts
-// Special Elite (typewriter) and Caveat (handwriting) are only small nostalgic accents
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=Work+Sans:wght@400;700&family=Special+Elite&family=Caveat:wght@500;700&family=Silkscreen&display=swap');
+@import url('https://fonts.googleapis.com/css?family=Nunito:400,700|Work+Sans:400,700|Silkscreen&display=swap');
 
 // Define fonts for body and headers
 $body-font: "Work Sans", "Helvetica", "sans-serif";
 $headers-font: "Nunito", "Helvetica", "sans-serif";
-$typewriter-font: "Special Elite", "Courier New", monospace;
-$hand-font: "Caveat", "Bradley Hand", cursive;
