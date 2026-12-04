@@ -158,6 +158,16 @@ body { background: var(--rm-bg); }
     transform: scale(1.15);
     transition: filter 700ms var(--rm-ease), transform 700ms var(--rm-ease);
   }
+  // Fallback when the contact has no app account / photo
+  &__initials {
+    display: grid;
+    place-items: center;
+    background: var(--rm-accent-soft);
+    color: var(--rm-accent);
+    font-family: $headers-font;
+    font-weight: 700;
+    font-size: 72px;
+  }
 
   &__overlay {
     position: absolute;
@@ -355,6 +365,17 @@ body { background: var(--rm-bg); }
     object-fit: cover;
     border: 3px solid var(--rm-accent-soft);
   }
+  // Fallback when the contact has no app account / photo
+  &__initials {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: var(--rm-accent-soft);
+    color: var(--rm-accent);
+    font-family: $headers-font;
+    font-weight: 700;
+    font-size: 22px;
+  }
   &__body { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
   &__name { font-family: $headers-font; font-weight: 700; font-size: 20px; line-height: 1.2; }
 }
@@ -509,3 +530,15 @@ body { background: var(--rm-bg); }
 // "Spin the roulette" form on the home page
 .rm-spin { margin-top: 16px; }
 .rm-spin .rm-btn { border: 0; }
+
+// "⚡ Bonus challenge" label on the challenge page
+.rm-bonus-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--rm-accent-soft);
+  color: var(--rm-accent);
+  font-weight: 700;
+}

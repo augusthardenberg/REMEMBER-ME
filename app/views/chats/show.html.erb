@@ -15,6 +15,20 @@
       <h1 class="rm-chat__name"><%= full_name(@friend) %></h1>
       <span class="rm-chat__handle">@<%= @friend.username %></span>
     </div>
+    <% if @open_bonus %>
+      <%# A bonus challenge with this friend is waiting: continue it instead of starting another %>
+      <%= link_to challenge_path(@open_bonus), class: "rm-chat__bonus is-open",
+            aria: { label: "Continue your bonus challenge with #{display_name(@friend)}" } do %>
+        <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+      <% end %>
+    <% else %>
+      <%= button_to bonus_challenges_path(friend_id: @friend.id, from: "chat"),
+          class: "rm-chat__bonus",
+          form_class: "rm-chat__bonus-form",
+          aria: { label: "Start a bonus challenge with #{display_name(@friend)}" } do %>
+        <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+      <% end %>
+    <% end %>
   </header>
 
   <div class="rm-chat__messages" id="chat-messages" data-chat-target="scroller"

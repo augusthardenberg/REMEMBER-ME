@@ -2,9 +2,9 @@ require "test_helper"
 
 class ChatMessageTest < ActiveSupport::TestCase
   setup do
-    @alice = User.create!(email: "alice@example.com", password: "secret123", username: "alice",
+    @alice = User.create!(phone_number: "+351 960 000 001", email: "alice@example.com", password: "secret123", username: "alice",
                           name: "Alice", last_name: "Test")
-    @bob = User.create!(email: "bob@example.com", password: "secret123", username: "bob",
+    @bob = User.create!(phone_number: "+351 960 000 002", email: "bob@example.com", password: "secret123", username: "bob",
                         name: "Bob", last_name: "Test")
     @chat = Chat.create!(sender: @alice, recipient: @bob)
   end

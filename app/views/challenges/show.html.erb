@@ -15,22 +15,33 @@
 <% status_label = { "created" => "New", "started" => "In progress", "completed" => "Completed" }.fetch(@challenge.status.to_s, @challenge.status.to_s.humanize.presence || "New") %>
 
 <% content_for :header_action do %>
-  <%= link_to root_path, class: "rm-back", aria: { label: "Back to home" } do %>
+  <%= link_to (@friend_chat ? chat_path(@friend_chat) : root_path), class: "rm-back",
+        aria: { label: @friend_chat ? "Back to your chat" : "Back to home" } do %>
     <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
   <% end %>
 <% end %>
 
 <section class="rm-greeting">
-  <p class="rm-greeting__eyebrow"><%= Date.current.strftime("%A, %-d %B") %></p>
-  <h2 class="rm-greeting__title">Your challenge with <%= contact.first_name %></h2>
-  <p class="rm-greeting__sub">Scratch the card to find out what you'll do today.</p>
+  <% if @challenge.bonus? %>
+    <p class="rm-greeting__eyebrow rm-bonus-tag"><i class="fa-solid fa-bolt" aria-hidden="true"></i> Bonus challenge</p>
+    <h2 class="rm-greeting__title">Extra round with <%= contact.first_name %></h2>
+    <p class="rm-greeting__sub">Scratch the card to see what you'll do. This one doesn't replace your daily challenge.</p>
+  <% else %>
+    <p class="rm-greeting__eyebrow"><%= Date.current.strftime("%A, %-d %B") %></p>
+    <h2 class="rm-greeting__title">Your challenge with <%= contact.first_name %></h2>
+    <p class="rm-greeting__sub">Scratch the card to find out what you'll do today.</p>
+  <% end %>
 </section>
 
 <section class="rm-card rm-challenge" data-controller="scratch">
   <div class="rm-person">
-    <img src="https://i.pravatar.cc/200?u=contact-<%= contact.id %>"
-          alt="<%= contact.full_name %>"
-          class="rm-person__photo">
+    <% photo = contact.receiver&.photo %>
+    <% if photo&.attached? %>
+      <%= cl_image_tag photo.key, width: 200, height: 200, crop: :fill, gravity: :face,
+                       alt: contact.full_name, class: "rm-person__photo" %>
+    <% else %>
+      <span class="rm-person__photo rm-person__initials" aria-hidden="true"><%= initials(contact.full_name) %></span>
+    <% end %>
     <div class="rm-person__body">
       <span class="rm-person__name"><%= contact.full_name %></span>
       <span class="rm-status rm-status--<%= @challenge.status.presence || "created" %>">
@@ -69,6 +80,12 @@
       <% end %>
     <% else %>
       <%= link_to "Add #{contact.first_name}'s number to reach them", edit_contact_path(contact), class: "rm-link" %>
+    <% end %>
+    <% if @challenge.bonus? && contact.receiver && current_user.friends_with?(contact.receiver) %>
+      <%= button_to chats_path, params: { recipient_id: contact.receiver.id },
+            class: "rm-btn rm-btn--ghost is-active", form_class: "rm-scratch__form" do %>
+        <i class="fa-solid fa-comments" aria-hidden="true"></i> Chat in RememberMe
+      <% end %>
     <% end %>
     <% unless @challenge.completed? %>
       <%= button_to challenge_path(@challenge),
