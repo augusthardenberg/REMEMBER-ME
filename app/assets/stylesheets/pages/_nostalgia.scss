@@ -38,6 +38,8 @@ body {
   &:nth-child(4n + 3) { transform: rotate(0.8deg); }
   &:nth-child(4n + 4) { transform: rotate(-0.8deg); }
 }
+// ...except the 3-stat rows (profile, contacts, friend profile), which stay straight
+.rm-stats--3 .rm-stat { transform: none; }
 
 // ---------------------------------------------------------------------------
 // Polaroids
@@ -91,7 +93,7 @@ body {
   transform: rotate(-6deg);
 }
 
-.rm-streak { border: 1.5px dashed currentColor; }
+.rm-streak { border: 1.5px solid currentColor; }
 
 // Memories: notebook-style separators
 .rm-memory + .rm-memory { border-top-style: dashed; }

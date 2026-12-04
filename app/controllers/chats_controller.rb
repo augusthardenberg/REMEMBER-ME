@@ -17,6 +17,8 @@ class ChatsController < ApplicationController
     authorize @chat
     @friend = @chat.other_user(current_user)
     @messages = @chat.chat_messages.with_attached_photo.order(:created_at)
+    # Opening the chat marks the friend's messages as read (also on live morph refreshes)
+    @chat.chat_messages.unread_for(current_user).update_all(read_at: Time.current)
     @chat_message = ChatMessage.new
     @open_bonus = current_user.challenges.where(bonus: true).where.not(status: "completed").joins(:contact).find_by(contacts: { receiver_id: @friend.id })
   end
