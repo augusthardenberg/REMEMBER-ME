@@ -44,4 +44,28 @@ class UserTest < ActiveSupport::TestCase
     assert_nil old_contact.reload.receiver
     assert_equal ana, new_contact.reload.receiver
   end
+
+  test "contact_for! creates the friend's contact once and then reuses it" do
+    ana = build_user(name: "Ana", last_name: "Silva", phone_number: "+351 912 345 678").tap(&:save!)
+    maria = build_user(phone_number: "+351 915 111 111").tap(&:save!)
+
+    contact = maria.contact_for!(ana)
+    assert_equal [ana, "Ana", "Silva"], [contact.receiver, contact.first_name, contact.last_name]
+    assert_equal contact, maria.contact_for!(ana)
+    assert_equal 1, maria.contacts.count
+  end
+
+  test "a number saved twice links only one contact" do
+    maria = build_user(phone_number: "+351 915 111 111").tap(&:save!)
+    first = maria.contacts.create!(first_name: "Ana", phone_number: "+351 912 345 678")
+    second = maria.contacts.create!(first_name: "Ana work", phone_number: "+351 912-345-678")
+
+    ana = build_user(phone_number: "+351 912 345 678").tap(&:save!)
+    assert_equal ana, first.reload.receiver
+    assert_nil second.reload.receiver
+
+    # Saving yet another contact with that number doesn't fail, it just isn't linked
+    third = maria.contacts.create!(first_name: "Ana again", phone_number: "+351 912 345 678")
+    assert_nil third.receiver
+  end
 end

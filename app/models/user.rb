@@ -106,6 +106,14 @@ class User < ApplicationRecord
     contacts.to_a.flat_map { |c| [c] * c.roulette_weight }.sample
   end
 
+  # The contact in my list that points to this app user, created if missing. Friends live in the
+  # contacts table this way, so they show on the contacts page and can come up in the roulette.
+  def contact_for!(user)
+    contacts.find_by(receiver: user) ||
+      contacts.create!(receiver: user, first_name: user.name.presence || user.username,
+                       last_name: user.last_name, phone_number: user.phone_number.presence)
+  end
+
   def create_random_challenge!
     contact = random_contact
     return if contact.nil?
@@ -127,6 +135,12 @@ class User < ApplicationRecord
     Contact.where(receiver_id: id).update_all(receiver_id: nil) # number changed: drop old links
     return if whatsapp_number.blank?
 
-    Contact.with_whatsapp_number(whatsapp_number).where.not(asker_id: id).update_all(receiver_id: id)
+    # One contact per list: skip lists that already link to me (e.g. added as a friend) and, if
+    # someone saved my number twice, link only their oldest contact
+    first_ids = Contact.with_whatsapp_number(whatsapp_number)
+                       .where.not(asker_id: id)
+                       .where.not(asker_id: Contact.where(receiver_id: id).select(:asker_id))
+                       .group(:asker_id).minimum(:id).values
+    Contact.where(id: first_ids).update_all(receiver_id: id)
   end
 end

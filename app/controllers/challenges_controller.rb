@@ -40,7 +40,7 @@ class ChallengesController < ApplicationController
   def bonus
     authorize Challenge, :create?
     friend = current_user.friends.find(params[:friend_id])
-    contact = contact_for(friend)
+    contact = current_user.contact_for!(friend)
     Challenge.create!(contact: contact, status: "created", bonus: true, **Challenge.random_idea_for(contact))
     redirect_to chat_path(Chat.find_or_start!(current_user, friend))
   end
@@ -65,13 +65,6 @@ class ChallengesController < ApplicationController
   def set_challenge
     @challenge = policy_scope(Challenge).find(params[:id])
     authorize @challenge
-  end
-
-  # Challenges belong to a Contact, so reuse the one already linked to this friend or create it
-  def contact_for(friend)
-    current_user.contacts.find_by(receiver: friend) ||
-      current_user.contacts.create!(receiver: friend, first_name: friend.name.presence || friend.username,
-                                    last_name: friend.last_name, phone_number: friend.phone_number.presence)
   end
 
   def challenge_params

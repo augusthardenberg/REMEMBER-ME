@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_141440) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -89,9 +89,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_141440) do
     t.string "first_name"
     t.string "last_name"
     t.string "phone_number"
-    t.boolean "favourite"
+    t.boolean "favourite", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["asker_id", "receiver_id"], name: "index_contacts_on_asker_id_and_receiver_id", unique: true, where: "(receiver_id IS NOT NULL)"
     t.index ["asker_id"], name: "index_contacts_on_asker_id"
     t.index ["receiver_id"], name: "index_contacts_on_receiver_id"
   end

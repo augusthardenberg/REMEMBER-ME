@@ -2,10 +2,10 @@ class ContactsController < ApplicationController
   before_action :set_contact, only: %i[edit update favourite]
 
   def index
-    @contacts = current_user.contacts.order(favourite: :desc, first_name: :asc).to_a
+    # Friends on the app are contacts with a receiver; load their photos for the avatars
+    @contacts = Contact.list_order(policy_scope(Contact).includes(receiver: { photo_attachment: :blob }))
     @total_weight = @contacts.sum(&:roulette_weight)
     @completed_count = current_user.challenges.completed.count
-    @contacts = policy_scope(Contact).order(favourite: :desc, first_name: :asc)
   end
 
   def new
