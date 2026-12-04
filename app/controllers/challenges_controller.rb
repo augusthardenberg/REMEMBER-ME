@@ -41,7 +41,7 @@ class ChallengesController < ApplicationController
   def bonus
     authorize Challenge, :create?
     friend = current_user.friends.find(params[:friend_id])
-    contact = contact_for(friend)
+    contact = current_user.contact_for!(friend)
     challenge = contact.challenges.where(bonus: true).where.not(status: "completed").last
     unless challenge
       challenge = Challenge.create!(contact: contact, status: "created", bonus: true,
