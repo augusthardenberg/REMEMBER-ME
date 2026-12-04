@@ -11,6 +11,7 @@ class ChallengesController < ApplicationController
 
   def show
     @current_challenge = @challenge
+    @friend_chat = friend_chat_for(@challenge)
   end
 
   def create
@@ -36,13 +37,18 @@ class ChallengesController < ApplicationController
   end
 
   # Home carousel: a bonus challenge with an app friend. Not limited to one per day and doesn't
-  # replace the daily challenge. Then drops you into your chat with that friend to get it going.
+  # replace the daily challenge.
   def bonus
     authorize Challenge, :create?
     friend = current_user.friends.find(params[:friend_id])
     contact = contact_for(friend)
-    Challenge.create!(contact: contact, status: "created", bonus: true, **Challenge.random_idea_for(contact))
-    redirect_to chat_path(Chat.find_or_start!(current_user, friend))
+    challenge = contact.challenges.where(bonus: true).where.not(status: "completed").last
+    unless challenge
+      challenge = Challenge.create!(contact: contact, status: "created", bonus: true,
+                                    **Challenge.random_idea_for(contact))
+      announce_in_chat(friend) if params[:from] == "chat"
+    end
+    redirect_to challenge_path(challenge)
   end
 
   def update
@@ -51,7 +57,11 @@ class ChallengesController < ApplicationController
         # @streak was set before the update (ApplicationController#set_streak).
         # If it grew, the header plays the streak animation on the next page.
         flash[:streak_up] = true if current_user.calculate_streak > @streak.to_i
-        redirect_to root_path, notice: "Challenge completed! 🔥"
+        if (chat = friend_chat_for(@challenge))
+          redirect_to chat_path(chat), notice: "Bonus challenge done! ⚡"
+        else
+          redirect_to root_path, notice: @challenge.bonus? ? "Bonus challenge done! ⚡" : "Challenge completed! 🔥"
+        end
       else
         redirect_to challenge_path(@challenge)
       end
@@ -76,5 +86,19 @@ class ChallengesController < ApplicationController
 
   def challenge_params
     params.require(:challenge).permit(:status)
+  end
+
+  # Your in-app chat with the friend of a bonus challenge (nil for daily challenges or non-app contacts)
+  def friend_chat_for(challenge)
+    friend = challenge.contact.receiver
+    return unless challenge.bonus? && friend
+
+    Chat.between(current_user, friend).first
+  end
+
+  # Bonus challenge started from the chat: let the friend know there (they see it live)
+  def announce_in_chat(friend)
+    chat = Chat.between(current_user, friend).first or return
+    chat.chat_messages.create!(user: current_user, body: "⚡ I just got a bonus challenge with you. Stay tuned!")
   end
 end

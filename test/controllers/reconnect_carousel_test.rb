@@ -35,23 +35,22 @@ class ReconnectCarouselTest < ActionDispatch::IntegrationTest
     assert_select ".rm-reconnect", 0
   end
 
-  test "bonus challenge creates a challenge with the friend and opens your chat" do
+  test "bonus challenge creates a challenge with the friend and opens it" do
     assert_difference -> { @me.challenges.where(bonus: true).count }, 1 do
       post bonus_challenges_path(friend_id: @never.id)
     end
 
-    chat = Chat.between(@me, @never).first
-    assert chat, "a bonus challenge should start a chat with the friend"
-    assert_redirected_to chat_path(chat)
-    assert_equal @never, @me.challenges.last.contact.receiver
+    challenge = @me.challenges.where(bonus: true).last
+    assert_redirected_to challenge_path(challenge)
+    assert_equal @never, challenge.contact.receiver
   end
 
-  test "bonus challenge reuses an existing chat" do
-    existing = Chat.between(@me, @old).first
+  test "bonus challenge page offers the in-app chat without creating it upfront" do
     assert_no_difference -> { Chat.count } do
       post bonus_challenges_path(friend_id: @old.id)
     end
-    assert_redirected_to chat_path(existing)
+    follow_redirect!
+    assert_select "form[action=?] input[name=recipient_id][value=?]", chats_path, @old.id.to_s
   end
 
   test "carousel button starts a bonus challenge with that friend" do
@@ -76,10 +75,54 @@ class ReconnectCarouselTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  # --- Bonus challenge from inside a chat
+
+  test "chat header starts a bonus challenge with that friend and tells them in the chat" do
+    chat = Chat.between(@me, @old).first
+    get chat_path(chat)
+    assert_select "form[action=?]", bonus_challenges_path(friend_id: @old.id, from: "chat")
+
+    assert_difference -> { chat.chat_messages.count }, 1 do
+      post bonus_challenges_path(friend_id: @old.id, from: "chat")
+    end
+    challenge = @me.challenges.where(bonus: true).last
+    assert_redirected_to challenge_path(challenge)
+    assert_equal @old, challenge.contact.receiver
+    assert_match "bonus challenge", chat.chat_messages.last.body
+  end
+
+  test "a second tap continues the open bonus challenge instead of creating another" do
+    post bonus_challenges_path(friend_id: @old.id, from: "chat")
+    first = @me.challenges.where(bonus: true).last
+
+    assert_no_difference -> { Challenge.count } do
+      post bonus_challenges_path(friend_id: @old.id, from: "chat")
+    end
+    assert_redirected_to challenge_path(first)
+
+    get chat_path(Chat.between(@me, @old).first)
+    assert_select "a.rm-chat__bonus.is-open[href=?]", challenge_path(first)
+  end
+
+  test "bonus challenge page leads back to the chat, and so does finishing it" do
+    chat = Chat.between(@me, @old).first
+    post bonus_challenges_path(friend_id: @old.id, from: "chat")
+    challenge = @me.challenges.where(bonus: true).last
+
+    get challenge_path(challenge)
+    assert_select "a.rm-back[href=?]", chat_path(chat)
+
+    patch challenge_path(challenge), params: { challenge: { status: "completed" } }
+    assert_redirected_to chat_path(chat)
+    assert_equal "Bonus challenge done! ⚡", flash[:notice]
+  end
+
   private
 
   def create_user(username)
+    @phone_seq = @phone_seq.to_i + 1 # WhatsApp number is required and unique
     User.create!(email: "#{username}@example.com", password: "secret123", username: username,
+                 phone_number: "+351 960 000 #{format('%03d', @phone_seq)}",
                  name: username.capitalize, last_name: "Test")
   end
 
