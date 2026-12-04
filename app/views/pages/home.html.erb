@@ -107,12 +107,12 @@
       <div class="rm-stat__label">Current streak</div>
       <p class="rm-stat__desc">Days in a row you've completed a challenge.</p>
     </div>
-    <div class="rm-stat">
+    <%= link_to chats_path, class: "rm-stat rm-stat--link" do %>
       <div class="rm-stat__icon"><i class="fa-solid fa-envelope" aria-hidden="true"></i></div>
-      <div class="rm-stat__value"><%= "3" %></div>
+      <div class="rm-stat__value"><%= @incoming_messages_count %></div>
       <div class="rm-stat__label">Incoming messages</div>
-      <p class="rm-stat__desc">Friends who've written back to you.</p>
-    </div>
+      <p class="rm-stat__desc">Messages from friends you haven't read yet.</p>
+    <% end %>
   </div>
 </section>
 

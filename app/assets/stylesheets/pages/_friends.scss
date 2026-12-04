@@ -128,3 +128,6 @@
   .rm-friend, .rm-friend-btn:hover i { animation: none; }
   .rm-friend-btn { transition: none; }
 }
+
+// Breathing room between the search box and the results / "My friends" below
+.rm-friends-search { margin-bottom: 32px; }

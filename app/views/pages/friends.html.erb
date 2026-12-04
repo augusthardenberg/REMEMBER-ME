@@ -24,12 +24,14 @@
   </div>
 
   <div data-friends-tabs-target="panel" data-panel="find" <%= "hidden" unless active == "find" %>>
-    <%= form_with url: friends_path, method: :get, class: "rm-form" do |f| %>
+    <%# Results refresh while typing: the form only reloads the results frame, keeping focus in the input %>
+    <%= form_with url: friends_path, method: :get, class: "rm-form rm-friends-search",
+                  data: { controller: "live-search", turbo_frame: "search_results", turbo_action: "replace" } do |f| %>
       <div class="rm-field">
         <%= f.label :query, "Username or name" %>
-        <%= f.search_field :query, value: params[:query], class: "rm-input", placeholder: "e.g. maria" %>
+        <%= f.search_field :query, value: params[:query], class: "rm-input", placeholder: "e.g. maria",
+                           autocomplete: "off", data: { action: "input->live-search#search" } %>
       </div>
-      <%= f.submit "Search", class: "rm-btn" %>
     <% end %>
   </div>
 
@@ -49,6 +51,8 @@
   </div>
 </div>
 
+<%# Links and buttons inside still navigate the whole page (_top) %>
+<%= turbo_frame_tag "search_results", target: "_top" do %>
 <% if params[:query].present? %>
   <h2 class="rm-section-title" id="results">Results</h2>
   <% if @results.present? %>
@@ -67,6 +71,7 @@
       <p>No one found for "<%= params[:query] %>". Try their username.</p>
     </div>
   <% end %>
+<% end %>
 <% end %>
 
 <h2 class="rm-section-title">My friends</h2>
