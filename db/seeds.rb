@@ -51,6 +51,7 @@ Challenge.create!(
 )
 puts "  1 active challenge created"
 
+# Same numbers as their contacts above, so those contacts get linked to these accounts (contact.receiver)
 # App friends. Their numbers match the Sofia/Lucas/Emma contacts above, so those contacts get
 # linked to these accounts instead of appearing twice in the contacts list.
 friends_data = [
