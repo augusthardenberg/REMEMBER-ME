@@ -89,6 +89,27 @@ friends_data.each do |attrs|
 end
 puts "  #{friends_data.size} friends created (password 123456)"
 
+# In-app chat history with the seed friends, so the home "Wrapped" has a ranking to show.
+# Only seeded into empty chats, so re-running doesn't pile up messages.
+chat_lines = [
+  "Hey! How are you?", "Long time no see 😄", "Coffee this week?", "I saw this and thought of you",
+  "Haha that's so true", "Call you later?", "Miss our chats!", "How was the trip?",
+  "Send me the photos!", "Same time next week?"
+]
+{ "sofia" => 24, "lucas" => 15, "emma" => 9 }.each do |username, count|
+  friend = User.find_by!(username: username)
+  chat = Chat.find_or_start!(user, friend)
+  next if chat.chat_messages.exists?
+
+  count.times do |i|
+    author = i.even? ? user : friend
+    sent_at = (i * 2).days.ago.change(hour: 9 + (i % 10)) # the first few land in the last week
+    chat.chat_messages.create!(user: author, body: chat_lines[i % chat_lines.size], created_at: sent_at,
+                               updated_at: sent_at)
+  end
+end
+puts "  Chat history created"
+
 # Friendships made before friends became contacts: give every existing friend a contact, for
 # everyone in the database (safe to re-run, existing contacts are reused)
 User.find_each { |u| u.friends.each { |f| u.contact_for!(f) } }

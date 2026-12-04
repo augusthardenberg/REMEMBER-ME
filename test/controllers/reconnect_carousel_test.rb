@@ -22,8 +22,8 @@ class ReconnectCarouselTest < ActionDispatch::IntegrationTest
   test "home shows friends ordered from longest since you spoke to most recent" do
     get root_path
 
-    assert_select ".rm-reconnect__card", 3
-    names = css_select(".rm-reconnect__name").map { |n| n.text.strip }
+    assert_select "#rm-reconnect .rm-reconnect__card", 3
+    names = css_select("#rm-reconnect .rm-reconnect__name").map { |n| n.text.strip }
     assert_equal ["Nuno Test", "Olga Test", "Rita Test"], names
     assert_select ".rm-reconnect__since", text: /haven't chatted yet/
     assert_select ".rm-reconnect__last", text: /long time no see/

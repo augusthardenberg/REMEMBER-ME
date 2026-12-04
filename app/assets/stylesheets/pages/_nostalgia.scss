@@ -1,0 +1,141 @@
+// RememberMe — nostalgic "photo album" layer
+// Keeps the original light palette from _home.scss (cream background, white cards,
+// terracotta accent, dark buttons) and adds album details on top: a cozy wallpaper,
+// polaroid photos, washi tape and ink-stamp pills.
+// Loaded last (see pages/_index.scss); remove the import to turn it all off.
+
+$rm-tape: rgba(226, 96, 58, 0.16);        // accent, very transparent
+$rm-tape-stripe: rgba(226, 96, 58, 0.08);
+
+@mixin rm-washi($width: 80px, $angle: -3deg) {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: $width;
+  height: 22px;
+  transform: translateX(-50%) rotate($angle);
+  background: repeating-linear-gradient(90deg, $rm-tape 0 8px, $rm-tape-stripe 8px 16px);
+  pointer-events: none;
+  z-index: 2;
+}
+
+// ---------------------------------------------------------------------------
+// Cozy wallpaper: flat soft circles (accent / butter / sage) peeking in from the sides.
+// It scrolls with the page like printed paper; the circles sit in a 1100px-tall tile
+// that repeats down, so long pages keep getting them. Each circle's centre is at least
+// its radius from the tile's top/bottom so none gets cut flat where two tiles meet.
+// ---------------------------------------------------------------------------
+body {
+  background-color: var(--rm-bg);
+  background-image:
+    radial-gradient(circle at 100% 150px, rgba(226, 96, 58, 0.10) 0 150px, transparent 151px),
+    radial-gradient(circle at 0% 520px, rgba(240, 180, 70, 0.13) 0 110px, transparent 111px),
+    radial-gradient(circle at 96% 860px, rgba(125, 165, 120, 0.12) 0 130px, transparent 131px);
+  background-size: 100% 1100px;
+  background-repeat: repeat-y;
+}
+
+// ---------------------------------------------------------------------------
+// Titles (fonts are the original Nunito / Work Sans)
+// ---------------------------------------------------------------------------
+.rm-section-title {
+  display: inline-block;
+  position: relative;
+  padding-bottom: 6px;
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 10%; bottom: 0;
+    height: 7px;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 6' preserveAspectRatio='none'><path d='M1 4 C 20 1, 40 6, 60 3 S 90 2, 99 4' fill='none' stroke='%23E2603A' stroke-width='1.6' stroke-linecap='round' opacity='.6'/></svg>") no-repeat center / 100% 100%;
+  }
+}
+
+// Month headers in Memories look like label-maker strips
+.rm-month {
+  display: inline-block;
+  padding: 3px 10px;
+  color: var(--rm-ink);
+  background: var(--rm-accent-soft);
+  transform: rotate(-1.5deg);
+}
+
+// ---------------------------------------------------------------------------
+// Cards held in the album with washi tape
+// ---------------------------------------------------------------------------
+.rm-card { position: relative; }
+.rm-card::before { @include rm-washi; }
+.rm-memories.rm-card::before { @include rm-washi(56px, -8deg); left: 14%; }
+
+// Stats look like little notes stuck on the page
+.rm-stat {
+  position: relative;
+  box-shadow: 0 6px 14px -8px rgba(31, 27, 22, 0.18);
+  &:nth-child(4n + 1) { transform: rotate(-1.2deg); }
+  &:nth-child(4n + 2) { transform: rotate(1deg); }
+  &:nth-child(4n + 3) { transform: rotate(0.8deg); }
+  &:nth-child(4n + 4) { transform: rotate(-0.8deg); }
+  &::before { @include rm-washi(44px, 4deg); top: -8px; height: 16px; }
+}
+
+// ---------------------------------------------------------------------------
+// Polaroids
+// ---------------------------------------------------------------------------
+// Reconnect carousel: white frame around the photo
+.rm-reconnect__card {
+  border-radius: 4px;
+  padding: 10px 10px 0;
+  background: #FFFFFF;
+}
+.rm-reconnect__photo { border-radius: 2px; overflow: hidden; }
+.rm-reconnect__image { filter: sepia(0.15) saturate(0.95); }
+.rm-reconnect__body { padding: 12px 6px 14px; }
+
+// Today's reveal photo
+.rm-reveal {
+  border-radius: 4px;
+  padding: 10px 10px 46px;
+  background: #FFFFFF;
+  box-shadow: 0 8px 20px -10px rgba(31, 27, 22, 0.3);
+  transform: rotate(-1.5deg);
+  &__photo { border-radius: 2px; }
+  &__overlay { inset: 10px 10px 46px; }
+  &__info {
+    padding: 8px 14px;
+    color: var(--rm-ink);
+    background: none;
+  }
+  &__location { color: var(--rm-muted); opacity: 1; }
+  &.is-revealed {
+    transform: rotate(-1.5deg);
+    .rm-reveal__photo { filter: sepia(0.15) saturate(0.95); }
+  }
+}
+
+.rm-person__photo { border: 4px solid #FFFFFF; box-shadow: 0 4px 12px -6px rgba(31, 27, 22, 0.3); }
+
+// ---------------------------------------------------------------------------
+// Ink stamps
+// ---------------------------------------------------------------------------
+.rm-status {
+  border-radius: 4px;
+  background: transparent !important;
+  border: 1.5px solid currentColor;
+  transform: rotate(-2deg);
+}
+
+.rm-done__badge {
+  outline: 2px dashed currentColor;
+  outline-offset: 6px;
+  transform: rotate(-6deg);
+}
+
+.rm-streak { border: 1.5px dashed currentColor; }
+
+// Memories: notebook-style separators
+.rm-memory + .rm-memory { border-top-style: dashed; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rm-stat, .rm-reveal, .rm-month, .rm-status, .rm-done__badge { transform: none !important; }
+}
