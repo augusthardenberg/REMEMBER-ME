@@ -43,7 +43,13 @@ class PagesController < ApplicationController
   end
 
   def accept_friend
-    current_user.accept_request(User.find(params[:id]))
+    friend = User.find(params[:id])
+    current_user.accept_request(friend)
+    if current_user.friends_with?(friend)
+      # Friends are contacts too: add each other to your contact lists (reuses a contact already linked by phone)
+      current_user.contact_for!(friend)
+      friend.contact_for!(current_user)
+    end
     redirect_to friends_path(tab: "requests")
   end
 

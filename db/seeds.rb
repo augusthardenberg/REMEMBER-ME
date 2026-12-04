@@ -51,13 +51,15 @@ Challenge.create!(
 )
 puts "  1 active challenge created"
 
+# App friends. Their numbers match the Sofia/Lucas/Emma contacts above, so those contacts get
+# linked to these accounts instead of appearing twice in the contacts list.
 friends_data = [
   { email: "sofia@mail.com", username: "sofia", name: "Sofia", last_name: "Martínez",
-    photo_url: "https://randomuser.me/api/portraits/women/44.jpg" },
+    phone_number: "+34 612 345 678", photo_url: "https://randomuser.me/api/portraits/women/44.jpg" },
   { email: "lucas@mail.com", username: "lucas", name: "Lucas", last_name: "Dubois",
-    photo_url: "https://randomuser.me/api/portraits/men/32.jpg" },
+    phone_number: "+33 6 12 34 56 78", photo_url: "https://randomuser.me/api/portraits/men/32.jpg" },
   { email: "emma@mail.com",  username: "emma",  name: "Emma",  last_name: "Schmidt",
-    photo_url: "https://randomuser.me/api/portraits/women/65.jpg" }
+    phone_number: "+49 151 2345 6789", photo_url: "https://randomuser.me/api/portraits/women/65.jpg" }
 ]
 
 friends_data.each do |attrs|
@@ -75,11 +77,20 @@ friends_data.each do |attrs|
     end
   end
 
-  next if user.friends_with?(friend)
+  unless user.friends_with?(friend)
+    user.friend_request(friend)
+    friend.accept_request(user)
+  end
 
-  user.friend_request(friend)
-  friend.accept_request(user)
+  # Friends are contacts too (same as accepting a request in the app)
+  user.contact_for!(friend)
+  friend.contact_for!(user)
 end
 puts "  #{friends_data.size} friends created (password 123456)"
+
+# Friendships made before friends became contacts: give every existing friend a contact, for
+# everyone in the database (safe to re-run, existing contacts are reused)
+User.find_each { |u| u.friends.each { |f| u.contact_for!(f) } }
+puts "  Friends added to everyone's contacts"
 
 puts "Done! Log in with test@mail.com / 123456"
