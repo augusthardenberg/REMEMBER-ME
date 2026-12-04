@@ -109,6 +109,14 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  &__handle {
+    color: var(--rm-accent);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   &__odds { display: flex; align-items: center; gap: 6px; color: var(--rm-muted); font-size: 12px; }
   &__form { margin: 0; }
 

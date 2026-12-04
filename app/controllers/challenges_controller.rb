@@ -77,13 +77,6 @@ class ChallengesController < ApplicationController
     authorize @challenge
   end
 
-  # Challenges belong to a Contact, so reuse the one already linked to this friend or create it
-  def contact_for(friend)
-    current_user.contacts.find_by(receiver: friend) ||
-      current_user.contacts.create!(receiver: friend, first_name: friend.name.presence || friend.username,
-                                    last_name: friend.last_name, phone_number: friend.phone_number.presence)
-  end
-
   def challenge_params
     params.require(:challenge).permit(:status)
   end

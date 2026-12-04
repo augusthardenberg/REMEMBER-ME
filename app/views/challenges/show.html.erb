@@ -35,9 +35,13 @@
 
 <section class="rm-card rm-challenge" data-controller="scratch">
   <div class="rm-person">
-    <img src="https://i.pravatar.cc/200?u=contact-<%= contact.id %>"
-          alt="<%= contact.full_name %>"
-          class="rm-person__photo">
+    <% photo = contact.receiver&.photo %>
+    <% if photo&.attached? %>
+      <%= cl_image_tag photo.key, width: 200, height: 200, crop: :fill, gravity: :face,
+                       alt: contact.full_name, class: "rm-person__photo" %>
+    <% else %>
+      <span class="rm-person__photo rm-person__initials" aria-hidden="true"><%= initials(contact.full_name) %></span>
+    <% end %>
     <div class="rm-person__body">
       <span class="rm-person__name"><%= contact.full_name %></span>
       <span class="rm-status rm-status--<%= @challenge.status.presence || "created" %>">

@@ -12,6 +12,13 @@ class ContactTest < ActiveSupport::TestCase
     assert_not @user.contacts.build(first_name: "Ana", phone_number: "912 345 678").valid?
   end
 
+  test "lists favourites first, then alphabetically ignoring case and accents" do
+    %w[orlando Pablo Léa Lucas ana].each { |name| @user.contacts.create!(first_name: name) }
+    @user.contacts.create!(first_name: "Zoe", favourite: true)
+
+    assert_equal %w[Zoe ana Léa Lucas orlando Pablo], Contact.list_order(@user.contacts).map(&:first_name)
+  end
+
   test "builds the WhatsApp number and link from the phone number" do
     contact = @user.contacts.build(first_name: "Ana", phone_number: "+351 912-345 678")
     assert_equal "351912345678", contact.whatsapp_number
