@@ -1,24 +1,8 @@
 // RememberMe — nostalgic "photo album" layer
 // Keeps the original light palette from _home.scss (cream background, white cards,
 // terracotta accent, dark buttons) and adds album details on top: a cozy wallpaper,
-// polaroid photos, washi tape and ink-stamp pills.
+// polaroid photos and ink-stamp pills.
 // Loaded last (see pages/_index.scss); remove the import to turn it all off.
-
-$rm-tape: rgba(226, 96, 58, 0.16);        // accent, very transparent
-$rm-tape-stripe: rgba(226, 96, 58, 0.08);
-
-@mixin rm-washi($width: 80px, $angle: -3deg) {
-  content: "";
-  position: absolute;
-  top: -10px;
-  left: 50%;
-  width: $width;
-  height: 22px;
-  transform: translateX(-50%) rotate($angle);
-  background: repeating-linear-gradient(90deg, $rm-tape 0 8px, $rm-tape-stripe 8px 16px);
-  pointer-events: none;
-  z-index: 2;
-}
 
 // ---------------------------------------------------------------------------
 // Cozy wallpaper: flat soft circles (accent / butter / sage) peeking in from the sides.
@@ -36,22 +20,6 @@ body {
   background-repeat: repeat-y;
 }
 
-// ---------------------------------------------------------------------------
-// Titles (fonts are the original Nunito / Work Sans)
-// ---------------------------------------------------------------------------
-.rm-section-title {
-  display: inline-block;
-  position: relative;
-  padding-bottom: 6px;
-  &::after {
-    content: "";
-    position: absolute;
-    left: 0; right: 10%; bottom: 0;
-    height: 7px;
-    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 6' preserveAspectRatio='none'><path d='M1 4 C 20 1, 40 6, 60 3 S 90 2, 99 4' fill='none' stroke='%23E2603A' stroke-width='1.6' stroke-linecap='round' opacity='.6'/></svg>") no-repeat center / 100% 100%;
-  }
-}
-
 // Month headers in Memories look like label-maker strips
 .rm-month {
   display: inline-block;
@@ -61,13 +29,6 @@ body {
   transform: rotate(-1.5deg);
 }
 
-// ---------------------------------------------------------------------------
-// Cards held in the album with washi tape
-// ---------------------------------------------------------------------------
-.rm-card { position: relative; }
-.rm-card::before { @include rm-washi; }
-.rm-memories.rm-card::before { @include rm-washi(56px, -8deg); left: 14%; }
-
 // Stats look like little notes stuck on the page
 .rm-stat {
   position: relative;
@@ -76,7 +37,6 @@ body {
   &:nth-child(4n + 2) { transform: rotate(1deg); }
   &:nth-child(4n + 3) { transform: rotate(0.8deg); }
   &:nth-child(4n + 4) { transform: rotate(-0.8deg); }
-  &::before { @include rm-washi(44px, 4deg); top: -8px; height: 16px; }
 }
 
 // ---------------------------------------------------------------------------
