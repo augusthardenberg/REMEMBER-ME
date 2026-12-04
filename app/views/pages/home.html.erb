@@ -1,4 +1,5 @@
 <% content_for :hide_navbar, true %>
+<% content_for :body_class, "rm-home" %>
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
 <%= turbo_stream_from current_user, :challenges %>
 
@@ -114,3 +115,5 @@
     </div>
   </div>
 </section>
+
+<%= render "wrapped", wrapped: @wrapped if @wrapped.any? %>

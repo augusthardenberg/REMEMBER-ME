@@ -1,0 +1,8 @@
+<%# locals: (user:, size:, css_class:) %>
+<% full_name = [user.name, user.last_name].compact.join(" ").presence || display_name(user) %>
+<% if user.photo.attached? %>
+  <%= cl_image_tag user.photo.key, width: size, height: size, crop: :fill, gravity: :face,
+                   alt: full_name, class: css_class %>
+<% else %>
+  <span class="<%= css_class %> <%= css_class %>--initials" aria-hidden="true"><%= initials(full_name) %></span>
+<% end %>
