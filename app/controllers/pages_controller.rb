@@ -9,7 +9,7 @@ class PagesController < ApplicationController
     @page = current_user # target object for merit's "Here to Stay" badge rules
 
     @current_challenge = current_user.challenges.daily
-                                     .includes(:contact)
+                                     .includes(contact: { receiver: { photo_attachment: :blob } })
                                      .where.not(status: "completed")
                                      .order(:created_at)
                                      .last
