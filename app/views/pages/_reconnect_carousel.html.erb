@@ -11,14 +11,14 @@
         <% message = reconnect.last_message %>
         <% full_name = [friend.name, friend.last_name].compact.join(" ").presence || display_name(friend) %>
         <article class="swiper-slide rm-reconnect__card">
-          <div class="rm-reconnect__photo">
+          <%= link_to user_path(friend), class: "rm-reconnect__photo", aria: { label: "See #{full_name}'s profile" } do %>
             <% if friend.photo.attached? %>
               <%= cl_image_tag friend.photo.key, width: 480, height: 480, crop: :fill, gravity: :face,
                                 alt: full_name, class: "rm-reconnect__image" %>
             <% else %>
               <span class="rm-reconnect__initials" aria-hidden="true"><%= initials(full_name) %></span>
             <% end %>
-          </div>
+          <% end %>
 
           <div class="rm-reconnect__body">
             <h4 class="rm-reconnect__name"><%= full_name %></h4>

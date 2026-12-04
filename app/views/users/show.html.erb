@@ -1,0 +1,57 @@
+<% content_for :title, "#{full_name(@user)} · Remember Me" %>
+
+<% content_for :header_action do %>
+  <%= link_to @back_path, class: "rm-back", aria: { label: "Back" } do %>
+    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+  <% end %>
+<% end %>
+
+<%# A friend's profile, in the colour they have in your chats (ChatsHelper#friend_hue_class) %>
+<div class="rm-friend-profile <%= friend_hue_class(@user) %>">
+  <section class="rm-friend-profile__hero">
+    <span class="rm-avatar rm-friend-profile__avatar">
+      <% if @user.photo.attached? %>
+        <%= cl_image_tag @user.photo.key, width: 320, height: 320, crop: :fill, gravity: :face,
+                          alt: "", class: "rm-avatar__image" %>
+      <% else %>
+        <%= initials(full_name(@user)) %>
+      <% end %>
+    </span>
+    <h2 class="rm-friend-profile__name"><%= full_name(@user) %></h2>
+    <p class="rm-friend-profile__handle">@<%= @user.username %></p>
+    <p class="rm-friend-profile__since">Member since <%= @user.created_at.strftime("%B %Y") %></p>
+  </section>
+
+  <div class="rm-stats rm-stats--3 rm-friend-profile__stats">
+    <div class="rm-stat">
+      <div class="rm-stat__value"><%= @user_streak %></div>
+      <p class="rm-stat__label"><i class="fa-solid fa-fire" aria-hidden="true"></i> Day streak</p>
+    </div>
+    <div class="rm-stat">
+      <div class="rm-stat__value"><%= @memories_count %></div>
+      <p class="rm-stat__label"><i class="fa-solid fa-trophy" aria-hidden="true"></i> Memories</p>
+    </div>
+    <div class="rm-stat">
+      <div class="rm-stat__value"><%= @reconnected_count %></div>
+      <p class="rm-stat__label"><i class="fa-solid fa-user-group" aria-hidden="true"></i> Reconnected</p>
+    </div>
+  </div>
+
+  <%= button_to chats_path, params: { recipient_id: @user.id }, class: "rm-btn is-active rm-friend-profile__cta" do %>
+    <i class="fa-solid fa-comment" aria-hidden="true"></i> Message <%= display_name(@user) %>
+  <% end %>
+
+  <section class="rm-section">
+    <h3 class="rm-section-title">Badges</h3>
+    <%# Icons only, earned first, then the ones still to get in grey. Name/level live in the tooltip / screen-reader label %>
+    <ul class="rm-trophies rm-badge-icons">
+      <% badge_shelf(@user).sort_by { |_badge, earned| earned ? 0 : 1 }.each do |badge, earned| %>
+        <% label = [badge.name, badge.level].compact.join(" ") + (earned ? "" : " (not earned yet)") %>
+        <li class="rm-badge-icon <%= "is-locked" unless earned %>" title="<%= label %>">
+          <%= badge_sprite(badge) %>
+          <span class="visually-hidden"><%= label %></span>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+</div>

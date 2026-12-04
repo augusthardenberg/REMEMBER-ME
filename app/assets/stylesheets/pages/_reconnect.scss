@@ -26,6 +26,7 @@
 
   &__photo {
     aspect-ratio: 1;
+    text-decoration: none;
     display: grid;
     place-items: center;
     background: var(--rm-accent-soft);

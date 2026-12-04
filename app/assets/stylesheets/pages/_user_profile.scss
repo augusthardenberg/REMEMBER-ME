@@ -1,0 +1,69 @@
+// RememberMe — a friend's public profile (users#show)
+// Coloured with the friend's chat hue (--rm-hue*, see .rm-hue-N in _chats.scss)
+
+.rm-friend-profile {
+  &__hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 12px 0 0;
+    margin-bottom: 24px;
+  }
+
+  &__avatar {
+    width: 160px;
+    height: 160px;
+    margin-bottom: 16px;
+    font-size: 56px;
+    background: var(--rm-hue-soft);
+    color: var(--rm-hue-ink);
+    box-shadow: 0 0 0 4px var(--rm-bg), 0 0 0 8px var(--rm-hue); // gap in the page colour, then their ring
+  }
+
+  &__name {
+    margin: 0 0 2px;
+    font-family: $headers-font;
+    font-weight: 700;
+    font-size: 26px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  &__handle { margin: 0; color: var(--rm-hue-ink); font-weight: 700; overflow-wrap: anywhere; }
+  &__since { margin: 6px 0 0; color: var(--rm-muted); font-size: 13px; }
+
+  &__stats .rm-stat__value { color: var(--rm-hue-ink); }
+
+  &__cta {
+    margin-bottom: 24px;
+    background: var(--rm-hue);
+    box-shadow: 3px 3px 0 var(--rm-hue-ink);
+  }
+}
+
+// Earned badges as small pixel icons, no text
+.rm-badge-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.rm-badge-icon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  background: var(--rm-hue-soft);
+  border: 1px solid var(--rm-border);
+  border-radius: 12px;
+  box-shadow: 2px 2px 0 var(--rm-hue);
+
+  .rm-trophy__sprite { width: 36px; height: 36px; image-rendering: pixelated; }
+
+  // Not earned yet: greyed out, like the locked tiles on your own profile
+  &.is-locked {
+    background: var(--rm-surface);
+    box-shadow: none;
+    .rm-trophy__sprite { filter: grayscale(1); opacity: 0.35; }
+  }
+}

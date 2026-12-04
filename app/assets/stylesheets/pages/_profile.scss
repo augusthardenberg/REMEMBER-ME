@@ -109,6 +109,10 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  // Friends' avatar and handle link to their profile (users#show)
+  &__profile { flex-shrink: 0; border-radius: 50%; text-decoration: none; }
+  &__handle-link { text-decoration: none; &:hover .rm-contact__handle { text-decoration: underline; } }
+
   &__handle {
     color: var(--rm-accent);
     font-size: 12px;

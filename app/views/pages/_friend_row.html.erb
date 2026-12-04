@@ -1,13 +1,21 @@
 <%# locals: (user:, action: true) %>
 <li class="rm-friend">
-  <span class="rm-avatar rm-friend__avatar">
-    <% if user.photo.attached? %>
-      <%= cl_image_tag user.photo.key, width: 96, height: 96, crop: :fill, gravity: :face,
-                        alt: "", class: "rm-avatar__image" %>
-    <% else %>
-      <%= initials([user.name, user.last_name].compact.join(" ").presence || user.username) %>
-    <% end %>
-  </span>
+  <% avatar = capture do %>
+    <span class="rm-avatar rm-friend__avatar">
+      <% if user.photo.attached? %>
+        <%= cl_image_tag user.photo.key, width: 96, height: 96, crop: :fill, gravity: :face,
+                          alt: "", class: "rm-avatar__image" %>
+      <% else %>
+        <%= initials([user.name, user.last_name].compact.join(" ").presence || user.username) %>
+      <% end %>
+    </span>
+  <% end %>
+  <%# Only friends' profiles are visible (UserPolicy), so only the friends list (action: false) links to them %>
+  <% if action == false %>
+    <%= link_to avatar, user_path(user), class: "rm-friend__profile", aria: { label: "See #{user.username}'s profile" } %>
+  <% else %>
+    <%= avatar %>
+  <% end %>
 
   <span class="rm-friend__body">
     <span class="rm-friend__name"><%= [user.name, user.last_name].compact.join(" ").presence || display_name(user) %></span>
