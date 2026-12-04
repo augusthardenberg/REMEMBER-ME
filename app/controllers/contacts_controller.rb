@@ -6,6 +6,8 @@ class ContactsController < ApplicationController
     @contacts = Contact.list_order(policy_scope(Contact).includes(receiver: { photo_attachment: :blob }))
     @total_weight = @contacts.sum(&:roulette_weight)
     @completed_count = current_user.challenges.completed.count
+    # Only friends' profiles are visible (UserPolicy), so only those contacts link to one. One query, not one per row.
+    @friend_ids = current_user.friends.pluck(:id).to_set
   end
 
   def new

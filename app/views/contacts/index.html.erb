@@ -60,21 +60,31 @@
       <% @contacts.each do |contact| %>
         <% chance = (contact.roulette_weight * 100.0 / @total_weight).round %>
         <li class="rm-contact <%= "is-favourite" if contact.favourite? %>">
-          <span class="rm-avatar" aria-hidden="true">
-            <% if contact.receiver&.photo&.attached? %>
-              <%= cl_image_tag contact.receiver.photo.key, width: 96, height: 96, crop: :fill, gravity: :face,
-                                alt: "", class: "rm-avatar__image" %>
-            <% else %>
-              <%= initials(contact.full_name) %>
-            <% end %>
-          </span>
+          <% friend = contact.receiver if @friend_ids.include?(contact.receiver_id) %>
+          <% avatar = capture do %>
+            <span class="rm-avatar" aria-hidden="true">
+              <% if contact.receiver&.photo&.attached? %>
+                <%= cl_image_tag contact.receiver.photo.key, width: 96, height: 96, crop: :fill, gravity: :face,
+                                  alt: "", class: "rm-avatar__image" %>
+              <% else %>
+                <%= initials(contact.full_name) %>
+              <% end %>
+            </span>
+          <% end %>
+          <% if friend %>
+            <%= link_to avatar, user_path(friend), class: "rm-contact__profile",
+                  aria: { label: "See #{contact.full_name}'s profile" } %>
+          <% else %>
+            <%= avatar %>
+          <% end %>
 
           <div class="rm-contact__body">
             <span class="rm-contact__name"><%= contact.full_name.presence || "Unnamed contact" %></span>
             <% if contact.receiver %>
-              <span class="rm-contact__handle">
-                <i class="fa-solid fa-user-check" aria-hidden="true"></i> @<%= contact.receiver.username %> · on RememberMe
-              </span>
+              <%= link_to_if friend, tag.span(class: "rm-contact__handle") {
+                    tag.i(class: "fa-solid fa-user-check", aria: { hidden: true }) +
+                      " @#{contact.receiver.username} · on RememberMe"
+                  }, friend && user_path(friend), class: "rm-contact__handle-link" %>
             <% end %>
             <span class="rm-contact__odds">
               <%= chance %>% chance per spin

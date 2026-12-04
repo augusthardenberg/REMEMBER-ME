@@ -10,11 +10,13 @@
     <%= link_to chats_path, class: "rm-back rm-chat__back", aria: { label: "Back to chats" } do %>
       <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
     <% end %>
-    <%= render "chats/avatar", user: @friend, css_class: "rm-chat__avatar" %>
-    <div class="rm-chat__who">
-      <h1 class="rm-chat__name"><%= full_name(@friend) %></h1>
-      <span class="rm-chat__handle">@<%= @friend.username %></span>
-    </div>
+    <%= link_to user_path(@friend), class: "rm-chat__profile", aria: { label: "See #{@friend.username}'s profile" } do %>
+      <%= render "chats/avatar", user: @friend, css_class: "rm-chat__avatar" %>
+      <div class="rm-chat__who">
+        <h1 class="rm-chat__name"><%= full_name(@friend) %></h1>
+        <span class="rm-chat__handle">@<%= @friend.username %></span>
+      </div>
+    <% end %>
     <% if @open_bonus %>
       <%# A bonus challenge with this friend is waiting: continue it instead of starting another %>
       <%= link_to challenge_path(@open_bonus), class: "rm-chat__bonus is-open",

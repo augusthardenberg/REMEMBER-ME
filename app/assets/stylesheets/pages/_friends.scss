@@ -23,6 +23,8 @@
     box-shadow: 0 0 0 2px var(--rm-surface), 0 0 0 4px var(--rm-accent-soft);
   }
 
+  &__profile { flex-shrink: 0; border-radius: 50%; text-decoration: none; } // avatar link to users#show
+
   &__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   &__name {
     font-family: $headers-font;
