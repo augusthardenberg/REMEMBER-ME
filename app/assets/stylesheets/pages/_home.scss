@@ -137,20 +137,32 @@ body { background: var(--rm-bg); }
 }
 
 // Reveal box
+// Today's friend: a polaroid. Square photo on top, name and way of contact on the white strip below,
+// so the text never sits on the photo (stays readable whatever the picture looks like).
 .rm-reveal {
   position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 1 / 1;
   padding: 0;
   border: 0;
   border-radius: 16px;
-  overflow: hidden;
   cursor: pointer;
-  background: var(--rm-border);
+  background: var(--rm-surface, #FFFFFF);
+  color: var(--rm-ink);
+  text-align: left;
   -webkit-tap-highlight-color: transparent;
 
+  &__frame {
+    position: relative;
+    display: block;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--rm-border);
+  }
+
   &__photo {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -185,22 +197,48 @@ body { background: var(--rm-bg); }
     i { font-size: 32px; animation: rm-tap 1.6s ease-in-out infinite; }
   }
 
+  // White strip under the photo. The teaser and the name share the same spot (grid cell 1/1)
+  // and cross-fade, so the card doesn't jump in height when revealed.
   &__info {
-    position: absolute;
-    left: 0; right: 0; bottom: 0;
+    display: grid;
+    align-items: center;
+    min-height: 68px;
+    padding: 12px 6px 14px;
+  }
+  &__mystery,
+  &__details { grid-area: 1 / 1; }
+
+  &__mystery {
+    color: var(--rm-muted);
+    font-family: $headers-font;
+    font-weight: 700;
+    font-size: 18px;
+    transition: opacity 250ms ease;
+  }
+  &__details {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    padding: 40px 16px 16px;
-    text-align: left;
-    color: #fff;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.65), transparent);
+    gap: 4px;
+    min-width: 0;
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(8px);
     transition: opacity 400ms var(--rm-ease) 350ms, transform 400ms var(--rm-ease) 350ms;
   }
-  &__name { font-family: $headers-font; font-weight: 700; font-size: 22px; }
-  &__location { font-size: 13px; opacity: 0.9; }
+  &__name {
+    font-family: $headers-font;
+    font-weight: 700;
+    font-size: 22px;
+    line-height: 1.2;
+    color: var(--rm-ink);
+    overflow-wrap: anywhere;
+  }
+  &__location {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--rm-muted);
+  }
 
   &:active:not(.is-revealed) { transform: scale(0.98); }
   transition: transform 150ms ease;
@@ -210,10 +248,12 @@ body { background: var(--rm-bg); }
     animation: rm-pop 600ms var(--rm-ease);
     .rm-reveal__photo { filter: none; transform: scale(1); }
     .rm-reveal__overlay { opacity: 0; }
-    .rm-reveal__info { opacity: 1; transform: none; }
+    .rm-reveal__mystery { opacity: 0; }
+    .rm-reveal__details { opacity: 1; transform: none; }
   }
 
-  &:focus-visible { outline: 3px solid var(--rm-accent); outline-offset: 3px; }
+  // Keyboard focus ring only while there's something to tap (not around the revealed card)
+  &:focus-visible:not(.is-revealed) { outline: 3px solid var(--rm-accent); outline-offset: 3px; }
 }
 
 // Waiting dots
