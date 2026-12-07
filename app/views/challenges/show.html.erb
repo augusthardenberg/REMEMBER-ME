@@ -81,10 +81,10 @@
     <% else %>
       <%= link_to "Add #{contact.first_name}'s number to reach them", edit_contact_path(contact), class: "rm-link" %>
     <% end %>
-    <% if @challenge.bonus? && contact.receiver && current_user.friends_with?(contact.receiver) %>
+    <% if contact.receiver && current_user.friends_with?(contact.receiver) %>
       <%= button_to chats_path, params: { recipient_id: contact.receiver.id },
             class: "rm-btn rm-btn--ghost is-active", form_class: "rm-scratch__form" do %>
-        <i class="fa-solid fa-comments" aria-hidden="true"></i> Chat in RememberMe
+        <i class="fa-solid fa-comments" aria-hidden="true"></i> Chat in RememberMe with <%= contact.first_name %>
       <% end %>
     <% end %>
     <% unless @challenge.completed? %>
