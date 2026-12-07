@@ -93,6 +93,13 @@ class MessagesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".rm-chat-card__preview", text: /🎤 Voice message/
   end
 
+  test "the length of a voice message is saved" do
+    sign_in @alice
+    post chat_messages_path(@chat),
+         params: { chat_message: { media: fixture_file_upload("voice-test.m4a", "audio/mp4"), media_duration: "12" } }
+    assert_equal 12, @chat.chat_messages.last.media_duration
+  end
+
   test "someone outside the chat cannot post in it" do
     sign_in @stranger
     assert_no_difference -> { ChatMessage.count } do

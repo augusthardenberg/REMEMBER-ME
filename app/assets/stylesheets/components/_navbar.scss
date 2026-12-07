@@ -91,3 +91,30 @@ body {
   border-radius: 50%;
   background: $nav-accent;
 }
+
+// Counters on the 💬 (unread messages) and 👤 (friend requests) tabs: shared/_nav_badge, updated live
+.bottom-nav__link { position: relative; }
+.bottom-nav__badge {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  margin-left: 6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 2px solid var(--rm-surface, #FFFFFF);
+  background: var(--rm-accent);
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  animation: rm-badge-pop 300ms var(--rm-ease, ease) both;
+}
+@keyframes rm-badge-pop {
+  from { transform: scale(0); }
+  60% { transform: scale(1.2); }
+  to { transform: scale(1); }
+}

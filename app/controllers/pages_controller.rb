@@ -41,6 +41,7 @@ class PagesController < ApplicationController
   def add_friend
     friend = User.find(params[:id])
     current_user.friend_request(friend)
+    broadcast_requests_badge(friend) # their 👤 lights up on whatever page they're on
     redirect_back fallback_location: friends_path
   end
 
@@ -52,15 +53,33 @@ class PagesController < ApplicationController
       current_user.contact_for!(friend)
       friend.contact_for!(current_user)
     end
+    broadcast_requests_badge(current_user) # your other tabs/devices go down too
     redirect_to friends_path(tab: "requests")
   end
 
   def decline_friend
     current_user.decline_request(User.find(params[:id]))
+    broadcast_requests_badge(current_user)
     redirect_to friends_path(tab: "requests")
   end
 
+  # Unfriend (both ways). Contacts stay, so past challenges and memories are kept.
+  def remove_friend
+    friend = User.find(params[:id])
+    current_user.remove_friend(friend)
+    redirect_to friends_path, notice: "#{friend.username} removed from your friends."
+  end
+
   private
+
+  # Navbar 👤 counter (friend requests waiting for `user`), replaced live on whatever page they have open
+  # (layout: turbo_stream_from user, :nav)
+  def broadcast_requests_badge(user)
+    Turbo::StreamsChannel.broadcast_replace_to(
+      [user, :nav], target: "nav-profile-badge", partial: "shared/nav_badge",
+                    locals: { id: "nav-profile-badge", count: user.requested_friends.count, label: "friend request" }
+    )
+  end
 
   # Chat messages friends sent to the current user that they haven't read yet
   def incoming_messages_count

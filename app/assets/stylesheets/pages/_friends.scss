@@ -110,12 +110,13 @@
     min-width: 20px;
     height: 20px;
     padding: 0 6px;
-    border-radius: 999px;
     background: var(--rm-accent);
     color: #fff;
-    font-size: 12px;
+    font-family: "Silkscreen", monospace; // same pixel sticker as the chat and profile badges
+    font-size: 10px;
     line-height: 20px;
     text-align: center;
+    box-shadow: 2px 2px 0 #3A2F27;
   }
 }
 

@@ -6,7 +6,9 @@
   <% end %>
 <% end %>
 
-<% active = params[:tab] == "requests" ? "requests" : "find" %>
+<%# Requests waiting? Open on them, unless a tab or a search was asked for %>
+<% show_requests = params[:tab] == "requests" || (params[:tab].nil? && params[:query].blank? && @requests.any?) %>
+<% active = show_requests ? "requests" : "find" %>
 
 <div data-controller="friends-tabs">
   <div class="rm-friends-tabs" role="tablist">

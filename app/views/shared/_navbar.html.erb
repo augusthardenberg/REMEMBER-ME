@@ -1,9 +1,11 @@
 <%# Bottom navigation. Icons are outlined, and solid on the active tab. %>
 <% items = [
      { path: root_path,     icon: "heart",   label: "Home", logo: true },
-     { path: chats_path,    icon: "comment", label: "Chats" },
+     { path: chats_path,    icon: "comment", label: "Chats",
+       badge: { id: "nav-chats-badge", count: unread_messages_count, label: "unread message" } },
      { path: memories_path, icon: "images",  label: "Memories" },
-     { path: profile_path,  icon: "user",    label: "Profile" }
+     { path: profile_path,  icon: "user",    label: "Profile",
+       badge: { id: "nav-profile-badge", count: friend_requests_count, label: "friend request" } }
    ] %>
 
 <nav class="bottom-nav" aria-label="Main navigation">
@@ -12,6 +14,7 @@
     <%= link_to item[:path], class: ["bottom-nav__link", ("bottom-nav__link--logo" if item[:logo]), ("is-active" if active)],
                              aria: { current: ("page" if active) } do %>
       <i class="<%= active ? 'fa-solid' : 'fa-regular' %> fa-<%= item[:icon] %> bottom-nav__icon" aria-hidden="true"></i>
+      <%= render "shared/nav_badge", **item[:badge] if item[:badge] %>
       <span class="bottom-nav__label"><%= item[:label] %></span>
     <% end %>
   <% end %>

@@ -27,6 +27,7 @@ Rails.application.routes.draw do
   post "friends/:id", to: "pages#add_friend", as: :add_friend
   patch "friends/:id/accept", to: "pages#accept_friend", as: :accept_friend
   delete "friends/:id/decline", to: "pages#decline_friend", as: :decline_friend
+  delete "friends/:id", to: "pages#remove_friend", as: :remove_friend
 
   # Badge gallery for checking styles (development only)
   get "badges", to: "badges#index" if Rails.env.development?
@@ -39,4 +40,14 @@ Rails.application.routes.draw do
 
   # For showing befriended users
   resources :users, only: [:show]
+
+
+  # Push notifications
+
+  # Serve app/views/pwa/* (manifest + service worker)
+  get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
+  get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+
+  resources :push_subscriptions, only: :create
+  delete "push_subscriptions", to: "push_subscriptions#destroy" # turn reminders off (by endpoint)
 end

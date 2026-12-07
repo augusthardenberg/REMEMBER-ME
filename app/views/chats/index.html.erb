@@ -13,8 +13,9 @@
       <% chat = @chats_by_friend[friend.id] %>
       <% last = chat && @last_messages[chat.id] %>
       <% your_turn = last && last.user_id == friend.id %>
+      <% unread = chat ? @unread_counts.fetch(chat.id, 0) : 0 %>
 
-      <li class="rm-chat-card <%= friend_hue_class(friend) %> <%= 'is-new' unless last %>">
+      <li class="rm-chat-card <%= friend_hue_class(friend) %> <%= 'is-new' unless last %> <%= 'is-unread' if unread.positive? %>">
         <% card = capture do %>
           <%= render "chats/avatar", user: friend, css_class: "rm-chat-card__avatar" %>
 
@@ -22,9 +23,16 @@
             <span class="rm-chat-card__top">
               <span class="rm-chat-card__name"><%= full_name(friend) %></span>
               <% if last %>
-                <time class="rm-chat-card__time" datetime="<%= last.created_at.iso8601 %>">
-                  <%= chat_list_time(last.created_at) %>
-                </time>
+                <span class="rm-chat-card__meta">
+                  <time class="rm-chat-card__time" datetime="<%= last.created_at.iso8601 %>">
+                    <%= chat_list_time(last.created_at) %>
+                  </time>
+                  <% if unread.positive? %>
+                    <span class="rm-chat-card__unread" aria-label="<%= pluralize(unread, "unread message") %>">
+                      <%= unread > 9 ? "9+" : unread %>
+                    </span>
+                  <% end %>
+                </span>
               <% end %>
             </span>
             <span class="rm-chat-card__handle">@<%= friend.username %></span>
@@ -38,7 +46,9 @@
             </span>
           </span>
 
-          <% if your_turn %>
+          <% if unread.positive? %>
+            <span class="rm-chat-card__tag">New!</span>
+          <% elsif your_turn %>
             <span class="rm-chat-card__tag">Your turn</span>
           <% elsif !last %>
             <span class="rm-chat-card__tag">Say hi</span>

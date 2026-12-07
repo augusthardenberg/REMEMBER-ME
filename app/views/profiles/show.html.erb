@@ -48,12 +48,23 @@
     <i class="fa-solid fa-chevron-right rm-menu__chevron" aria-hidden="true"></i>
   <% end %>
 
-  <%= link_to friends_path, class: "rm-menu__item" do %>
+  <% requests = friend_requests_count %>
+  <%= link_to friends_path(tab: (requests.positive? ? "requests" : nil)),
+              class: ["rm-menu__item", ("has-news" if requests.positive?)] do %>
     <span class="rm-stat__icon" aria-hidden="true"><i class="fa-solid fa-user-group"></i></span>
     <span class="rm-menu__text">
       <span class="rm-menu__title">Friends in the app</span>
-      <span class="rm-menu__sub">People you know on Remember Me</span>
+      <span class="rm-menu__sub">
+        <% if requests.positive? %>
+          <%= pluralize(requests, "new friend request") %>
+        <% else %>
+          People you know on Remember Me
+        <% end %>
+      </span>
     </span>
+    <% if requests.positive? %>
+      <span class="rm-menu__badge" aria-hidden="true"><%= requests > 9 ? "9+" : requests %></span>
+    <% end %>
     <i class="fa-solid fa-chevron-right rm-menu__chevron" aria-hidden="true"></i>
   <% end %>
 
@@ -75,6 +86,24 @@
     <i class="fa-solid fa-chevron-right rm-menu__chevron" aria-hidden="true"></i>
   <% end %>
 </nav>
+
+<%# Daily push reminder (app/javascript/controllers/push_controller.js) %>
+<% if PushSubscription.enabled? %>
+  <section class="rm-card rm-menu rm-push" data-controller="push"
+           data-push-vapid-public-key-value="<%= PushSubscription.vapid_public_key %>">
+    <div class="rm-menu__item">
+      <span class="rm-stat__icon" aria-hidden="true"><i class="fa-solid fa-bell"></i></span>
+      <span class="rm-menu__text">
+        <span class="rm-menu__title">Daily reminder</span>
+        <span class="rm-menu__sub" data-push-target="status" aria-live="polite">Checking…</span>
+      </span>
+      <button type="button" class="rm-switch" role="switch" aria-checked="false" aria-label="Daily reminder"
+              data-push-target="switch" data-action="push#toggle" hidden>
+        <span class="rm-switch__knob" aria-hidden="true"></span>
+      </button>
+    </div>
+  </section>
+<% end %>
 
 <section class="rm-section">
   <h3 class="rm-section-title">Badges</h3>

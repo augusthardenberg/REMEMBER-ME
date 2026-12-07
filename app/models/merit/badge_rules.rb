@@ -26,7 +26,7 @@ module Merit
       # Find badge by badge_id, badge_id takes presidence over badge
       # grant_on 'users#create', badge_id: 7, badge: 'just-registered', to: :itself
 
-      grant_on "devise/registrations#create", badge_id: 1, model_name: "User"
+      # Welcome (badge 1) is granted in User's after_create_commit, so seeded users get it too
 
       grant_on "profiles#update", badge_id: 2, model_name: "User", temporary: true do |user|
         user.photo.attached?

@@ -55,9 +55,9 @@ class ChallengesControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?]", challenges_path
   end
 
-  test "spinning the roulette queues the WhatsApp message and the page links to the friend's chat" do
+  test "spinning the roulette opens the challenge, which links to the friend's chat" do
     ENV["UNLIMITED_CHALLENGES"] = "true"
-    assert_enqueued_with(job: ChallengeWhatsappJob) { post challenges_path }
+    assert_no_enqueued_jobs { post challenges_path } # nothing is sent from the app's WhatsApp number
 
     challenge = Challenge.last
     get challenge_path(challenge)

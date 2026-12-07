@@ -1,0 +1,5 @@
+<%# locals: (id:, count:, label:) %>
+<%# Navbar counter (💬 unread messages, 👤 friend requests). Always rendered (hidden at 0) so a live
+    broadcast (ChatMessage.broadcast_nav_badge, PagesController#broadcast_requests_badge) has something to replace %>
+<span id="<%= id %>" class="bottom-nav__badge" <%= "hidden" if count.zero? %>
+      aria-label="<%= pluralize(count, label) %>"><%= count > 9 ? "9+" : count %></span>

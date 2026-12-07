@@ -13,10 +13,6 @@ module ChatsHelper
 
   MEDIA_PREVIEWS = { image: "📷 Photo", video: "🎥 Video", audio: "🎤 Voice message" }.freeze
 
-  def message_preview(message)
-    message.body.presence || MEDIA_PREVIEWS.fetch(message.media_kind, "")
-  end
-
   def chat_day_label(time)
     date = time.to_date
     return "Today" if date == Date.current
@@ -33,5 +29,20 @@ module ChatsHelper
     return time.strftime("%a") if date > 6.days.ago.to_date
 
     time.strftime("%-d %b")
+  end
+
+  # 75 → "1:15" (voice messages and videos)
+  def format_duration(seconds)
+    return unless seconds
+
+    "#{seconds / 60}:#{format('%02d', seconds % 60)}"
+  end
+
+  # One-line text for chat lists: the message, or what was sent ("🎤 Voice message · 0:12")
+  def message_preview(message)
+    return message.body if message.body.present?
+
+    label = MEDIA_PREVIEWS.fetch(message.media_kind, "")
+    message.media_duration ? "#{label} · #{format_duration(message.media_duration)}" : label
   end
 end

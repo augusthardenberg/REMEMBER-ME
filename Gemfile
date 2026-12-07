@@ -56,6 +56,9 @@ gem "pundit"
 # Gem for streak, badges and gamefication
 gem "merit"
 
+# For the push notifications
+gem "web-push", ">= 3.1"
+
 group :development, :test do
   gem "dotenv-rails"
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
