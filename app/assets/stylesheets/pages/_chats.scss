@@ -546,7 +546,7 @@ $rm-px-outline: #3A2F27; // same dark outline as the badge stickers
 
 // Uploading: the send button pulses and can't be tapped twice
 .rm-chat__send.is-sending {
-  background: var(--rm-accent);
+  background: conic-gradient(var(--rm-accent) var(--progress, 100%), var(--rm-border) 0);
   color: #FFFFFF;
   cursor: progress;
   i { animation: rm-chat-sending 700ms steps(2) infinite; }
@@ -556,7 +556,7 @@ $rm-px-outline: #3A2F27; // same dark outline as the badge stickers
 }
 
 // Photo inside a bubble: the bubble becomes a thin frame around it
-.rm-bubble.has-photo {
+.rm-bubble.has-media {
   padding: 4px 4px 7px;
   .rm-bubble__time { margin-right: 8px; }
 }
@@ -571,4 +571,44 @@ $rm-px-outline: #3A2F27; // same dark outline as the badge stickers
   background: rgba(0, 0, 0, 0.06); // placeholder while it loads
 }
 // Caption under a photo gets the normal bubble padding back
-.rm-bubble.has-photo .rm-bubble__text { display: block; padding: 6px 10px 0; }
+.rm-bubble.has-media .rm-bubble__text { display: block; padding: 6px 10px 0; }
+
+.rm-bubble__video {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  max-height: 340px;
+  border-radius: 16px;
+  background: #000;
+}
+.rm-bubble.is-audio { min-width: 240px; }
+.rm-bubble__audio { display: block; width: 100%; height: 40px; }
+// Backup for Chrome versions that still show an empty ⋮ menu (the view turns off everything in it)
+.rm-bubble__audio::-webkit-media-controls-overflow-button { display: none; }
+
+// Mic ↔ send swap, and the recording bar
+.rm-chat__mic {
+  flex-shrink: 0;
+  width: 36px; height: 36px;
+  display: grid; place-items: center;
+  padding: 0; border: 0; border-radius: 50%;
+  background: var(--rm-accent-soft);
+  color: var(--rm-accent);
+  cursor: pointer;
+  &:active { transform: scale(0.88); }
+}
+.rm-chat__composer:not(.has-content) > .rm-chat__send { display: none; }
+.rm-chat__composer.has-content .rm-chat__mic { display: none; }
+
+.rm-chat__recording { display: none; }
+.rm-chat__composer.is-recording {
+  > :not(.rm-chat__recording) { display: none; }
+  .rm-chat__recording { flex: 1; display: flex; align-items: center; gap: 10px; }
+}
+.rm-chat__rec-cancel { border: 0; background: none; color: var(--rm-muted); width: 36px; height: 36px; }
+.rm-chat__rec-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: #E5484D;
+  animation: rm-chat-sending 1s steps(2) infinite;
+}
+.rm-chat__rec-time { flex: 1; font-variant-numeric: tabular-nums; font-weight: 700; }

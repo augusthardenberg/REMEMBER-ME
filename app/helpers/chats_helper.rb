@@ -11,12 +11,12 @@ module ChatsHelper
     [user.name, user.last_name].compact_blank.join(" ").presence || display_name(user)
   end
 
-  # One-line text for chat lists: the message, or "📷 Photo" when it's just a picture
+  MEDIA_PREVIEWS = { image: "📷 Photo", video: "🎥 Video", audio: "🎤 Voice message" }.freeze
+
   def message_preview(message)
-    message.body.presence || (message.photo.attached? ? "📷 Photo" : "")
+    message.body.presence || MEDIA_PREVIEWS.fetch(message.media_kind, "")
   end
 
-  # "Today" / "Yesterday" / "Mon 3 Nov" / "3 Nov 2025" for the separators between days
   def chat_day_label(time)
     date = time.to_date
     return "Today" if date == Date.current
@@ -26,7 +26,6 @@ module ChatsHelper
     time.strftime(date.year == Date.current.year ? "%-d %b" : "%-d %b %Y")
   end
 
-  # Compact time for the chat list: "14:32", "Yesterday", "Mon", "3 Nov"
   def chat_list_time(time)
     date = time.to_date
     return time.strftime("%H:%M") if date == Date.current

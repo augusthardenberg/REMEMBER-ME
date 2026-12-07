@@ -46,17 +46,31 @@
           <% last_in_group = day[i + 1].nil? || day[i + 1].user_id != message.user_id %>
           <div id="<%= dom_id(message) %>" data-chat-target="message"
                class="rm-bubble-row <%= mine ? 'is-mine' : 'is-theirs' %> <%= 'is-last' if last_in_group %>">
-            <p class="rm-bubble <%= 'has-photo' if message.photo.attached? %>">
+            <% kind = message.media_kind %>
+            <p class="rm-bubble <%= "has-media is-#{kind}" if kind %>">
               <span class="visually-hidden"><%= mine ? "You" : display_name(@friend) %>:</span>
-              <% if message.photo.attached? %>
+              <% case kind %>
+              <% when :image %>
                 <%# Cloudinary sends a resized, compressed copy (also turns iPhone HEIC into something browsers show) %>
-                <%= link_to cl_image_path(message.photo.key, fetch_format: :auto), target: "_blank", rel: "noopener",
+                <%= link_to cl_image_path(message.media.key, fetch_format: :auto), target: "_blank", rel: "noopener",
                       class: "rm-bubble__photo-link", aria: { label: "Open photo" } do %>
-                  <%= cl_image_tag message.photo.key, width: 600, crop: :limit, fetch_format: :auto, quality: :auto,
+                  <%= cl_image_tag message.media.key, width: 600, crop: :limit, fetch_format: :auto, quality: :auto,
                         loading: "lazy", class: "rm-bubble__photo",
                         alt: "Photo from #{mine ? 'you' : display_name(@friend)}",
                         data: { action: "load->chat#imageLoaded" } %>
                 <% end %>
+              <% when :video %>
+                <%# mp4: iPhone .mov (HEVC) doesn't play on Android/Chrome. playsinline: no forced fullscreen on iPhone %>
+                <%= video_tag cl_video_path(message.media.key, format: :mp4, quality: :auto, width: 600, crop: :limit),
+                      poster: cl_video_thumbnail_path(message.media.key, width: 600, crop: :limit),
+                      controls: true, playsinline: true, preload: "none", class: "rm-bubble__video",
+                      data: { action: "loadedmetadata->chat#imageLoaded" } %>
+              <% when :audio %>
+                <%# Cloudinary keeps audio as "video"; mp3 plays everywhere (Chrome records .webm, Safari .m4a) %>
+                <%# Just play, progress and volume: no Download / Playback speed / Cast, so Chrome drops the ⋮ menu %>
+                <%= audio_tag cl_video_path(message.media.key, format: :mp3), controls: true, preload: "none",
+                      controlslist: "nodownload noplaybackrate noremoteplayback", disableremoteplayback: true,
+                      class: "rm-bubble__audio" %>
               <% end %>
               <% if message.body.present? %><span class="rm-bubble__text"><%= message.body %></span><% end %>
               <time class="rm-bubble__time" datetime="<%= message.created_at.iso8601 %>">
@@ -78,20 +92,21 @@
 
   <%= form_with model: [@chat, @chat_message], url: chat_messages_path(@chat), class: "rm-chat__composer",
                 id: "chat-composer", # permanent: a live refresh never wipes what you're typing
-                data: { turbo_permanent: true, chat_target: "form",
-                        action: "submit->chat#guard turbo:submit-start->chat#sending turbo:submit-end->chat#sent" } do |f| %>
+                data: { turbo_permanent: true, chat_target: "form", controller: "recorder",
+                        action: "submit->chat#guard direct-uploads:start->chat#sending direct-upload:progress->chat#progress turbo:submit-start->chat#sending turbo:submit-end->chat#sent" } do |f| %>
     <%# Photo picked but not sent yet: thumbnail above the input, with a remove button %>
     <div class="rm-chat__preview" data-chat-target="preview" hidden>
-      <img alt="Photo to send">
+      <img alt="Photo to send" hidden>
+      <video muted playsinline autoplay loop hidden></video>
       <button type="button" class="rm-chat__preview-remove" data-action="chat#clearPhoto" aria-label="Remove photo">
         <i class="fa-solid fa-xmark" aria-hidden="true"></i>
       </button>
     </div>
-    <%# accept="image/*" (no capture attribute): phones offer both "Take Photo" and the photo library %>
-    <label class="rm-chat__attach" aria-label="Add a photo">
+    <%# accept image or video (no capture attribute): phones offer "Take Photo or Video" and the library %>
+    <label class="rm-chat__attach" aria-label="Add a photo or video">
       <i class="fa-solid fa-camera" aria-hidden="true"></i>
-      <%= f.file_field :photo, accept: "image/*", class: "visually-hidden",
-                      data: { chat_target: "photo", action: "change->chat#preview" } %>
+      <%= f.file_field :media, accept: "image/*,video/*", direct_upload: true, class: "visually-hidden",
+                      data: { chat_target: "media", recorder_target: "file", action: "change->chat#preview" } %>
     </label>
     <%# Not required: a photo on its own is a message too (chat#guard stops empty sends) %>
     <%= f.text_field :body, placeholder: "Write a message…", autocomplete: "off",
@@ -101,5 +116,20 @@
                  data: { chat_target: "send" } do %>
       <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
     <% end %>
+    <%# Empty composer: the mic replaces send (like WhatsApp) %>
+    <button type="button" class="rm-chat__mic" data-action="recorder#start" aria-label="Record a voice message">
+      <i class="fa-solid fa-microphone" aria-hidden="true"></i>
+    </button>
+    <%# Shown while recording (recorder_controller.js adds .is-recording to the form) %>
+    <div class="rm-chat__recording">
+      <button type="button" class="rm-chat__rec-cancel" data-action="recorder#cancel" aria-label="Delete recording">
+        <i class="fa-solid fa-trash" aria-hidden="true"></i>
+      </button>
+      <span class="rm-chat__rec-dot" aria-hidden="true"></span>
+      <span class="rm-chat__rec-time" data-recorder-target="timer">0:00</span>
+      <button type="button" class="rm-chat__send is-ready" data-action="recorder#send" aria-label="Send voice message">
+        <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+      </button>
+    </div>
   <% end %>
 </section>
