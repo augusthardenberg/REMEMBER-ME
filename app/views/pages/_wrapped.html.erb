@@ -110,7 +110,7 @@
                   <p class="rm-runner__username">@<%= person.username %></p>
                   <ul class="rm-runner__facts">
                     <li><i class="fa-solid fa-comment-dots" aria-hidden="true"></i>
-                      <%= pluralize(runner.messages_this_week, "message") %> this week</li>
+                      <%= pluralize(runner.messages_total, "message") %> between you</li>
                     <li><i class="fa-solid fa-bolt" aria-hidden="true"></i>
                       <%= pluralize(runner.challenges_count, "challenge") %> shared</li>
                     <li><i class="fa-solid fa-handshake" aria-hidden="true"></i>
