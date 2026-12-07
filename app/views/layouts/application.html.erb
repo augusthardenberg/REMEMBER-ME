@@ -28,7 +28,10 @@
     <div class="rm-app">
       <%= render "shared/header" if user_signed_in? && !content_for?(:hide_header) %>
       <%= yield %>
-      <%= render "shared/navbar" if user_signed_in? %>
+      <% if user_signed_in? %>
+        <%= render "shared/navbar" %>
+        <%= turbo_stream_from current_user, :nav %>
+      <% end %>
     </div>
   </body>
 </html>

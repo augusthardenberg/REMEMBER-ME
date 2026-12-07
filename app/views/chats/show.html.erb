@@ -68,7 +68,8 @@
               <% when :audio %>
                 <%# Cloudinary keeps audio as "video"; mp3 plays everywhere (Chrome records .webm, Safari .m4a) %>
                 <%# Just play, progress and volume: no Download / Playback speed / Cast, so Chrome drops the ⋮ menu %>
-                <%= audio_tag cl_video_path(message.media.key, format: :mp3), controls: true, preload: "none",
+                <%# preload metadata: loads just the start of the file so the player shows "0:00 / 0:12" %>
+                <%= audio_tag cl_video_path(message.media.key, format: :mp3), controls: true, preload: "metadata",
                       controlslist: "nodownload noplaybackrate noremoteplayback", disableremoteplayback: true,
                       class: "rm-bubble__audio" %>
               <% end %>
@@ -108,6 +109,8 @@
       <%= f.file_field :media, accept: "image/*,video/*", direct_upload: true, class: "visually-hidden",
                       data: { chat_target: "media", recorder_target: "file", action: "change->chat#preview" } %>
     </label>
+    <%# Seconds of the voice note / video, filled by recorder_controller.js and chat_controller.js %>
+    <%= f.hidden_field :media_duration, data: { chat_target: "duration", recorder_target: "duration" } %>
     <%# Not required: a photo on its own is a message too (chat#guard stops empty sends) %>
     <%= f.text_field :body, placeholder: "Write a message…", autocomplete: "off",
                             enterkeyhint: "send", class: "rm-chat__input", aria: { label: "Message" },

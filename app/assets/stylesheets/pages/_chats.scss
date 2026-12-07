@@ -612,3 +612,32 @@ $rm-px-outline: #3A2F27; // same dark outline as the badge stickers
   animation: rm-chat-sending 1s steps(2) infinite;
 }
 .rm-chat__rec-time { flex: 1; font-variant-numeric: tabular-nums; font-weight: 700; }
+
+// ---------------------------------------------------------------------------
+// Unread messages in the chat list (count under the time, like WhatsApp)
+// ---------------------------------------------------------------------------
+.rm-chat-card {
+  &__meta {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+  &__unread {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    display: grid;
+    place-items: center;
+    background: var(--rm-hue);
+    color: #FFFFFF;
+    font-family: "Silkscreen", monospace;
+    font-size: 10px;
+    line-height: 1;
+    box-shadow: 2px 2px 0 $rm-px-outline; // same pixel sticker as the tags
+  }
+  &.is-unread &__name,
+  &.is-unread &__preview { color: var(--rm-ink); font-weight: 800; }
+  &.is-unread &__time { color: var(--rm-hue-ink); font-weight: 700; }
+}

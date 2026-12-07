@@ -9,6 +9,7 @@ class ChatMessage < ApplicationRecord
   # A message is text, a file, or both (a caption under a photo or video)
   validate :body_or_media
   validate :media_type_and_size, if: -> { media.attached? }
+  validates :media_duration, numericality: { only_integer: true, in: 0..600 }, allow_nil: true
 
   # The most recent message of each of the given chats (PostgreSQL DISTINCT ON)
   scope :latest_per_chat, lambda { |chats|
@@ -36,11 +37,21 @@ class ChatMessage < ApplicationRecord
     %i[image video audio].find { |kind| media.public_send("#{kind}?") }
   end
 
+  # Navbar 💬 counter, replaced live on whatever page `user` has open (layout: turbo_stream_from user, :nav).
+  # A broadcast has no current_user, so the count is passed in.
+  def self.broadcast_nav_badge(user)
+    Turbo::StreamsChannel.broadcast_replace_to(
+      [user, :nav], target: "nav-chats-badge", partial: "shared/nav_badge",
+                    locals: { id: "nav-chats-badge", count: unread_for(user).count, label: "unread message" }
+    )
+  end
+
   private
 
   def broadcast_refreshes
     broadcast_refresh_to chat
     [chat.sender, chat.recipient].each { |participant| broadcast_refresh_to participant, :chats }
+    self.class.broadcast_nav_badge(chat.other_user(user)) # the person who received it
   end
 
   def notify_recipient

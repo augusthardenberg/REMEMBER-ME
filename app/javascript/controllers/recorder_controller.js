@@ -5,7 +5,7 @@ import { Controller } from "@hotwired/stimulus"
 // so the controller, validation and direct upload are all reused.
 // Needs HTTPS (or localhost) for the microphone.
 export default class extends Controller {
-  static targets = ["file", "timer"]
+  static targets = ["file", "timer", "duration"]
   static values = { max: { type: Number, default: 120 } } // seconds
 
   async start() {
@@ -48,6 +48,7 @@ export default class extends Controller {
     const dt = new DataTransfer()
     dt.items.add(file)
     this.fileTarget.files = dt.files
+    this.durationTarget.value = Math.round((Date.now() - this.startedAt) / 1000)
     this.element.requestSubmit()
   }
 
