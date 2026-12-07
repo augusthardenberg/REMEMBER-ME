@@ -90,6 +90,7 @@ class User < ApplicationRecord
 
   has_one_attached :photo
   has_many :messages, dependent: :destroy
+  has_many :push_subscriptions, dependent: :destroy # browsers that get web push notifications
 
   # In-app chat: a user can be in a chat as the one who started it (sender) or the other person (recipient)
   has_many :sent_chats,     class_name: "Chat", foreign_key: :sender_id,    dependent: :destroy

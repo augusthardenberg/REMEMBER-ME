@@ -39,4 +39,14 @@ Rails.application.routes.draw do
 
   # For showing befriended users
   resources :users, only: [:show]
+
+
+  # Push notifications
+
+  # Serve app/views/pwa/* (manifest + service worker)
+  get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
+  get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+
+  resources :push_subscriptions, only: :create
+  delete "push_subscriptions", to: "push_subscriptions#destroy" # turn reminders off (by endpoint)
 end
