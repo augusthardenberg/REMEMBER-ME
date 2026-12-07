@@ -87,6 +87,24 @@
   <% end %>
 </nav>
 
+<%# Daily push reminder (app/javascript/controllers/push_controller.js) %>
+<% if PushSubscription.enabled? %>
+  <section class="rm-card rm-menu rm-push" data-controller="push"
+           data-push-vapid-public-key-value="<%= PushSubscription.vapid_public_key %>">
+    <div class="rm-menu__item">
+      <span class="rm-stat__icon" aria-hidden="true"><i class="fa-solid fa-bell"></i></span>
+      <span class="rm-menu__text">
+        <span class="rm-menu__title">Daily reminder</span>
+        <span class="rm-menu__sub" data-push-target="status" aria-live="polite">Checking…</span>
+      </span>
+      <button type="button" class="rm-switch" role="switch" aria-checked="false" aria-label="Daily reminder"
+              data-push-target="switch" data-action="push#toggle" hidden>
+        <span class="rm-switch__knob" aria-hidden="true"></span>
+      </button>
+    </div>
+  </section>
+<% end %>
+
 <section class="rm-section">
   <h3 class="rm-section-title">Badges</h3>
   <ul class="rm-trophies">

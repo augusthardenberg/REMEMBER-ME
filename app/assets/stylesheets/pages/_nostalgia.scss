@@ -57,14 +57,17 @@ body {
 // Today's reveal photo
 .rm-reveal {
   border-radius: 4px;
-  padding: 10px 10px 46px;
+  $caption: 84px; // tall enough for the name + category line
+  padding: 10px 10px $caption;
   background: #FFFFFF;
   box-shadow: 0 8px 20px -10px rgba(31, 27, 22, 0.3);
   transform: rotate(-1.5deg);
   &__photo { border-radius: 2px; }
-  &__overlay { inset: 10px 10px 46px; }
+  &__overlay { inset: 10px 10px $caption; }
   &__info {
-    padding: 8px 14px;
+    height: $caption;
+    justify-content: center;
+    padding: 0 14px;
     color: var(--rm-ink);
     background: none;
   }

@@ -158,6 +158,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_114808) do
     t.index ["user_id"], name: "index_messages_on_user_id"
   end
 
+  create_table "push_subscriptions", force: :cascade do |t|
+    t.string "endpoint"
+    t.string "p256dh"
+    t.string "auth"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["endpoint"], name: "index_push_subscriptions_on_endpoint", unique: true
+    t.index ["user_id"], name: "index_push_subscriptions_on_user_id"
+  end
+
   create_table "sashes", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -367,6 +378,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_114808) do
   add_foreign_key "contacts", "users", column: "receiver_id"
   add_foreign_key "messages", "challenges"
   add_foreign_key "messages", "users"
+  add_foreign_key "push_subscriptions", "users"
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
