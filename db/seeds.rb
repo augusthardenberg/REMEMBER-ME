@@ -1,118 +1,148 @@
-require "open-uri"
+# Demo seeds: the team, all friends with each other (except Tristan -> August, still a pending request),
+# a 6-day streak of memories for everyone and a couple of weeks of chat history between friends.
+# Wipes the database first. Every account's password is 123456.
 
-puts "Seeding test@mail.com..."
+rng = Random.new(42) # same "random" data on every run
 
-user = User.find_or_initialize_by(email: "test@mail.com")
-user.password = "123456" if user.new_record?
-user.name = "Test"
-user.last_name = "User"
-user.username = "testuser"
-user.phone_number = "+351 910 000 000"
-user.save!
+puts "Wiping the database..."
+ActiveRecord::Base.connection.execute(<<~SQL)
+  TRUNCATE chat_messages, chats, messages, challenges, contacts, friendships, users,
+           badges_sashes, sashes, merit_actions, merit_activity_logs, merit_score_points, merit_scores,
+           active_storage_variant_records, active_storage_attachments, active_storage_blobs
+  RESTART IDENTITY CASCADE
+SQL
 
-# Start clean for this user (challenges are destroyed through contacts)
-user.contacts.destroy_all
+# --- People -----------------------------------------------------------------------------------
 
-contacts_data = [
-  { first_name: "Sofia",   last_name: "Martínez", phone_number: "+34 612 345 678", favourite: true },
-  { first_name: "Lucas",   last_name: "Dubois",   phone_number: "+33 6 12 34 56 78", favourite: false },
-  { first_name: "Emma",    last_name: "Schmidt",  phone_number: "+49 151 2345 6789", favourite: true },
-  { first_name: "Marco",   last_name: "Rossi",    phone_number: "+39 312 345 6789", favourite: false },
-  { first_name: "Ana",     last_name: "Silva",    phone_number: "+351 912 345 678", favourite: false },
-  { first_name: "Jack",    last_name: "Thompson", phone_number: "+44 7700 900123", favourite: true },
-  { first_name: "Léa",     last_name: "Bernard",  phone_number: "+33 6 98 76 54 32", favourite: false },
-  { first_name: "Pablo",   last_name: "García",   phone_number: "+34 678 901 234", favourite: false },
-  { first_name: "Nina",    last_name: "Jansen",   phone_number: "+31 6 1234 5678", favourite: false },
-  { first_name: "Tom",     last_name: "Becker",   phone_number: "+49 160 9876 5432", favourite: true }
+people = [
+  { name: "Vicent",  last_name: "Molla",      email: "vicent@mail.com",  phone_number: "+34 616 469 941" },
+  { name: "August",  last_name: "Hardenberg", email: "august@mail.com",  phone_number: "+49 176 31654665" },
+  { name: "Maria",   last_name: "Marques",    email: "maria@mail.com",   phone_number: "+351 915 073 469" },
+  { name: "Orlando", last_name: "Leone",      email: "orlando@mail.com", phone_number: "+39 3280590978" },
+  { name: "Tebatsi", last_name: "Mubita",     email: "tebatsi@mail.com", phone_number: "+1 (347)8990763" },
+  { name: "Tristan", last_name: "Coutens",    email: "tristan@mail.com", phone_number: "+33 767865959" },
 ]
 
-contacts = contacts_data.map { |attrs| user.contacts.create!(attrs) }
-puts "  #{contacts.size} contacts created"
-
-completed_challenges = [
-  { contact: contacts[1], category: "call",          content: "Call Lucas just to ask what he had for lunch. If you're still talking 5 minutes later, you win." },
-  { contact: contacts[2], category: "message",       content: "Send Emma the last photo in your camera roll. No context. None." },
-  { contact: contacts[3], category: "video_message", content: "Send Marco a video of your best impression of him. Under 15 seconds, and no apologising." },
-  { contact: contacts[4], category: "voice_message", content: "Send Ana a voice message with your day told as a weather forecast. Sunny spells, high chance of naps." },
-  { contact: contacts[5], category: "call",          content: "Call Jack and tell him about the most boring thing that happened to you today. Go into way too much detail." }
-]
-
-completed_challenges.each_with_index do |attrs, i|
-  user_date = (i + 1).weeks.ago
-  Challenge.create!(attrs.merge(status: "completed", created_at: user_date, updated_at: user_date))
+users = people.to_h do |attrs|
+  joined = 60.days.ago
+  user = User.create!(attrs.merge(username: attrs[:name].downcase, password: "123456",
+                                  created_at: joined, updated_at: joined))
+  [user.username, user]
 end
-puts "  #{completed_challenges.size} completed challenges created"
+puts "  #{users.size} users created"
 
-Challenge.create!(
-  contact: contacts[0],
-  category: "message",
-  content: "Send Sofia three emojis that sum up your week and make them guess the story.",
-  status: "created"
-)
-puts "  1 active challenge created"
+# --- Friendships (has_friendship) -------------------------------------------------------------
 
-# Same numbers as their contacts above, so those contacts get linked to these accounts (contact.receiver)
-# App friends. Their numbers match the Sofia/Lucas/Emma contacts above, so those contacts get
-# linked to these accounts instead of appearing twice in the contacts list.
-friends_data = [
-  { email: "sofia@mail.com", username: "sofia", name: "Sofia", last_name: "Martínez",
-    phone_number: "+34 612 345 678", photo_url: "https://randomuser.me/api/portraits/women/44.jpg" },
-  { email: "lucas@mail.com", username: "lucas", name: "Lucas", last_name: "Dubois",
-    phone_number: "+33 6 12 34 56 78", photo_url: "https://randomuser.me/api/portraits/men/32.jpg" },
-  { email: "emma@mail.com",  username: "emma",  name: "Emma",  last_name: "Schmidt",
-    phone_number: "+49 151 2345 6789", photo_url: "https://randomuser.me/api/portraits/women/65.jpg" }
+tristan = users["tristan"]
+august = users["august"]
+orlando = users["orlando"]
+
+friend_pairs = users.values.combination(2).reject { |pair| pair.include?(tristan) && pair.include?(august) }
+friend_pairs.each do |a, b|
+  a.friend_request(b)
+  b.accept_request(a)
+  # Friends are contacts too (same as accepting a request in the app)
+  a.contact_for!(b)
+  b.contact_for!(a)
+end
+tristan.friend_request(august) # August sees it under "Requests"
+puts "  #{friend_pairs.size} friendships, plus Tristan's pending request to August"
+
+# --- Memories (completed challenges) ----------------------------------------------------------
+# Built from the roulette ideas in config/challenges.yml, leaving out the photo ones.
+# Everyone has completed one challenge on each of the last 6 days (not today), so the streak
+# is 6 and turns 7 with today's challenge. Day 7 is left empty so the streak doesn't go higher.
+
+memory_ideas = Challenge::IDEAS.reject { |idea| idea[:text].match?(/photo|picture|selfie|camera/i) }
+
+users.each_value do |user|
+  contacts = user.contacts.to_a
+  days_ago = (1..6).to_a + (8..40).to_a.sample(rng.rand(3..5), random: rng)
+
+  days_ago.each do |days|
+    contact = contacts.sample(random: rng)
+    idea = memory_ideas.sample(random: rng)
+    done_at = days.days.ago.change(hour: rng.rand(9..21), min: rng.rand(0..59))
+    Challenge.create!(contact: contact, status: "completed", category: idea[:category],
+                      content: format(idea[:text], name: contact.first_name),
+                      created_at: done_at - rng.rand(1..4).hours, updated_at: done_at)
+  end
+end
+puts "  Memories created (streak: #{users['vicent'].calculate_streak})"
+
+# --- Chats ------------------------------------------------------------------------------------
+# One short conversation a day (4-5 messages) for 1 to 2 weeks between every pair of friends.
+# 0 = the first person of the pair, 1 = the second.
+
+conversations = [
+  [[0, "Good morning!! ☀️"], [1, "Morning! Is it though? It's raining here"], [0, "Raining here too, I was being optimistic"],
+   [1, "Respect 😂"]],
+  [[0, "What are you having for lunch?"], [1, "Leftovers. Again."], [0, "Same. We're living the dream"],
+   [1, "Peak adulthood 🍝"], [0, "Next week proper lunch together, deal?"]],
+  [[1, "I just saw a dog wearing boots"], [0, "Photo or it didn't happen"], [1, "He was too fast 😭"],
+   [0, "Then it didn't happen"], [1, "It HAPPENED"]],
+  [[0, "Did you finish that series?"], [1, "Last episode tonight, no spoilers!"], [0, "I would never"],
+   [0, "...but the ending 😳"], [1, "STOP"]],
+  [[1, "Coffee this week?"], [0, "Yes please, Thursday?"], [1, "Thursday works ☕"], [0, "Same place as always"]],
+  [[0, "Rate my day from 1 to 10: missed the bus, spilled coffee, found 5€ in my jacket"],
+   [1, "6. The 5€ carries the whole day"], [0, "Fair"], [1, "Buy a croissant with it, upgrade to 7"]],
+  [[1, "Guess who just learned how to make bread"], [0, "No way. You??"], [1, "Well, a brick. A bread-shaped brick"],
+   [0, "Still counts 🍞"], [1, "My teeth disagree"]],
+  [[0, "Song of the day?"], [1, "Something to dance to while doing the dishes"], [0, "Sending you three"],
+   [1, "The second one is a banger 🔥"]],
+  [[1, "Remember the trip where we got lost for 3 hours?"], [0, "We weren't lost, we were exploring"],
+   [1, "With no battery and no map"], [0, "Explorers didn't have maps either"], [1, "They had a compass 😂"]],
+  [[0, "I'm at the supermarket, need anything?"], [1, "Chocolate. For emotional reasons"], [0, "Dark or milk?"],
+   [1, "Both, it was a long day"], [0, "Say no more 🍫"]],
+  [[1, "How's the week going?"], [0, "Busy but good! You?"], [1, "Survived Monday, that's my big win"],
+   [0, "Proud of you 👏"]],
+  [[0, "Plants update: the basil is still alive"], [1, "Day how many?"], [0, "12. A record"],
+   [1, "Don't jinx it 🌿"], [0, "Too late, it looks sad now"]],
+  [[1, "Weekend plans?"], [0, "Sleep, then more sleep"], [1, "Ambitious"], [0, "Maybe a walk if the sun comes out"],
+   [1, "Let me know, I'll join 🚶"]],
+  [[0, "I tried to cook your recipe"], [1, "And??"], [0, "The kitchen survived"], [1, "That's not what I asked 😂"],
+   [0, "It was delicious. Mostly"]],
+  [[1, "Did you see the sunset today?"], [0, "Yes! The sky was pink"], [1, "Unreal"], [0, "Nature showing off again"]],
+  [[0, "Gym today?"], [1, "My legs still hurt from Tuesday"], [0, "Arms day then 💪"], [1, "Fine. But pizza after"],
+   [0, "Obviously"]],
+  [[1, "I need a movie for tonight, go"], [0, "Comedy or something that makes you cry?"], [1, "Comedy please"],
+   [0, "Sending you a list 🍿"], [1, "Legend"]],
+  [[0, "Random question: pineapple on pizza?"], [1, "Yes, and I won't apologise"], [0, "Friendship over"],
+   [1, "You'll be back 🍍"]],
+  [[1, "Just had the best croissant of my life"], [0, "Where??"], [1, "The new bakery near the station"],
+   [0, "Going tomorrow morning"], [1, "Get there early, they sell out 🥐"]],
+  [[0, "Miss our chats!"], [1, "Me too, life has been crazy"], [0, "Call this weekend?"], [1, "Sunday evening 📞"]],
+  [[1, "My cat just knocked my phone off the table"], [0, "Is the phone ok?"], [1, "Yes. The cat looks proud"],
+   [0, "Cats are tiny chaos agents 🐈"]],
+  [[0, "Tell me something good that happened today"], [1, "The barista remembered my order"],
+   [0, "That's huge"], [1, "I'm basically famous now"], [0, "Autographs at 5 😂"]]
 ]
 
-friends_data.each do |attrs|
-  friend = User.find_or_initialize_by(email: attrs[:email])
-  friend.password = "123456" if friend.new_record?
-  friend.assign_attributes(attrs.except(:email, :photo_url))
-  friend.save!
+now = Time.current
+chat_rows = []
 
-  unless friend.photo.attached?
-    begin
-      file = URI.parse(attrs[:photo_url]).open
-      friend.photo.attach(io: file, filename: "#{attrs[:username]}.jpg", content_type: "image/jpeg")
-    rescue StandardError => e
-      puts "  Could not attach photo for #{attrs[:username]}: #{e.message}"
+friend_pairs.each do |a, b|
+  chat = Chat.create!(sender: a, recipient: b)
+  # Some friends chat more, so the home "Wrapped" ranking varies. Orlando chats every day for two weeks,
+  # so he is everyone's #1 (at least 14 x 4 = 56 messages vs at most 10 x 5 = 50 for anyone else).
+  days = [a, b].include?(orlando) ? 14 : rng.rand(5..10)
+  recently_unread = rng.rand < 0.35
+
+  conversations.sample(days, random: rng).each_with_index do |lines, i|
+    day = days - i # oldest first, last one yesterday
+    sent_at = day.days.ago.change(hour: rng.rand(9..20), min: rng.rand(0..30))
+
+    lines.each do |speaker, body|
+      sent_at += rng.rand(1..12).minutes
+      read_at = recently_unread && day == 1 ? nil : sent_at + rng.rand(1..30).minutes
+      chat_rows << { chat_id: chat.id, user_id: (speaker.zero? ? a : b).id, body: body,
+                     created_at: sent_at, updated_at: sent_at, read_at: read_at }
     end
   end
-
-  unless user.friends_with?(friend)
-    user.friend_request(friend)
-    friend.accept_request(user)
-  end
-
-  # Friends are contacts too (same as accepting a request in the app)
-  user.contact_for!(friend)
-  friend.contact_for!(user)
+  chat.update_columns(created_at: days.days.ago.beginning_of_day, updated_at: now)
 end
-puts "  #{friends_data.size} friends created (password 123456)"
 
-# In-app chat history with the seed friends, so the home "Wrapped" has a ranking to show.
-# Only seeded into empty chats, so re-running doesn't pile up messages.
-chat_lines = [
-  "Hey! How are you?", "Long time no see 😄", "Coffee this week?", "I saw this and thought of you",
-  "Haha that's so true", "Call you later?", "Miss our chats!", "How was the trip?",
-  "Send me the photos!", "Same time next week?"
-]
-{ "sofia" => 24, "lucas" => 15, "emma" => 9 }.each do |username, count|
-  friend = User.find_by!(username: username)
-  chat = Chat.find_or_start!(user, friend)
-  next if chat.chat_messages.exists?
+ChatMessage.insert_all!(chat_rows) # skips the live-update broadcasts
+puts "  #{friend_pairs.size} chats, #{chat_rows.size} messages"
 
-  count.times do |i|
-    author = i.even? ? user : friend
-    sent_at = (i * 2).days.ago.change(hour: 9 + (i % 10)) # the first few land in the last week
-    chat.chat_messages.create!(user: author, body: chat_lines[i % chat_lines.size], created_at: sent_at,
-                               updated_at: sent_at)
-  end
-end
-puts "  Chat history created"
-
-# Friendships made before friends became contacts: give every existing friend a contact, for
-# everyone in the database (safe to re-run, existing contacts are reused)
-User.find_each { |u| u.friends.each { |f| u.contact_for!(f) } }
-puts "  Friends added to everyone's contacts"
-
-puts "Done! Log in with test@mail.com / 123456"
+puts "Done! Log in with any of #{users.keys.join(', ')} (or their @mail.com email) / 123456"

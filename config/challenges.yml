@@ -31,3 +31,17 @@
 
 - category: video_message
   text: "Send %{name} a video of your best impression of them. Under 15 seconds, and no apologising."
+
+# Photo challenges: snap something and send it (works in the in-app chat too)
+
+- category: message
+  text: "Take a photo of exactly what you're doing right now and send it to %{name}. No tidying up first."
+
+- category: message
+  text: "Snap a picture of the view from where you are and make %{name} guess where you are."
+
+- category: message
+  text: "Find something around you that reminds you of %{name}, take a photo and send it. Only explain if they ask."
+
+- category: message
+  text: "Send %{name} a selfie copying the face of the last emoji you used. Fully commit to it."

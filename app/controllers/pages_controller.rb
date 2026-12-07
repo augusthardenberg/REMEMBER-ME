@@ -18,6 +18,7 @@ class PagesController < ApplicationController
     @reconnected_count = completed.distinct.count(:contact_id)
     @reconnects = daily_done? ? current_user.reconnect_suggestions : []
     @wrapped = Wrapped.new(current_user)
+    @incoming_messages_count = incoming_messages_count
   end
 
   # Friends in the app (has_friendship): current_user.friends, .pending_friends, .requested_friends
@@ -60,6 +61,11 @@ class PagesController < ApplicationController
   end
 
   private
+
+  # Chat messages friends sent to the current user that they haven't read yet
+  def incoming_messages_count
+    ChatMessage.unread_for(current_user).count
+  end
 
   # Home's "Today's challenge is done" state, where the reconnect carousel is shown
   def daily_done?

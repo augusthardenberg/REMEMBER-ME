@@ -16,6 +16,11 @@ class ChatMessage < ApplicationRecord
                       .with_attached_media # the list shows "📷 Photo" / "🎥 Video" / "🎤 Voice message"
   }
 
+  # Messages other people sent to `user` that `user` hasn't opened yet
+  scope :unread_for, lambda { |user|
+    where(chat: user.chats, read_at: nil).where.not(user: user)
+  }
+
   # Live updates: open chat pages and both people's chat lists morph-refresh
   # (the sender's own tab ignores it, as it's already redirected after posting)
   after_create_commit :broadcast_refreshes
