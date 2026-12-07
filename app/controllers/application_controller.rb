@@ -10,7 +10,23 @@ class ApplicationController < ActionController::Base
 
   rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
 
+  helper_method :unread_messages_count, :friend_requests_count
+
   private
+
+  # Navbar 💬 counter: messages friends sent you that you haven't opened yet
+  def unread_messages_count
+    return 0 unless user_signed_in?
+
+    @unread_messages_count ||= ChatMessage.unread_for(current_user).count
+  end
+
+  # Navbar 👤 counter and the profile's "Friends in the app" row: requests waiting for an answer
+  def friend_requests_count
+    return 0 unless user_signed_in?
+
+    @friend_requests_count ||= current_user.requested_friends.count # requests sent to me (has_friendship)
+  end
 
   # The header (rendered by the layout on every page) shows the streak
   def set_streak

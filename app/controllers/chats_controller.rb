@@ -3,7 +3,8 @@ class ChatsController < ApplicationController
     # The list is the user's friends (Users, not Chats); each card links to the existing chat if there is one
     chats = policy_scope(Chat)
     @chats_by_friend = chats.index_by { |chat| chat.sender_id == current_user.id ? chat.recipient_id : chat.sender_id }
-    @last_messages = last_messages_for(chats)
+    @last_messages = ChatMessage.latest_per_chat(chats).index_by(&:chat_id)
+    @unread_counts = ChatMessage.unread_for(current_user).group(:chat_id).count # { chat_id => 3 }
 
     # Most recent conversations first, then friends you haven't talked to yet (A–Z)
     @friends = current_user.friends.with_attached_photo.sort_by do |friend|
@@ -16,6 +17,7 @@ class ChatsController < ApplicationController
     @chat = Chat.find(params[:id])
     authorize @chat
     @friend = @chat.other_user(current_user)
+    mark_as_read unless request.headers["X-Sec-Purpose"] == "prefetch" # hovering a link isn't reading it
     @messages = @chat.chat_messages.with_attached_media.order(:created_at)
     @chat_message = ChatMessage.new
     @open_bonus = current_user.challenges.where(bonus: true).where.not(status: "completed").joins(:contact).find_by(contacts: { receiver_id: @friend.id })
@@ -31,12 +33,13 @@ class ChatsController < ApplicationController
 
   private
 
-  # { chat_id => its newest ChatMessage }, in one query (Postgres DISTINCT ON)
-  def last_messages_for(chats)
-    ChatMessage.where(chat: chats)
-               .select("DISTINCT ON (chat_id) chat_messages.*")
-               .order(:chat_id, created_at: :desc)
-               .index_by(&:chat_id)
+  # Opening the chat reads everything the friend sent. A live morph refresh runs `show` again,
+  # so messages that arrive while you're looking at the chat are marked read too.
+  def mark_as_read
+    unread = @chat.chat_messages.where.not(user: current_user).where(read_at: nil)
+    return unless unread.update_all(read_at: Time.current).positive?
+
+    ChatMessage.broadcast_nav_badge(current_user) # navbar counter in your other tabs
   end
 
   def display_name_for(user)

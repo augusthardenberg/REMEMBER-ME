@@ -7,7 +7,7 @@ import { Controller } from "@hotwired/stimulus"
 // - lights up the send button once there's something to send (text, a photo or a video)
 // - photo preview before sending, "sending…" state while it uploads
 export default class extends Controller {
-  static targets = ["scroller", "message", "form", "input", "send", "media", "preview"]
+  static targets = ["scroller", "message", "form", "input", "send", "media", "preview", "duration"]
 
   connect() {
     this.root = document.documentElement
@@ -85,6 +85,7 @@ export default class extends Controller {
     if (!event.detail.success) return
     this.formTarget.reset() // also empties the file input
     this.preview()
+    this.durationTarget.value = ""
   }
 
   // Photo or video picked: show it above the input before sending.
@@ -114,6 +115,7 @@ export default class extends Controller {
 
   // Videos up to 1 minute: refuse longer ones before uploading 200 MB
   checkLength(video) {
+    this.durationTarget.value = Math.round(video.duration)
     if (video.duration <= 60) return
     this.clearPhoto()
     this.inputTarget.placeholder = "Videos can be 1 minute max"
@@ -121,6 +123,7 @@ export default class extends Controller {
 
   clearPhoto() {
     this.mediaTarget.value = ""
+    this.durationTarget.value = ""
     this.preview()
   }
 

@@ -20,6 +20,6 @@ class MessagesController < ApplicationController
   end
 
   def chat_message_params
-    params.require(:chat_message).permit(:body, :media)
+    params.require(:chat_message).permit(:body, :media, :media_duration)
   end
 end

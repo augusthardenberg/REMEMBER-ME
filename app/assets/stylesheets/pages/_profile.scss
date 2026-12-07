@@ -305,6 +305,15 @@
 .rm-menu__sub { color: var(--rm-muted); font-size: 13px; }
 .rm-menu__chevron { color: var(--rm-muted); font-size: 13px; transition: transform 150ms var(--rm-ease); }
 
+.rm-menu__badge {
+  min-width: 22px; height: 22px; padding: 0 6px;
+  display: grid; place-items: center;
+  background: var(--rm-accent); color: #fff;
+  font-family: "Silkscreen", monospace; font-size: 10px; line-height: 1;
+  box-shadow: 2px 2px 0 #3A2F27;
+}
+.rm-menu__item.has-news .rm-menu__sub { color: var(--rm-accent); font-weight: 700; }
+
 // Checkbox row (contact form)
 .rm-check {
   display: flex;
