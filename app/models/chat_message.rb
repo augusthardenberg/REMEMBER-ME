@@ -1,20 +1,33 @@
 class ChatMessage < ApplicationRecord
+  # Max size per kind of file (phone videos are big; Cloudinary's free plan caps videos at 100 MB)
+  MEDIA_LIMITS = { image: 10.megabytes, video: 50.megabytes, audio: 10.megabytes }.freeze
+
   belongs_to :chat
   belongs_to :user
-  has_one_attached :photo
-  # A message is text, a photo, or both
-  validate :body_or_photo
-  validate :photo_is_an_image, if: -> { photo.attached? }
+  has_one_attached :media # a photo, a video or a voice message
+
+  # A message is text, a file, or both (a caption under a photo or video)
+  validate :body_or_media
+  validate :media_type_and_size, if: -> { media.attached? }
 
   # The most recent message of each of the given chats (PostgreSQL DISTINCT ON)
   scope :latest_per_chat, lambda { |chats|
     where(chat: chats).select("DISTINCT ON (chat_id) chat_messages.*").order(:chat_id, created_at: :desc)
-                      .with_attached_photo # the list shows "📷 Photo" for photo-only messages
+                      .with_attached_media # the list shows "📷 Photo" / "🎥 Video" / "🎤 Voice message"
   }
 
   # Live updates: open chat pages and both people's chat lists morph-refresh
   # (the sender's own tab ignores it, as it's already redirected after posting)
   after_create_commit :broadcast_refreshes
+
+  # :image, :video, :audio, or nil (no file, or a type we don't accept)
+  def media_kind
+    return unless media.attached?
+    # Voice notes recorded in the chat (recorder_controller.js names them voice-…) can look like videos
+    return :audio if media.filename.to_s.start_with?("voice-") && (media.audio? || media.video?)
+
+    %i[image video audio].find { |kind| media.public_send("#{kind}?") }
+  end
 
   private
 
@@ -23,12 +36,15 @@ class ChatMessage < ApplicationRecord
     [chat.sender, chat.recipient].each { |participant| broadcast_refresh_to participant, :chats }
   end
 
-  def body_or_photo
-    errors.add(:base, "Write something or send them a photo") if body.blank? && !photo.attached?
+  def body_or_media
+    errors.add(:base, "Write something or send them something") if body.blank? && !media.attached?
   end
 
-  def photo_is_an_image
-    errors.add(:photo, "must be an image") unless photo.content_type.to_s.start_with?("image/")
-    errors.add(:photo, "is too big (max 10 MB)") if photo.byte_size > 10.megabytes
+  def media_type_and_size
+    kind = media_kind
+    return errors.add(:media, "must be a photo, a video or a voice message") unless kind
+
+    limit = MEDIA_LIMITS[kind]
+    errors.add(:media, "is too big (max #{limit / 1.megabyte} MB)") if media.byte_size > limit
   end
 end

@@ -8,3 +8,4 @@ pin_all_from "app/javascript/controllers", under: "controllers"
 pin "bootstrap", to: "bootstrap.min.js", preload: true
 pin "@popperjs/core", to: "popper.js", preload: true
 pin "swiper" # @11.2.10
+pin "@rails/activestorage", to: "@rails--activestorage.js" # @8.1.401

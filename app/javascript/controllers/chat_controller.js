@@ -4,10 +4,10 @@ import { Controller } from "@hotwired/stimulus"
 // - keeps the newest message in view (on load, after sending, after a morph adds messages)
 // - pins the page to the *visual* viewport so on iPhone the header and the input stay
 //   visible with the keyboard open and only the messages scroll (100dvh ignores the keyboard)
-// - lights up the send button once there's something to send (text or a photo)
+// - lights up the send button once there's something to send (text, a photo or a video)
 // - photo preview before sending, "sending…" state while it uploads
 export default class extends Controller {
-  static targets = ["scroller", "message", "form", "input", "send", "photo", "preview"]
+  static targets = ["scroller", "message", "form", "input", "send", "media", "preview"]
 
   connect() {
     this.root = document.documentElement
@@ -53,13 +53,14 @@ export default class extends Controller {
 
   hasContent() {
     const hasText = this.inputTarget.value.trim().length > 0
-    const hasPhoto = this.hasPhotoTarget && this.photoTarget.files.length > 0
-    return hasText || hasPhoto
+    const hasMedia = this.hasMediaTarget && this.mediaTarget.files.length > 0
+    return hasText || hasMedia
   }
 
   toggle() {
     if (!this.hasSendTarget) return
     this.sendTarget.classList.toggle("is-ready", this.hasContent())
+    this.formTarget.classList.toggle("has-content", this.hasContent())
   }
 
   // Nothing typed and no photo: don't send (the text field isn't `required` anymore)
@@ -73,7 +74,12 @@ export default class extends Controller {
     this.sendTarget.classList.add("is-sending")
   }
 
+  progress(event) {
+    this.sendTarget.style.setProperty("--progress", `${event.detail.progress}%`)
+  }
+
   sent(event) {
+    this.sendTarget.style.removeProperty("--progress")
     this.sendTarget.disabled = false
     this.sendTarget.classList.remove("is-sending")
     if (!event.detail.success) return
@@ -81,21 +87,40 @@ export default class extends Controller {
     this.preview()
   }
 
-  // Photo picked (camera or library): show it above the input before sending
+  // Photo or video picked: show it above the input before sending.
+  // Voice notes (recorder_controller.js) send straight away, so they get no preview.
   preview() {
-    if (!this.hasPhotoTarget || !this.hasPreviewTarget) return this.toggle()
+    if (!this.hasMediaTarget || !this.hasPreviewTarget) return this.toggle()
 
-    const file = this.photoTarget.files[0]
+    const file = this.mediaTarget.files[0]
     const img = this.previewTarget.querySelector("img")
-    if (img.src.startsWith("blob:")) URL.revokeObjectURL(img.src) // free the previous thumbnail
-    if (file) img.src = URL.createObjectURL(file)
-    else img.removeAttribute("src")
-    this.previewTarget.hidden = !file
+    const video = this.previewTarget.querySelector("video")
+    for (const el of [img, video]) {
+      if (el.src.startsWith("blob:")) URL.revokeObjectURL(el.src) // free the previous one
+      el.removeAttribute("src")
+      el.hidden = true
+    }
+
+    const visual = file && !file.type.startsWith("audio/")
+    if (visual) {
+      const el = file.type.startsWith("video/") ? video : img
+      el.src = URL.createObjectURL(file)
+      el.hidden = false
+      if (el === video) video.onloadedmetadata = () => this.checkLength(video)
+    }
+    this.previewTarget.hidden = !visual
     this.toggle()
   }
 
+  // Videos up to 1 minute: refuse longer ones before uploading 200 MB
+  checkLength(video) {
+    if (video.duration <= 60) return
+    this.clearPhoto()
+    this.inputTarget.placeholder = "Videos can be 1 minute max"
+  }
+
   clearPhoto() {
-    this.photoTarget.value = ""
+    this.mediaTarget.value = ""
     this.preview()
   }
 

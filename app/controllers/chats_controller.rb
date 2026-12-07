@@ -16,7 +16,7 @@ class ChatsController < ApplicationController
     @chat = Chat.find(params[:id])
     authorize @chat
     @friend = @chat.other_user(current_user)
-    @messages = @chat.chat_messages.with_attached_photo.order(:created_at)
+    @messages = @chat.chat_messages.with_attached_media.order(:created_at)
     @chat_message = ChatMessage.new
     @open_bonus = current_user.challenges.where(bonus: true).where.not(status: "completed").joins(:contact).find_by(contacts: { receiver_id: @friend.id })
   end
