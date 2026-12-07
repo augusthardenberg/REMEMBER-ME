@@ -31,19 +31,19 @@ class MessagesControllerTest < ActionDispatch::IntegrationTest
     sign_in @alice
     assert_difference -> { @chat.chat_messages.count }, 1 do
       post chat_messages_path(@chat),
-           params: { chat_message: { body: "", photo: fixture_file_upload("photo.png", "image/png") } }
+           params: { chat_message: { body: "", media: fixture_file_upload("photo.png", "image/png") } }
     end
     message = @chat.chat_messages.last
-    assert message.photo.attached?
+    assert message.media.attached?
     assert_predicate message.body, :blank?
   end
 
   test "a photo can be sent with a caption" do
     sign_in @alice
     post chat_messages_path(@chat),
-         params: { chat_message: { body: "Look!", photo: fixture_file_upload("photo.png", "image/png") } }
+         params: { chat_message: { body: "Look!", media: fixture_file_upload("photo.png", "image/png") } }
     message = @chat.chat_messages.last
-    assert message.photo.attached?
+    assert message.media.attached?
     assert_equal "Look!", message.body
   end
 
@@ -51,21 +51,46 @@ class MessagesControllerTest < ActionDispatch::IntegrationTest
     sign_in @alice
     assert_no_difference -> { ChatMessage.count } do
       post chat_messages_path(@chat),
-           params: { chat_message: { photo: fixture_file_upload("notes.txt", "text/plain") } }
+           params: { chat_message: { media: fixture_file_upload("notes.txt", "text/plain") } }
     end
   end
 
   test "photos show in the chat and as '📷 Photo' in the chat list" do
     @alice.friend_request(@bob) # the chat list only shows friends
     @bob.accept_request(@alice)
-    @chat.chat_messages.create!(user: @bob, photo: fixture_file_upload("photo.png", "image/png"))
+    @chat.chat_messages.create!(user: @bob, media: fixture_file_upload("photo.png", "image/png"))
     sign_in @alice
 
     get chat_path(@chat)
-    assert_select ".rm-bubble.has-photo img.rm-bubble__photo"
+    assert_select ".rm-bubble.has-media.is-image img.rm-bubble__photo"
 
     get chats_path
     assert_select ".rm-chat-card__preview", text: /📷 Photo/
+  end
+
+  test "a video can be sent" do
+    sign_in @alice
+    post chat_messages_path(@chat),
+         params: { chat_message: { media: fixture_file_upload("clip.mp4", "video/mp4") } }
+    message = @chat.chat_messages.last
+    assert_equal :video, message.media_kind
+
+    get chat_path(@chat)
+    assert_select ".rm-bubble.is-video video.rm-bubble__video"
+  end
+
+  test "a voice message can be sent and shows in the chat list" do
+    @alice.friend_request(@bob) # the chat list only shows friends
+    @bob.accept_request(@alice)
+    sign_in @alice
+    post chat_messages_path(@chat),
+         params: { chat_message: { media: fixture_file_upload("voice-test.m4a", "audio/mp4") } }
+    assert_equal :audio, @chat.chat_messages.last.media_kind
+
+    get chat_path(@chat)
+    assert_select ".rm-bubble.is-audio audio.rm-bubble__audio"
+    get chats_path
+    assert_select ".rm-chat-card__preview", text: /🎤 Voice message/
   end
 
   test "someone outside the chat cannot post in it" do
