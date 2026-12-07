@@ -21,25 +21,33 @@
           data-reveal-target="box"
           data-action="reveal#reveal"
           aria-label="Tap to reveal today's friend">
-    <% photo = contact.receiver&.photo %>
-    <% if photo&.attached? %>
-      <%= cl_image_tag photo.key, width: 400, height: 400, crop: :fill, gravity: :face,
-                       alt: contact.full_name, class: "rm-reveal__photo" %>
-    <% else %>
-      <span class="rm-reveal__photo rm-reveal__initials"><%= initials(contact.full_name) %></span>
-    <% end %>
-    <span class="rm-reveal__overlay" aria-hidden="true">
-      <i class="fa-solid fa-hand-pointer"></i>
-      <span>Tap to reveal</span>
+    <%# Polaroid: the photo in a square frame, the name written on the white strip below it
+        (never on top of the photo, so it's always readable) %>
+    <span class="rm-reveal__frame">
+      <% photo = contact.receiver&.photo %>
+      <% if photo&.attached? %>
+        <%= cl_image_tag photo.key, width: 400, height: 400, crop: :fill, gravity: :face,
+                         alt: contact.full_name, class: "rm-reveal__photo" %>
+      <% else %>
+        <span class="rm-reveal__photo rm-reveal__initials"><%= initials(contact.full_name) %></span>
+      <% end %>
+      <span class="rm-reveal__overlay" aria-hidden="true">
+        <i class="fa-solid fa-hand-pointer"></i>
+        <span>Tap to reveal</span>
+      </span>
     </span>
     <span class="rm-reveal__info">
-      <span class="rm-reveal__name"><%= contact.full_name %></span>
-      <% if @current_challenge.category.present? %>
-        <span class="rm-reveal__location">
-          <i class="<%= @current_challenge.category_icon %>" aria-hidden="true"></i>
-          <%= @current_challenge.category_label %>
-        </span>
-      <% end %>
+      <%# Before the tap: a teaser, swapped for the name when revealed %>
+      <span class="rm-reveal__mystery" aria-hidden="true">Who could it be?</span>
+      <span class="rm-reveal__details">
+        <span class="rm-reveal__name"><%= contact.full_name %></span>
+        <% if @current_challenge.category.present? %>
+          <span class="rm-reveal__location">
+            <i class="<%= @current_challenge.category_icon %>" aria-hidden="true"></i>
+            <%= @current_challenge.category_label %>
+          </span>
+        <% end %>
+      </span>
     </span>
   </button>
 

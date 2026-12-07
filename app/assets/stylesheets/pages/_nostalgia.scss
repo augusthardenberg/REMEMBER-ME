@@ -57,18 +57,12 @@ body {
 // Today's reveal photo
 .rm-reveal {
   border-radius: 4px;
-  padding: 10px 10px 46px;
+  padding: 10px 10px 0; // the white strip at the bottom is .rm-reveal__info (name written on it)
   background: #FFFFFF;
   box-shadow: 0 8px 20px -10px rgba(31, 27, 22, 0.3);
   transform: rotate(-1.5deg);
-  &__photo { border-radius: 2px; }
-  &__overlay { inset: 10px 10px 46px; }
-  &__info {
-    padding: 8px 14px;
-    color: var(--rm-ink);
-    background: none;
-  }
-  &__location { color: var(--rm-muted); opacity: 1; }
+  &__frame { border-radius: 2px; }
+  &__info { padding: 12px 6px 16px; }
   &.is-revealed {
     transform: rotate(-1.5deg);
     .rm-reveal__photo { filter: sepia(0.15) saturate(0.95); }
