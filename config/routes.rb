@@ -27,6 +27,7 @@ Rails.application.routes.draw do
   post "friends/:id", to: "pages#add_friend", as: :add_friend
   patch "friends/:id/accept", to: "pages#accept_friend", as: :accept_friend
   delete "friends/:id/decline", to: "pages#decline_friend", as: :decline_friend
+  delete "friends/:id", to: "pages#remove_friend", as: :remove_friend
 
   # Badge gallery for checking styles (development only)
   get "badges", to: "badges#index" if Rails.env.development?

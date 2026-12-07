@@ -21,6 +21,23 @@ class FriendsAsContactsTest < ActionDispatch::IntegrationTest
     assert_equal "Ana", @maria.contacts.first.first_name
   end
 
+  test "removing a friend unfriends both ways and keeps the contact" do
+    @ana.friend_request(@maria)
+    @maria.accept_request(@ana)
+    @maria.contact_for!(@ana)
+    sign_in @maria
+
+    get friends_path
+    assert_select "form[action=?] button[data-turbo-confirm]", remove_friend_path(@ana)
+
+    delete remove_friend_path(@ana)
+
+    assert_redirected_to friends_path
+    assert_not @maria.friends_with?(@ana)
+    assert_not @ana.friends_with?(@maria)
+    assert_equal [@ana], @maria.contacts.map(&:receiver)
+  end
+
   test "accepting reuses a contact already linked by phone number" do
     saved = @maria.contacts.create!(first_name: "Aninha", phone_number: "+351 912 345 678")
     @ana.friend_request(@maria)

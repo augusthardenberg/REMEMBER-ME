@@ -80,5 +80,6 @@
 <section class="rm-section rm-danger">
   <%= button_to "Delete my account", user_registration_path, method: :delete,
         class: "rm-danger__btn",
-        data: { turbo_confirm: "This will permanently delete your account and contacts. Are you sure?" } %>
+        data: { turbo_confirm: "This will permanently delete your account and contacts. Are you sure?",
+                turbo_confirm_button: "Delete" } %>
 </section>
