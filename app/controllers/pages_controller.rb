@@ -60,6 +60,13 @@ class PagesController < ApplicationController
     redirect_to friends_path(tab: "requests")
   end
 
+  # Unfriend (both ways). Contacts stay, so past challenges and memories are kept.
+  def remove_friend
+    friend = User.find(params[:id])
+    current_user.remove_friend(friend)
+    redirect_to friends_path, notice: "#{friend.username} removed from your friends."
+  end
+
   private
 
   # Chat messages friends sent to the current user that they haven't read yet

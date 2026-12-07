@@ -18,6 +18,9 @@ export default class extends Controller {
       pagination: { el: this.element.querySelector(".swiper-pagination"), clickable: true },
       a11y: { enabled: true },
       loop: this.loopValue,
+      // Re-measure when a hidden parent is shown (the Wrapped runners start hidden), or the 3D tilt never applies
+      observer: true,
+      observeParents: true,
     })
   }
 

@@ -22,7 +22,15 @@
     <span class="rm-friend__handle">@<%= user.username %></span>
   </span>
 
-  <% if action == :request %>
+  <% if action == false %>
+    <%= button_to remove_friend_path(user), method: :delete, class: "rm-friend-btn is-decline",
+                  form_class: "rm-friend__form",
+                  data: { turbo_confirm: "Remove @#{user.username} from your friends?",
+                          turbo_confirm_button: "Remove" },
+                  aria: { label: "Remove #{user.username}" } do %>
+      <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+    <% end %>
+  <% elsif action == :request %>
     <span class="rm-friend__actions">
       <%= button_to accept_friend_path(user), method: :patch, class: "rm-friend-btn",
                     form_class: "rm-friend__form", aria: { label: "Accept #{user.username}" } do %>
