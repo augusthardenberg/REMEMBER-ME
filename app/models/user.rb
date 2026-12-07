@@ -3,6 +3,9 @@ class User < ApplicationRecord
   has_merit
   include HasPhoneNumber
 
+  # Every new user gets "Welcome" (badge 1), however the account is created (sign-up, seeds, console)
+  after_create_commit { add_badge(1) }
+
   # Include default devise modules. Others available are:
   # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
   devise :database_authenticatable, :registerable,
