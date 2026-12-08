@@ -67,11 +67,23 @@
                       data: { action: "loadedmetadata->chat#imageLoaded" } %>
               <% when :audio %>
                 <%# Cloudinary keeps audio as "video"; mp3 plays everywhere (Chrome records .webm, Safari .m4a) %>
-                <%# Just play, progress and volume: no Download / Playback speed / Cast, so Chrome drops the ⋮ menu %>
-                <%# preload metadata: loads just the start of the file so the player shows "0:00 / 0:12" %>
-                <%= audio_tag cl_video_path(message.media.key, format: :mp3), controls: true, preload: "metadata",
-                      controlslist: "nodownload noplaybackrate noremoteplayback", disableremoteplayback: true,
-                      class: "rm-bubble__audio" %>
+                <%# Own player (voice_note_controller.js) so it takes the bubble's colours instead of a grey pill %>
+                <span class="rm-voice" data-controller="voice-note"
+                      data-voice-note-duration-value="<%= message.media_duration.to_i %>">
+                  <%= audio_tag cl_video_path(message.media.key, format: :mp3), preload: "metadata", hidden: true,
+                        data: { voice_note_target: "audio",
+                                action: "play->voice-note#played pause->voice-note#paused " \
+                                        "ended->voice-note#ended timeupdate->voice-note#update " \
+                                        "loadedmetadata->voice-note#update" } %>
+                  <button type="button" class="rm-voice__toggle" aria-label="Play voice message"
+                          data-voice-note-target="toggle" data-action="voice-note#toggle">
+                    <i class="fa-solid fa-play" aria-hidden="true" data-voice-note-target="icon"></i>
+                  </button>
+                  <span class="rm-voice__bar" data-voice-note-target="bar" data-action="click->voice-note#seek">
+                    <span class="rm-voice__fill" data-voice-note-target="fill"></span>
+                  </span>
+                  <span class="rm-voice__time" data-voice-note-target="time">0:00</span>
+                </span>
               <% end %>
               <% if message.body.present? %><span class="rm-bubble__text"><%= message.body %></span><% end %>
               <time class="rm-bubble__time" datetime="<%= message.created_at.iso8601 %>">
