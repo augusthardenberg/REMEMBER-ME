@@ -18,6 +18,10 @@ class ChallengePolicy < ApplicationPolicy
     owner?
   end
 
+  def discover?
+    owner?
+  end
+
   private
 
   def owner?

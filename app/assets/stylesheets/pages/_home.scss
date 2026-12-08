@@ -429,6 +429,24 @@ body { background: var(--rm-bg); }
   &__name { font-family: $headers-font; font-weight: 700; font-size: 20px; line-height: 1.2; }
 }
 
+// Home: today's challenge once everything is revealed (reuses .rm-person and .rm-status)
+.rm-challenge-mini {
+  &__task {
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    border-radius: var(--rm-radius);
+    background: var(--rm-accent-soft);
+  }
+  &__method {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--rm-accent);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  &__content { margin: 0; line-height: 1.4; }
+}
+
 .rm-status {
   display: inline-flex;
   align-items: center;
@@ -540,6 +558,11 @@ body { background: var(--rm-bg); }
     .rm-scratch__content { animation: rm-fade-up 400ms var(--rm-ease) 350ms both; }
     .rm-scratch__tip { animation: rm-fade-up 400ms var(--rm-ease) 450ms both; }
   }
+
+  // Scratched on an earlier visit: shown uncovered straight away
+  &.is-preloaded,
+  &.is-preloaded * { animation: none !important; }
+  &.is-preloaded .rm-scratch__foil { transition: none; }
 }
 
 .rm-btn--ghost {

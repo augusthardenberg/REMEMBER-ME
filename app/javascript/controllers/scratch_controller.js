@@ -1,15 +1,23 @@
 import { Controller } from "@hotwired/stimulus"
+import { saveDiscovery } from "controllers/discover"
 
 // Scratch card: the more you scratch, the harder the card shakes.
 // Past the threshold the foil dissolves, confetti bursts and the challenge pops in.
 export default class extends Controller {
   static targets = ["card", "canvas", "prize", "bar", "skip", "actions"]
-  static values = { threshold: { type: Number, default: 0.55 }, brush: { type: Number, default: 26 } }
+  static values = {
+    threshold: { type: Number, default: 0.55 },
+    brush: { type: Number, default: 26 },
+    url: String,          // PATCH here once scratched, so it stays uncovered next time
+    revealed: Boolean     // already scratched before: the view renders it uncovered, nothing to paint
+  }
 
   connect() {
     this.reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     this.progress = 0
-    this.revealed = false
+    this.revealed = this.revealedValue
+    if (this.revealed) return
+
     this.ctx = this.canvasTarget.getContext("2d", { willReadFrequently: true })
     this.paintFoil()
     this.onResize = () => { if (!this.revealed) this.paintFoil() }
@@ -152,6 +160,7 @@ export default class extends Controller {
     this.barTarget.style.width = "100%"
 
     this.cardTarget.classList.add("is-revealed")
+    saveDiscovery(this.urlValue, "all")
     this.prizeTarget.removeAttribute("aria-hidden")
     this.canvasTarget.setAttribute("aria-hidden", "true")
     this.skipTarget.hidden = true

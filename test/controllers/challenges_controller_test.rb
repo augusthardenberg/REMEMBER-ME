@@ -72,4 +72,58 @@ class ChallengesControllerTest < ActionDispatch::IntegrationTest
     get challenge_path(Challenge.last)
     assert_select "a[href=?]", edit_contact_path(@user.contacts.first)
   end
+
+  test "revealing the name on home is remembered, and the card once it's scratched" do
+    ENV["UNLIMITED_CHALLENGES"] = nil
+    post challenges_path
+    challenge = Challenge.last
+
+    get root_path
+    assert_select ".rm-reveal.is-revealed", 0
+    assert_select "a.rm-btn[aria-disabled=true]"
+
+    patch discover_challenge_path(challenge), params: { step: "name" }, as: :json
+    assert_response :no_content
+    assert challenge.reload.discovered_name?
+
+    get root_path
+    assert_select ".rm-reveal.is-revealed"
+    assert_select "a.rm-btn.is-active[href=?]", challenge_path(challenge)
+    assert_select "a.rm-btn[aria-disabled]", 0
+
+    get challenge_path(challenge)
+    assert_select ".rm-scratch.is-revealed", 0
+
+    patch discover_challenge_path(challenge), params: { step: "all" }, as: :json
+    assert challenge.reload.discovered_all?
+
+    get challenge_path(challenge)
+    assert_select ".rm-scratch.is-revealed"
+    assert_select ".rm-scratch__actions[hidden]", 0
+
+    get root_path
+    assert_select ".rm-challenge-mini", text: /#{Regexp.escape(challenge.content)}/
+    assert_select ".rm-reveal", 0
+  end
+
+  test "discovery never goes back and ignores unknown steps" do
+    post challenges_path
+    challenge = Challenge.last
+
+    patch discover_challenge_path(challenge), params: { step: "all" }, as: :json
+    patch discover_challenge_path(challenge), params: { step: "name" }, as: :json
+    patch discover_challenge_path(challenge), params: { step: "bogus" }, as: :json
+    assert challenge.reload.discovered_all?
+  end
+
+  test "can't discover someone else's challenge" do
+    other = User.create!(phone_number: "+351 960 000 099", email: "other@example.com", password: "secret123",
+                         username: "other", name: "Other", last_name: "User")
+    challenge = other.contacts.create!(first_name: "Rui", phone_number: "+351 912 000 111")
+                     .challenges.create!(status: "created", content: "Say hi")
+
+    patch discover_challenge_path(challenge), params: { step: "name" }, as: :json
+    assert_response :not_found
+    assert_nil challenge.reload.discovered
+  end
 end
