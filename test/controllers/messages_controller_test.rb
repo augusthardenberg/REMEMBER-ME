@@ -88,7 +88,7 @@ class MessagesControllerTest < ActionDispatch::IntegrationTest
     assert_equal :audio, @chat.chat_messages.last.media_kind
 
     get chat_path(@chat)
-    assert_select ".rm-bubble.is-audio audio.rm-bubble__audio"
+    assert_select ".rm-bubble.is-audio .rm-voice audio[data-voice-note-target=audio]"
     get chats_path
     assert_select ".rm-chat-card__preview", text: /🎤 Voice message/
   end
