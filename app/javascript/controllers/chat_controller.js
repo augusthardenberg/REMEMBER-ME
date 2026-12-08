@@ -82,10 +82,23 @@ export default class extends Controller {
     this.sendTarget.style.removeProperty("--progress")
     this.sendTarget.disabled = false
     this.sendTarget.classList.remove("is-sending")
+    this.resetDirectUpload()
     if (!event.detail.success) return
     this.formTarget.reset() // also empties the file input
     this.preview()
     this.durationTarget.value = ""
+  }
+
+  // Active Storage direct upload leaves a hidden input holding the uploaded blob's signed id and
+  // disables the file input. The composer is turbo-permanent, so both outlive the send: the next
+  // voice note / photo would go into a disabled input and the old blob id would be sent again.
+  resetDirectUpload() {
+    if (!this.hasMediaTarget) return
+    const name = this.mediaTarget.name
+    this.formTarget.querySelectorAll(`input[type="hidden"]`).forEach(input => {
+      if (input.name === name) input.remove()
+    })
+    this.mediaTarget.disabled = false
   }
 
   // Photo or video picked: show it above the input before sending.

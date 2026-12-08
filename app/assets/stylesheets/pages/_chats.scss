@@ -581,10 +581,57 @@ $rm-px-outline: #3A2F27; // same dark outline as the badge stickers
   border-radius: 16px;
   background: #000;
 }
-.rm-bubble.is-audio { min-width: 240px; }
-.rm-bubble__audio { display: block; width: 100%; height: 40px; }
-// Backup for Chrome versions that still show an empty ⋮ menu (the view turns off everything in it)
-.rm-bubble__audio::-webkit-media-controls-overflow-button { display: none; }
+.rm-bubble.is-audio { min-width: 220px; padding: 8px 14px 7px 8px; }
+
+// Voice message player (voice_note_controller.js): drawn in currentColor, so it matches
+// white-on-accent bubbles (mine) and the friend's hue (theirs)
+.rm-voice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  &__toggle {
+    flex-shrink: 0;
+    width: 36px; height: 36px;
+    display: grid; place-items: center;
+    padding: 0; border: 0; border-radius: 50%;
+    background: currentColor;
+    cursor: pointer;
+    i {
+      font-size: 14px;
+      .is-mine & { color: var(--rm-accent); }
+      .is-theirs & { color: var(--rm-hue-soft); }
+    }
+    .fa-play { margin-left: 2px; } // optical centring
+    &:active { transform: scale(0.9); }
+  }
+
+  &__bar {
+    position: relative;
+    flex: 1;
+    height: 4px;
+    border-radius: 999px;
+    background: color-mix(in srgb, currentColor 30%, transparent);
+    cursor: pointer;
+    // Bigger tap area than the 4px line
+    &::before { content: ""; position: absolute; inset: -12px 0; }
+  }
+  &__fill {
+    display: block;
+    width: 0%;
+    height: 100%;
+    border-radius: inherit;
+    background: currentColor;
+  }
+
+  &__time {
+    flex-shrink: 0;
+    min-width: 30px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.85;
+  }
+}
 
 // Mic ↔ send swap, and the recording bar
 .rm-chat__mic {

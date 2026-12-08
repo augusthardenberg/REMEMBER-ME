@@ -89,13 +89,6 @@ body {
 // ---------------------------------------------------------------------------
 // Ink stamps
 // ---------------------------------------------------------------------------
-.rm-status {
-  border-radius: 4px;
-  background: transparent !important;
-  border: 1.5px solid currentColor;
-  transform: rotate(-2deg);
-}
-
 .rm-done__badge {
   outline: 2px dashed currentColor;
   outline-offset: 6px;
@@ -108,5 +101,5 @@ body {
 .rm-memory + .rm-memory { border-top-style: dashed; }
 
 @media (prefers-reduced-motion: reduce) {
-  .rm-stat, .rm-reveal, .rm-month, .rm-status, .rm-done__badge { transform: none !important; }
+  .rm-stat, .rm-reveal, .rm-month, .rm-done__badge { transform: none !important; }
 }
