@@ -17,6 +17,7 @@ Rails.application.routes.draw do
   get "memories", to: "challenges#index", as: :memories
   resources :challenges, only: [:show, :create, :update] do
     collection { post :bonus } # unlimited extra challenge with a friend (home carousel)
+    member { patch :discover } # remembers what was revealed (name on home, card scratched)
   end
   resources :contacts, only: [:index, :new, :create, :edit, :update] do
     collection { get :whatsapp }

@@ -1,14 +1,16 @@
 import { Controller } from "@hotwired/stimulus"
+import { saveDiscovery } from "controllers/discover"
 
 // Reveals today's friend: un-blurs the photo, swaps the text and unlocks the CTA
 export default class extends Controller {
   static targets = ["box", "text", "cta"]
-  static values = { name: String }
+  static values = { name: String, url: String }
 
   reveal() {
     if (this.boxTarget.classList.contains("is-revealed")) return
 
     this.boxTarget.classList.add("is-revealed")
+    saveDiscovery(this.urlValue, "name")
     this.boxTarget.setAttribute("aria-label", `Today's friend is ${this.nameValue}`)
 
     setTimeout(() => {

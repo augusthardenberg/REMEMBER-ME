@@ -9,18 +9,24 @@
   <p class="rm-greeting__sub">Someone out there would love to hear from you today.</p>
 </section>
 
-<% if @current_challenge %>
+<% if @current_challenge&.task_discovered? %>
+<%# Card already scratched: just a reminder of the challenge, nothing left to reveal %>
+<%= render "challenge_mini", challenge: @current_challenge %>
+<% elsif @current_challenge %>
 <% contact = @current_challenge.contact %>
+<% name_shown = @current_challenge.name_discovered? %>
 <section class="rm-card rm-challenge"
           data-controller="reveal"
-          data-reveal-name-value="<%= contact.first_name %>">
+          data-reveal-name-value="<%= contact.first_name %>"
+          data-reveal-url-value="<%= discover_challenge_path(@current_challenge) %>">
   <h3 class="rm-challenge__title">Who's today's lucky person?</h3>
 
+  <%# Name already revealed on an earlier visit: render it uncovered %>
   <button type="button"
-          class="rm-reveal"
+          class="rm-reveal<%= " is-revealed" if name_shown %>"
           data-reveal-target="box"
           data-action="reveal#reveal"
-          aria-label="Tap to reveal today's friend">
+          aria-label="<%= name_shown ? "Today's friend is #{contact.first_name}" : "Tap to reveal today's friend" %>">
     <%# Polaroid: the photo in a square frame, the name written on the white strip below it
         (never on top of the photo, so it's always readable) %>
     <span class="rm-reveal__frame">
@@ -52,14 +58,18 @@
   </button>
 
   <p class="rm-challenge__text" data-reveal-target="text" aria-live="polite">
-    <span class="rm-dots"><span>.</span><span>.</span><span>.</span></span>
+    <% if name_shown %>
+      <span class="rm-challenge__reveal-line">Today's friend to connect with is <strong><%= contact.first_name %></strong></span>
+    <% else %>
+      <span class="rm-dots"><span>.</span><span>.</span><span>.</span></span>
+    <% end %>
   </p>
 
   <%= link_to challenge_path(@current_challenge),
-        class: "rm-btn",
+        class: "rm-btn#{" is-active" if name_shown}",
         data: { reveal_target: "cta" },
-        aria: { disabled: true },
-        tabindex: -1 do %>
+        aria: { disabled: (true unless name_shown) },
+        tabindex: (-1 unless name_shown) do %>
     Reveal today's challenge <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
   <% end %>
 </section>
