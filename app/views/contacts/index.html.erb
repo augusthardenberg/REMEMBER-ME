@@ -36,12 +36,17 @@
     to be picked for your daily challenge.
   </p>
 
+  <%# Only the owner of the connected WhatsApp number (APP_WHATSAPP_NUMBER) can import from it %>
+  <% show_whatsapp = policy(Contact).whatsapp? %>
   <% if @contacts.empty? %>
     <div class="rm-add-actions">
-      <%= link_to whatsapp_contacts_path, class: "rm-btn is-active" do %>
-        <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Add from WhatsApp
+      <% if show_whatsapp %>
+        <%= link_to whatsapp_contacts_path, class: "rm-btn is-active" do %>
+          <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Add from WhatsApp
+        <% end %>
       <% end %>
-      <%= link_to "Add manually", new_contact_path, class: "rm-btn rm-btn--ghost is-active" %>
+      <%= link_to "Add manually", new_contact_path,
+            class: show_whatsapp ? "rm-btn rm-btn--ghost is-active" : "rm-btn is-active" %>
     </div>
     <div class="rm-card rm-empty">
       <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
@@ -49,8 +54,10 @@
     </div>
   <% else %>
     <div class="rm-add-links">
-      <%= link_to whatsapp_contacts_path, class: "rm-link" do %>
-        <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Add from WhatsApp
+      <% if show_whatsapp %>
+        <%= link_to whatsapp_contacts_path, class: "rm-link" do %>
+          <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Add from WhatsApp
+        <% end %>
       <% end %>
       <%= link_to new_contact_path, class: "rm-link" do %>
         <i class="fa-solid fa-plus" aria-hidden="true"></i> Add manually

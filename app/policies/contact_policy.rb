@@ -11,9 +11,10 @@ class ContactPolicy < ApplicationPolicy
   end
   # new? delegates to create? (see ApplicationPolicy)
 
-  # Page listing WhatsApp contacts to quick-add
+  # Page listing WhatsApp contacts to quick-add. It shows the connected phone's address book,
+  # so only the owner of that number (APP_WHATSAPP_NUMBER) gets it.
   def whatsapp?
-    create?
+    create? && user.whatsapp_owner?
   end
 
   def update?

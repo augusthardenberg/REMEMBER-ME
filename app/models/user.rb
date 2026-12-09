@@ -50,6 +50,14 @@ class User < ApplicationRecord
   after_save :link_contacts_with_my_number, if: :saved_change_to_phone_number?
   validates :last_name, presence: true
 
+  # Is this the account whose WhatsApp number is connected to Whapi (APP_WHATSAPP_NUMBER)?
+  # Only one number can be connected for the demo, and Whapi's contact list is that phone's
+  # address book, so only this user may see and import it.
+  def whatsapp_owner?
+    app_number = ENV["APP_WHATSAPP_NUMBER"].to_s.gsub(/\D/, "")
+    app_number.present? && whatsapp_number == app_number
+  end
+
   # Can the user spin the roulette for a new challenge right now?
   # One challenge per day. Unlimited mode is parked for now; to bring it back, restore:
   #   Challenge.unlimited? || !challenges.where(created_at: Time.current.all_day).exists?
