@@ -72,4 +72,49 @@ class ChallengesControllerTest < ActionDispatch::IntegrationTest
     get challenge_path(Challenge.last)
     assert_select "a[href=?]", edit_contact_path(@user.contacts.first)
   end
+  test "memories show the friend's first chat reply after each challenge" do
+    friend = User.create!(phone_number: "+351 960 000 099", email: "joao@example.com", password: "secret123",
+                          username: "joao", name: "Joao", last_name: "Costa")
+    contact = @user.contact_for!(friend)
+    chat = Chat.create!(sender: @user, recipient: friend)
+
+    travel_to 2.days.ago do
+      Challenge.create!(contact: contact, status: "completed", bonus: true, content: "Call Joao")
+    end
+    travel_to 2.days.ago + 1.hour do
+      chat.chat_messages.create!(user: @user, body: "Hey Joao!")         # mine, not a reply
+      chat.chat_messages.create!(user: friend, body: "So good to hear from you")
+      chat.chat_messages.create!(user: friend, body: "Second reply")     # not the first
+    end
+    travel_to 1.day.ago do
+      Challenge.create!(contact: contact, status: "completed", bonus: true, content: "Message Joao")
+    end
+    travel_to 1.day.ago + 1.hour do
+      chat.chat_messages.create!(user: friend, body: "Thanks for the message")
+    end
+
+    get memories_path
+    assert_response :success
+    assert_select ".rm-memory__reply", 2
+    assert_match "So good to hear from you", response.body
+    assert_match "Thanks for the message", response.body
+    assert_no_match "Second reply", response.body
+    assert_no_match "Hey Joao!", response.body
+  end
+  test "memories show a photo reply and the friend's profile photo" do
+    friend = User.create!(phone_number: "+351 960 000 098", email: "rita@example.com", password: "secret123",
+                          username: "rita", name: "Rita", last_name: "Lopes")
+    friend.photo.attach(io: file_fixture("photo.png").open, filename: "rita.png", content_type: "image/png")
+    contact = @user.contact_for!(friend)
+    chat = Chat.create!(sender: @user, recipient: friend)
+    travel_to(1.hour.ago) { Challenge.create!(contact: contact, status: "completed", bonus: true, content: "Hi") }
+    reply = chat.chat_messages.new(user: friend, body: "Look at this!")
+    reply.media.attach(io: file_fixture("photo.png").open, filename: "beach.png", content_type: "image/png")
+    reply.save!
+
+    get memories_path
+    assert_select ".rm-memory .rm-avatar img.rm-avatar__image"
+    assert_select ".rm-memory__reply img.rm-memory__reply-photo"
+    assert_select ".rm-memory__reply p", text: "“Look at this!”"
+  end
 end
