@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_092549) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -155,8 +155,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_092549) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "wa_chat_id"
+    t.string "wa_message_id"
+    t.string "kind", default: "text", null: false
+    t.datetime "sent_at"
     t.index ["challenge_id"], name: "index_messages_on_challenge_id"
     t.index ["user_id"], name: "index_messages_on_user_id"
+    t.index ["wa_message_id"], name: "index_messages_on_wa_message_id", unique: true
   end
 
   create_table "push_subscriptions", force: :cascade do |t|

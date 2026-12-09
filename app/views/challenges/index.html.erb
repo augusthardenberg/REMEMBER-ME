@@ -32,11 +32,18 @@
   <% else %>
     <% @challenges.group_by { |c| c.created_at.beginning_of_month }.each do |month, challenges| %>
       <h4 class="rm-month"><%= month.strftime("%B %Y") %></h4>
-      <ol class="rm-card rm-memories">
+      <ol class="rm-memories">
         <% challenges.each do |challenge| %>
           <% contact = challenge.contact %>
           <li class="rm-memory rm-memory--<%= challenge.status %>">
-            <span class="rm-avatar" aria-hidden="true"><%= initials(contact.full_name) %></span>
+            <span class="rm-avatar" aria-hidden="true">
+              <% if contact.receiver&.photo&.attached? %>
+                <%= cl_image_tag contact.receiver.photo.key, width: 96, height: 96, crop: :fill, gravity: :face,
+                                  alt: "", class: "rm-avatar__image" %>
+              <% else %>
+                <%= initials(contact.full_name) %>
+              <% end %>
+            </span>
 
             <div class="rm-memory__body">
               <div class="rm-memory__top">
@@ -47,7 +54,32 @@
               </div>
 
               <% if challenge.content.present? %>
-                <p class="rm-memory__text"><%= challenge.content %></p>
+                <p class="rm-memory__text" title="<%= challenge.content %>"><%= challenge.content %></p>
+              <% end %>
+
+              <% if (reply = @replies[challenge.id]) %>
+                <% photo = reply.is_a?(ChatMessage) && reply.media_kind == :image %>
+                <blockquote class="rm-memory__reply">
+                  <% if photo %>
+                    <%# Cloudinary resizes (never upscales) to 2× the box width, so it stays sharp on phones %>
+                    <%= cl_image_tag reply.media.key, width: 800, crop: :limit, fetch_format: :auto, quality: :auto,
+                                      loading: "lazy", alt: "Photo from #{contact.first_name}",
+                                      class: "rm-memory__reply-photo" %>
+                  <% end %>
+                  <% whatsapp = reply.is_a?(Message) %>
+                  <% text = if whatsapp
+                              reply.content.presence || ChatsHelper::MEDIA_PREVIEWS[reply.kind.to_sym]
+                            else
+                              photo ? reply.body : message_preview(reply)
+                            end %>
+                  <% if text.present? %>
+                    <p>“<%= truncate(text, length: 140) %>”</p>
+                  <% end %>
+                  <footer class="rm-memory__reply-source rm-memory__reply-source--<%= whatsapp ? "whatsapp" : "app" %>">
+                    <i class="<%= whatsapp ? "fa-brands fa-whatsapp" : "fa-solid fa-comments" %>" aria-hidden="true"></i>
+                    <%= contact.first_name.presence || "They" %> replied <%= whatsapp ? "on WhatsApp" : "in the app" %>
+                  </footer>
+                </blockquote>
               <% end %>
 
               <div class="rm-memory__tags">

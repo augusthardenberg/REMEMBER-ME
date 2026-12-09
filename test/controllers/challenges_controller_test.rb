@@ -73,6 +73,115 @@ class ChallengesControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", edit_contact_path(@user.contacts.first)
   end
 
+  test "memories show the friend's first chat reply after each challenge" do
+    friend = User.create!(phone_number: "+351 960 000 099", email: "joao@example.com", password: "secret123",
+                          username: "joao", name: "Joao", last_name: "Costa")
+    contact = @user.contact_for!(friend)
+    chat = Chat.create!(sender: @user, recipient: friend)
+
+    travel_to 2.days.ago do
+      Challenge.create!(contact: contact, status: "completed", bonus: true, content: "Call Joao")
+    end
+    travel_to 2.days.ago + 1.hour do
+      chat.chat_messages.create!(user: @user, body: "Hey Joao!")         # mine, not a reply
+      chat.chat_messages.create!(user: friend, body: "So good to hear from you")
+      chat.chat_messages.create!(user: friend, body: "Second reply")     # not the first
+    end
+    travel_to 1.day.ago do
+      Challenge.create!(contact: contact, status: "completed", bonus: true, content: "Message Joao")
+    end
+    travel_to 1.day.ago + 1.hour do
+      chat.chat_messages.create!(user: friend, body: "Thanks for the message")
+    end
+
+    get memories_path
+    assert_response :success
+    assert_select ".rm-memory__reply", 2
+    assert_match "So good to hear from you", response.body
+    assert_match "Thanks for the message", response.body
+    assert_no_match "Second reply", response.body
+    assert_no_match "Hey Joao!", response.body
+  end
+  test "memories show a photo reply and the friend's profile photo" do
+    friend = User.create!(phone_number: "+351 960 000 098", email: "rita@example.com", password: "secret123",
+                          username: "rita", name: "Rita", last_name: "Lopes")
+    friend.photo.attach(io: file_fixture("photo.png").open, filename: "rita.png", content_type: "image/png")
+    contact = @user.contact_for!(friend)
+    chat = Chat.create!(sender: @user, recipient: friend)
+    travel_to(1.hour.ago) { Challenge.create!(contact: contact, status: "completed", bonus: true, content: "Hi") }
+    reply = chat.chat_messages.new(user: friend, body: "Look at this!")
+    reply.media.attach(io: file_fixture("photo.png").open, filename: "beach.png", content_type: "image/png")
+    reply.save!
+
+    get memories_path
+    assert_select ".rm-memory .rm-avatar img.rm-avatar__image"
+    assert_select ".rm-memory__reply img.rm-memory__reply-photo"
+    assert_select ".rm-memory__reply p", text: "“Look at this!”"
+  end
+
+  test "memories show the friend's first WhatsApp reply, never the user's own message" do
+    challenge = Challenge.create!(contact: @user.contacts.first, status: "completed", content: "Message Ana")
+    # the user wrote first, from their own linked number
+    challenge.messages.create!(user: @user, phone_number: @user.whatsapp_number, content: "Hey Ana!",
+                               sent_at: 3.hours.ago)
+    challenge.messages.create!(user: @user, phone_number: "351912345678", content: "Long time no see!",
+                               sent_at: 2.hours.ago)
+    challenge.messages.create!(user: @user, phone_number: "351912345678", content: "Second", sent_at: 1.hour.ago)
+
+    get memories_path
+    assert_select ".rm-memory__reply p", text: "“Long time no see!”"
+    assert_select ".rm-memory__reply-source--whatsapp", text: /Ana replied on WhatsApp/
+    assert_no_match "Hey Ana!", response.body
+    assert_no_match "Second", response.body
+  end
+
+  test "memories show whichever channel the friend replied in first" do
+    friend = User.create!(phone_number: "+351 960 000 097", email: "rui@example.com", password: "secret123",
+                          username: "rui", name: "Rui", last_name: "Alves")
+    contact = @user.contact_for!(friend)
+    chat = Chat.create!(sender: @user, recipient: friend)
+    travel_to(3.hours.ago) { @challenge = Challenge.create!(contact:, status: "completed", bonus: true, content: "Hi") }
+    @challenge.messages.create!(user: @user, phone_number: friend.whatsapp_number, content: "On WhatsApp",
+                                sent_at: 2.hours.ago)
+    travel_to(1.hour.ago) { chat.chat_messages.create!(user: friend, body: "In the app") }
+
+    get memories_path
+    assert_select ".rm-memory__reply-source--whatsapp", text: /Rui replied on WhatsApp/
+    assert_no_match "In the app", response.body
+
+    @challenge.messages.update_all(sent_at: 30.minutes.ago) # now the chat reply came first
+    get memories_path
+    assert_select ".rm-memory__reply-source--app", text: /Rui replied in the app/
+    assert_no_match "On WhatsApp", response.body
+  end
+
+  test "memories show replies for challenges that aren't completed yet" do
+    challenge = Challenge.create!(contact: @user.contacts.first, status: "created", content: "Message Ana")
+    challenge.messages.create!(user: @user, phone_number: "351912345678", content: "Hello!", sent_at: 1.minute.ago)
+
+    get memories_path
+    assert_select ".rm-memory__reply p", text: "“Hello!”"
+  end
+
+  test "the friend's bonus challenge announcement isn't shown as their reply" do
+    friend = User.create!(phone_number: "+351 960 000 096", email: "eva@example.com", password: "secret123",
+                          username: "eva", name: "Eva", last_name: "Reis")
+    contact = @user.contact_for!(friend)
+    chat = Chat.create!(sender: @user, recipient: friend)
+    travel_to(3.hours.ago) { Challenge.create!(contact:, status: "created", bonus: true, content: "Hi") }
+    travel_to(2.hours.ago) { chat.chat_messages.create!(user: friend, body: ChatMessage::BONUS_ANNOUNCEMENT) }
+    travel_to(1.hour.ago) do
+      photo = chat.chat_messages.new(user: friend)
+      photo.media.attach(io: file_fixture("photo.png").open, filename: "beach.png", content_type: "image/png")
+      photo.save!
+    end
+
+    get memories_path
+    assert_select ".rm-memory__reply img.rm-memory__reply-photo"
+    assert_select ".rm-memory__reply-source--app", text: /Eva replied in the app/
+    assert_no_match "Stay tuned", response.body
+  end
+
   test "revealing the name on home is remembered, and the card once it's scratched" do
     ENV["UNLIMITED_CHALLENGES"] = nil
     post challenges_path

@@ -98,7 +98,6 @@ body {
 .rm-streak { border: 1.5px solid currentColor; }
 
 // Memories: notebook-style separators
-.rm-memory + .rm-memory { border-top-style: dashed; }
 
 @media (prefers-reduced-motion: reduce) {
   .rm-stat, .rm-reveal, .rm-month, .rm-done__badge { transform: none !important; }
