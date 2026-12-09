@@ -7,6 +7,14 @@ module ChatsHelper
     "rm-hue-#{(user.id % FRIEND_HUES) + 1}"
   end
 
+  # A contact's colour: the friend's own chat colour if they're on the app, otherwise one picked from the
+  # contact id (looks random, but stays the same on every visit)
+  def contact_hue_class(contact)
+    return friend_hue_class(contact.receiver) if contact.receiver
+
+    "rm-hue-#{(contact.id % FRIEND_HUES) + 1}"
+  end
+
   def full_name(user)
     [user.name, user.last_name].compact_blank.join(" ").presence || display_name(user)
   end

@@ -35,7 +35,7 @@
       <ol class="rm-memories">
         <% challenges.each do |challenge| %>
           <% contact = challenge.contact %>
-          <li class="rm-memory rm-memory--<%= challenge.status %>">
+          <li class="rm-memory rm-memory--<%= challenge.status %> <%= contact_hue_class(contact) %>">
             <span class="rm-avatar" aria-hidden="true">
               <% if contact.receiver&.photo&.attached? %>
                 <%= cl_image_tag contact.receiver.photo.key, width: 96, height: 96, crop: :fill, gravity: :face,

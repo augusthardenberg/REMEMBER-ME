@@ -131,6 +131,7 @@ class ChallengesControllerTest < ActionDispatch::IntegrationTest
     get memories_path
     assert_select ".rm-memory__reply p", text: "“Long time no see!”"
     assert_select ".rm-memory__reply-source--whatsapp", text: /Ana replied on WhatsApp/
+    assert_select ".rm-memory.rm-hue-#{(challenge.contact.id % 6) + 1}" # not on the app: colour from the contact
     assert_no_match "Hey Ana!", response.body
     assert_no_match "Second", response.body
   end
@@ -179,6 +180,7 @@ class ChallengesControllerTest < ActionDispatch::IntegrationTest
     get memories_path
     assert_select ".rm-memory__reply img.rm-memory__reply-photo"
     assert_select ".rm-memory__reply-source--app", text: /Eva replied in the app/
+    assert_select ".rm-memory.rm-hue-#{(friend.id % 6) + 1}" # same colour as Eva's chat
     assert_no_match "Stay tuned", response.body
   end
 
