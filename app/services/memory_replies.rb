@@ -1,6 +1,8 @@
-# The friend's first reply to each challenge, for the Memories page: { challenge_id => ChatMessage or Message }.
-# For app friends it's their first message in your in-app chat after the challenge (and before your next
-# challenge with them); otherwise, or if there's none, their first WhatsApp reply.
+# The friend's first reply to each challenge, for the Memories page:
+# { challenge_id => ChatMessage (in-app chat) or Message (WhatsApp) }.
+# Both channels are checked and whichever reply was sent first wins, so the memory shows where the
+# conversation actually happened. The user's own messages never count, in either channel, and neither does
+# the automatic bonus-challenge announcement in the chat.
 class MemoryReplies
   def initialize(user, challenges)
     @user = user
@@ -10,12 +12,21 @@ class MemoryReplies
   def to_h
     chat_replies = first_chat_replies
     @challenges.each_with_object({}) do |challenge, replies|
-      reply = chat_replies[challenge.id] || challenge.messages.min_by(&:created_at)
+      reply = [chat_replies[challenge.id], first_whatsapp_reply(challenge)].compact.min_by { |r| sent_time(r) }
       replies[challenge.id] = reply if reply
     end
   end
 
   private
+
+  # WhatsApp messages from the friend: not written from the user's own linked number
+  def first_whatsapp_reply(challenge)
+    challenge.messages.reject { |message| message.sent_by?(@user) }.min_by(&:sent_time)
+  end
+
+  def sent_time(reply)
+    reply.is_a?(Message) ? reply.sent_time : reply.created_at
+  end
 
   def first_chat_replies
     challenges_by_friend = @challenges.select { |c| c.contact.receiver_id }.group_by { |c| c.contact.receiver_id }
@@ -27,10 +38,12 @@ class MemoryReplies
     end
   end
 
-  # Messages the friends sent in chats with the user since the oldest challenge, oldest first
+  # Messages the friends sent in chats with the user since the oldest challenge, oldest first.
+  # IS DISTINCT FROM keeps photo-only messages, whose body is NULL (`where.not` would drop them).
   def friend_messages(friend_ids)
     ChatMessage.where(chat: @user.chats, user_id: friend_ids)
                .where(created_at: @challenges.map(&:created_at).min..)
+               .where("chat_messages.body IS DISTINCT FROM ?", ChatMessage::BONUS_ANNOUNCEMENT)
                .with_attached_media.order(:created_at).group_by(&:user_id)
   end
 

@@ -66,11 +66,19 @@
                                       loading: "lazy", alt: "Photo from #{contact.first_name}",
                                       class: "rm-memory__reply-photo" %>
                   <% end %>
-                  <% text = reply.is_a?(ChatMessage) ? (photo ? reply.body : message_preview(reply)) : reply.content %>
+                  <% whatsapp = reply.is_a?(Message) %>
+                  <% text = if whatsapp
+                              reply.content.presence || ChatsHelper::MEDIA_PREVIEWS[reply.kind.to_sym]
+                            else
+                              photo ? reply.body : message_preview(reply)
+                            end %>
                   <% if text.present? %>
                     <p>“<%= truncate(text, length: 140) %>”</p>
                   <% end %>
-                  <footer><%= contact.first_name.presence || "They" %> replied</footer>
+                  <footer class="rm-memory__reply-source rm-memory__reply-source--<%= whatsapp ? "whatsapp" : "app" %>">
+                    <i class="<%= whatsapp ? "fa-brands fa-whatsapp" : "fa-solid fa-comments" %>" aria-hidden="true"></i>
+                    <%= contact.first_name.presence || "They" %> replied <%= whatsapp ? "on WhatsApp" : "in the app" %>
+                  </footer>
                 </blockquote>
               <% end %>
 

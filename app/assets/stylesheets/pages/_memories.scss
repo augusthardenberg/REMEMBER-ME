@@ -112,6 +112,10 @@
     }
   }
 
+  &__reply-source--whatsapp i {
+    color: #25d366; // WhatsApp green, so the channel reads at a glance
+  }
+
   &__tags {
     display: flex;
     flex-wrap: wrap;

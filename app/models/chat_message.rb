@@ -2,6 +2,10 @@ class ChatMessage < ApplicationRecord
   # Max size per kind of file (phone videos are big; Cloudinary's free plan caps videos at 100 MB)
   MEDIA_LIMITS = { image: 10.megabytes, video: 50.megabytes, audio: 10.megabytes }.freeze
 
+  # Posted automatically when someone starts a bonus challenge from the chat (ChallengesController#bonus).
+  # Not a real reply, so the Memories page skips it.
+  BONUS_ANNOUNCEMENT = "⚡ I just got a bonus challenge with you. Stay tuned!".freeze
+
   belongs_to :chat
   belongs_to :user
   has_one_attached :media # a photo, a video or a voice message

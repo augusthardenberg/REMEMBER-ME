@@ -100,6 +100,6 @@ class ChallengesController < ApplicationController
   # Bonus challenge started from the chat: let the friend know there (they see it live)
   def announce_in_chat(friend)
     chat = Chat.between(current_user, friend).first or return
-    chat.chat_messages.create!(user: current_user, body: "⚡ I just got a bonus challenge with you. Stay tuned!")
+    chat.chat_messages.create!(user: current_user, body: ChatMessage::BONUS_ANNOUNCEMENT)
   end
 end

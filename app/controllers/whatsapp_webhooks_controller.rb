@@ -26,6 +26,7 @@ class WhatsappWebhooksController < ApplicationController
         m.kind = kind
         m.phone_number = wa[:from_me] ? ENV.fetch("APP_WHATSAPP_NUMBER", nil) : friend_number
         m.content = kind == "text" ? wa.dig(:text, :body) : wa.dig(wa[:type], :caption)
+        m.sent_at = wa[:timestamp].present? ? Time.zone.at(wa[:timestamp].to_i) : Time.current # Unix seconds
       end
       if kind != "text" && message.previously_new_record?
         WhatsappMediaJob.perform_later(message.id,
