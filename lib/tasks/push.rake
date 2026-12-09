@@ -8,8 +8,13 @@ namespace :push do
     puts "Sent to #{PushSubscription.count} subscription(s)"
   end
 
-  desc "Send today's challenge reminder now (normally scheduled in config/recurring.yml)"
+  # Unlike the scheduled 10:00 run, this also reminds users who already have today's challenge,
+  # so it works right after `rails user:create_challenge` (demo day).
+  desc "Send the daily challenge reminder now to every subscribed user (scheduled run: config/recurring.yml)"
   task remind: :environment do
-    DailyChallengeReminderJob.perform_now
+    abort "Push is off: set VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY" unless PushSubscription.enabled?
+
+    reminded = DailyChallengeReminderJob.perform_now(force: true)
+    puts "Reminder sent to #{reminded} user(s)"
   end
 end

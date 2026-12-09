@@ -34,6 +34,12 @@ class DailyChallengeReminderJobTest < ActiveJob::TestCase
     assert_empty @sent
   end
 
+  test "force reminds users who already have today's challenge (rails push:remind, demo day)" do
+    @contact.challenges.create!(category: "message", content: "Hi", status: "created")
+    assert_equal 1, DailyChallengeReminderJob.perform_now(force: true)
+    assert_equal 1, @sent.size
+  end
+
   test "forgets subscriptions the browser has dropped" do
     WebPush.define_singleton_method(:payload_send) do |**|
       raise WebPush::ExpiredSubscription.new(Struct.new(:body).new(""), "push.example.com")

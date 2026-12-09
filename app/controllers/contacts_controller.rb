@@ -20,8 +20,11 @@ class ContactsController < ApplicationController
     authorize Contact
     skip_numbers = current_user.contacts.filter_map(&:whatsapp_number) + [current_user.whatsapp_number]
 
-    @whatsapp_contacts = Rails.cache.fetch("whapi_contacts", expires_in: 10.minutes) { Whatsapp.contacts }
-                              .map { |c| { name: c["name"].presence || c["pushname"].presence, number: c["id"].to_s[/\d+/] } }
+    @whatsapp_contacts = Rails.cache.fetch("whapi_contacts", expires_in: 7.minutes) { Whatsapp.contacts }
+                              .map do |c|
+      { name: c["name"].presence || c["pushname"].presence,
+        number: c["id"].to_s[/\d+/] }
+    end
                               .select { |c| c[:name] && c[:number] }
                               .reject { |c| skip_numbers.include?(c[:number]) }
                               .sort_by { |c| c[:name].downcase }
