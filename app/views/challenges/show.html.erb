@@ -33,7 +33,11 @@
   <% end %>
 </section>
 
-<section class="rm-card rm-challenge" data-controller="scratch">
+<% scratched = @challenge.task_discovered? %>
+<section class="rm-card rm-challenge"
+         data-controller="scratch"
+         data-scratch-url-value="<%= discover_challenge_path(@challenge) %>"
+         data-scratch-revealed-value="<%= scratched %>">
   <div class="rm-person">
     <% photo = contact.receiver&.photo %>
     <% if photo&.attached? %>
@@ -50,8 +54,9 @@
     </div>
   </div>
 
-  <div class="rm-scratch" data-scratch-target="card">
-    <div class="rm-scratch__prize" data-scratch-target="prize" aria-hidden="true">
+  <%# Already scratched on an earlier visit: render it uncovered, without the reveal animation %>
+  <div class="rm-scratch<%= " is-revealed is-preloaded" if scratched %>" data-scratch-target="card">
+    <div class="rm-scratch__prize" data-scratch-target="prize" <%= 'aria-hidden="true"'.html_safe unless scratched %>>
       <span class="rm-scratch__icon"><i class="<%= method_info[:icon] %>" aria-hidden="true"></i></span>
       <span class="rm-scratch__method"><%= method_info[:label] %></span>
       <p class="rm-scratch__content"><%= @challenge.content.presence || "Reconnect with #{contact.first_name} today." %></p>
@@ -60,19 +65,20 @@
     <canvas class="rm-scratch__foil"
             data-scratch-target="canvas"
             data-action="pointerdown->scratch#start pointermove->scratch#move pointerup->scratch#end pointercancel->scratch#end pointerleave->scratch#end"
-            role="img"
-            aria-label="Scratch card covering today's challenge"></canvas>
+            <% if scratched %>aria-hidden="true"<% else %>role="img"
+            aria-label="Scratch card covering today's challenge"<% end %>></canvas>
   </div>
 
   <div class="rm-scratch__progress" aria-hidden="true">
-    <span class="rm-scratch__bar" data-scratch-target="bar"></span>
+    <span class="rm-scratch__bar" data-scratch-target="bar"<%= ' style="width: 100%"'.html_safe if scratched %>></span>
   </div>
 
-  <button type="button" class="rm-link-btn" data-scratch-target="skip" data-action="scratch#revealNow">
+  <button type="button" class="rm-link-btn" data-scratch-target="skip" data-action="scratch#revealNow"
+          <%= "hidden" if scratched %>>
     Reveal without scratching
   </button>
 
-  <div class="rm-scratch__actions" data-scratch-target="actions" hidden>
+  <div class="rm-scratch__actions" data-scratch-target="actions" <%= "hidden" unless scratched %>>
     <% if method_info[:href] %>
       <%= link_to method_info[:href], class: "rm-btn is-active", target: "_blank", rel: "noopener" do %>
         <i class="<%= @challenge.category == "call" ? "fa-solid fa-phone" : "fa-brands fa-whatsapp" %>" aria-hidden="true"></i>

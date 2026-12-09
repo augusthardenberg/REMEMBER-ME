@@ -1,42 +1,36 @@
 class WhatsappWebhooksController < ApplicationController
   skip_before_action :verify_authenticity_token
   skip_before_action :authenticate_user!, raise: false
+  skip_after_action :verify_authorized, :verify_policy_scoped, raise: false
 
+  KINDS = { "text" => "text", "image" => "image", "video" => "video", "voice" => "audio", "audio" => "audio" }.freeze
+
+  # Demo mode
   def create
-    (params[:messages] || []).each do |message|
-      next if message[:source] == "api"
-      next unless message[:type] == "text"
-      next unless message[:chat_id].to_s.end_with?("@g.us") # groups only, no private chats
+    owner = User.with_whatsapp_number(ENV["APP_WHATSAPP_NUMBER"].to_s).first
+    return head :ok unless owner
 
-      whatsapp_name = message[:from_name]
+    (params[:messages] || []).each do |wa|
+      next if wa[:source] == "api"                       # sent by the app itself (Whatsapp.send_text)
+      next if wa[:chat_id].to_s.end_with?("@g.us")       # private chats only
 
-      Message.create!(
-        wa_chat_id: message[:chat_id], # the group id, ends with @g.us
-        user: User.find_by(name: whatsapp_name) || User.first,
-        content: message.dig(:text, :body),
-        challenge: Challenge.first,
-        phone_number: message[:from] || ""
-      )
+      kind = KINDS[wa[:type]] or next                    # stickers, locations… ignored
 
-      caption = <<~TEXT
-        *🤖 Hi, I'm the bot!*
+      friend_number = wa[:chat_id].to_s.split("@").first # in a private chat, the chat id is the friend's number
+      contact = owner.contacts.with_whatsapp_number(friend_number).first or next
+      challenge = contact.challenges.where(created_at: 2.days.ago..).order(created_at: :desc).first or next
 
-        Here's what I can do:
-        - `/bot` say hello
-        - `/bot weather` get the forecast
-
-        > _Made with Rails by Le Wagon students_
-      TEXT
-
-      next unless message.dig(:text, :body).to_s.start_with?("/bot")
-
-      Whatsapp.send_text(message[:chat_id], "Hi, I'm the bot 👋")
-      Whatsapp.send_text(message[:chat_id], "*Hi*, I'm _stylish_ 👋")
-      Whatsapp.send_image(
-        message[:chat_id],
-        "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=800",
-        caption
-      )
+      message = Message.find_or_create_by!(wa_message_id: wa[:id]) do |m|
+        m.user = owner
+        m.challenge = challenge
+        m.kind = kind
+        m.phone_number = wa[:from_me] ? ENV.fetch("APP_WHATSAPP_NUMBER", nil) : friend_number
+        m.content = kind == "text" ? wa.dig(:text, :body) : wa.dig(wa[:type], :caption)
+      end
+      if kind != "text" && message.previously_new_record?
+        WhatsappMediaJob.perform_later(message.id,
+                                       wa.dig(wa[:type], :id))
+      end
     end
 
     head :ok

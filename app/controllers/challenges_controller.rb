@@ -1,5 +1,5 @@
 class ChallengesController < ApplicationController
-  before_action :set_challenge, only: %i[show update]
+  before_action :set_challenge, only: %i[show update discover]
 
   # Memories page
   def index
@@ -28,7 +28,8 @@ class ChallengesController < ApplicationController
       return
     end
 
-    @challenge = Challenge.new(contact: contact, status: "created", **Challenge.random_idea_for(contact))
+    @challenge = Challenge.new(contact: contact, status: "created", **Challenge.random_idea_for(contact),
+                               discovered: nil)
     if @challenge.save
       redirect_to challenge_path(@challenge)
     else
@@ -68,6 +69,13 @@ class ChallengesController < ApplicationController
     else
       render :show, status: :unprocessable_entity
     end
+  end
+
+  # Called from JS when the name is revealed (home) or the card is scratched (show), so it stays
+  # revealed when the user comes back to it
+  def discover
+    @challenge.discover!(params[:step])
+    head :no_content
   end
 
   private
