@@ -23,7 +23,7 @@
       <%# What's inside: your #1 friend %>
       <div class="rm-wrapped__friend" data-wrapped-target="prize" aria-hidden="true">
         <span class="rm-wrapped__badge"><i class="fa-solid fa-crown" aria-hidden="true"></i> Your #1 this week</span>
-        <div class="rm-wrapped__halo">
+        <div class="rm-wrapped__halo <%= friend_hue_class(friend) %>">
           <%= render "wrapped_avatar", user: friend, size: 320, css_class: "rm-wrapped__photo" %>
           <i class="fa-solid fa-crown rm-wrapped__crown" aria-hidden="true"></i>
         </div>
