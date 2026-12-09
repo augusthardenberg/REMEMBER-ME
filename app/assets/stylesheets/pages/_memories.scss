@@ -34,18 +34,20 @@
   background: var(--rm-surface);
   border: 1px solid var(--rm-border);
   border-radius: var(--rm-radius);
-  box-shadow: 0 1px 2px rgba(31, 27, 22, 0.04), 0 8px 22px rgba(31, 27, 22, 0.06);
+  // Coloured like the friend's chat card (.rm-hue-N from _chats.scss, set by ChatsHelper#contact_hue_class)
+  box-shadow: 4px 4px 0 var(--rm-hue-soft, var(--rm-border));
 
-  // Unfinished challenges are slightly quieter than completed ones
-  &--created .rm-avatar,
-  &--started .rm-avatar { background: var(--rm-bg); color: var(--rm-muted); }
-
-  // Soft white ring around the avatar, like a photo sticker
+  // Avatar with a ring in the friend's colour, same as their chat avatar
   .rm-avatar {
     width: 44px; height: 44px;
-    border: 2px solid var(--rm-surface);
-    box-shadow: 0 0 0 1px var(--rm-border), 0 2px 6px rgba(31, 27, 22, 0.08);
+    background: var(--rm-hue-soft, var(--rm-accent-soft));
+    color: var(--rm-hue-ink, var(--rm-accent));
+    box-shadow: 0 0 0 2px var(--rm-surface), 0 0 0 4px var(--rm-hue, var(--rm-accent));
   }
+
+  // Unfinished challenges are slightly quieter than completed ones (the ring keeps the colour)
+  &--created .rm-avatar,
+  &--started .rm-avatar { background: var(--rm-bg); color: var(--rm-muted); }
 
   &__body { flex: 1; min-width: 0; }
 
@@ -81,9 +83,9 @@
     margin: 2px 0 12px;
     padding: 10px 14px 10px 12px;
     border: 1px solid var(--rm-border);
-    border-left: 3px solid var(--rm-accent);
+    border-left: 3px solid var(--rm-hue, var(--rm-accent));
     border-radius: 4px 14px 14px 4px;
-    background: var(--rm-bg);
+    background: var(--rm-hue-soft, var(--rm-bg)); // tinted like the friend's chat bubbles
     box-shadow: 0 1px 3px rgba(31, 27, 22, 0.05);
     p {
       margin: 0;
