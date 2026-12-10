@@ -29,9 +29,12 @@ Rails.application.routes.draw do
   # Badge gallery for checking styles (development only)
   get "badges", to: "badges#index" if Rails.env.development?
 
+  # Whapi posts to the URL set in its dashboard: either with or without /messages works
   post "/whatsapp/webhook/messages", to: "whatsapp_webhooks#create"
+  post "/whatsapp/webhook", to: "whatsapp_webhooks#create"
   # Opening the URL in a browser (or Whapi checking it) answers "OK" instead of a routing error
   get "/whatsapp/webhook/messages", to: "whatsapp_webhooks#show"
+  get "/whatsapp/webhook", to: "whatsapp_webhooks#show"
 
   resources :chats, only: [:index, :show, :create] do
     resources :messages, only: [:create]

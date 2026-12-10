@@ -149,6 +149,32 @@ class ChallengesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".rm-memory__reply-source--whatsapp", text: /Ana replied on WhatsApp/
   end
 
+  test "memories play a friend's WhatsApp video or voice note" do
+    contact = @user.contacts.first
+    video_challenge = Challenge.create!(contact:, status: "completed", content: "Video Ana")
+    video = video_challenge.messages.new(user: @user, phone_number: "351912345678", kind: "video", sent_at: 1.hour.ago)
+    video.media.attach(io: file_fixture("clip.mp4").open, filename: "clip.mp4", content_type: "video/mp4")
+    video.save!
+    voice_challenge = Challenge.create!(contact:, status: "completed", content: "Call Ana")
+    voice = voice_challenge.messages.new(user: @user, phone_number: "351912345678", kind: "audio", sent_at: 1.hour.ago)
+    voice.media.attach(io: file_fixture("voice-test.m4a").open, filename: "voice.m4a", content_type: "audio/mp4")
+    voice.save!
+
+    get memories_path
+    assert_select ".rm-memory__reply video.rm-memory__reply-video[controls]"
+    assert_select ".rm-memory__reply .rm-voice[data-controller='voice-note'] audio"
+    assert_no_match "🎥 Video", response.body # the player replaces the text preview
+  end
+
+  test "memories fall back to a text preview when a WhatsApp file couldn't be downloaded" do
+    challenge = Challenge.create!(contact: @user.contacts.first, status: "completed", content: "Message Ana")
+    challenge.messages.create!(user: @user, phone_number: "351912345678", kind: "audio", sent_at: 1.hour.ago)
+
+    get memories_path
+    assert_select ".rm-memory__reply p", text: "“🎤 Voice message”"
+    assert_select ".rm-memory__reply audio", 0
+  end
+
   test "memories show whichever channel the friend replied in first" do
     friend = User.create!(phone_number: "+351 960 000 097", email: "rui@example.com", password: "secret123",
                           username: "rui", name: "Rui", last_name: "Alves")

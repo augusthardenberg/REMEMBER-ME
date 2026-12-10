@@ -59,16 +59,41 @@
 
               <% if (reply = @replies[challenge.id]) %>
                 <% whatsapp = reply.is_a?(Message) %>
-                <% photo = whatsapp ? reply.photo? : reply.media_kind == :image %>
+                <% media_kind = reply.media_kind %>
                 <blockquote class="rm-memory__reply">
-                  <% if photo %>
+                  <% case media_kind %>
+                  <% when :image %>
                     <%# Cloudinary resizes (never upscales) to 2× the box width, so it stays sharp on phones %>
                     <%= cl_image_tag reply.media.key, width: 800, crop: :limit, fetch_format: :auto, quality: :auto,
                                       loading: "lazy", alt: "Photo from #{contact.first_name}",
                                       class: "rm-memory__reply-photo" %>
+                  <% when :video %>
+                    <%# mp4 so iPhone .mov plays on Android too; playsinline: no forced fullscreen on iPhone %>
+                    <%= video_tag cl_video_path(reply.media.key, format: :mp4, quality: :auto, width: 800, crop: :limit),
+                                  poster: cl_video_thumbnail_path(reply.media.key, width: 800, crop: :limit),
+                                  controls: true, playsinline: true, preload: "none",
+                                  class: "rm-memory__reply-video" %>
+                  <% when :audio %>
+                    <%# Same player as the chat (voice_note_controller.js); WhatsApp voice notes are .ogg, so mp3 %>
+                    <span class="rm-voice rm-memory__reply-voice" data-controller="voice-note"
+                          data-voice-note-duration-value="<%= reply.try(:media_duration).to_i %>">
+                      <%= audio_tag cl_video_path(reply.media.key, format: :mp3), preload: "metadata", hidden: true,
+                                    data: { voice_note_target: "audio",
+                                            action: "play->voice-note#played pause->voice-note#paused " \
+                                                    "ended->voice-note#ended timeupdate->voice-note#update " \
+                                                    "loadedmetadata->voice-note#update" } %>
+                      <button type="button" class="rm-voice__toggle" aria-label="Play voice message from <%= contact.first_name %>"
+                              data-voice-note-target="toggle" data-action="voice-note#toggle">
+                        <i class="fa-solid fa-play" aria-hidden="true" data-voice-note-target="icon"></i>
+                      </button>
+                      <span class="rm-voice__bar" data-voice-note-target="bar" data-action="click->voice-note#seek">
+                        <span class="rm-voice__fill" data-voice-note-target="fill"></span>
+                      </span>
+                      <span class="rm-voice__time" data-voice-note-target="time">0:00</span>
+                    </span>
                   <% end %>
-                  <% text = if photo
-                              whatsapp ? reply.content : reply.body
+                  <% text = if media_kind
+                              whatsapp ? reply.content : reply.body # just the caption under the media
                             elsif whatsapp
                               reply.content.presence || ChatsHelper::MEDIA_PREVIEWS[reply.kind.to_sym]
                             else
