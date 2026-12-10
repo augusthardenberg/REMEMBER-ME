@@ -107,6 +107,26 @@ class MessagesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "chatting with a friend completes your open challenges with them" do
+    contact = @alice.contact_for!(@bob)
+    daily = Challenge.create!(contact: contact, status: "created", content: "Say hi")
+    bonus = Challenge.create!(contact: contact, status: "started", bonus: true, content: "Send a selfie")
+    sign_in @alice
+    post chat_messages_path(@chat), params: { chat_message: { body: "Hi Bob!" } }
+    assert_predicate daily.reload, :completed?
+    assert_predicate bonus.reload, :completed?
+    assert_equal "Challenge completed! 🔥", flash[:notice]
+  end
+
+  test "chatting doesn't complete challenges with other people" do
+    other = @alice.contact_for!(@stranger)
+    challenge = Challenge.create!(contact: other, status: "created", content: "Say hi")
+    sign_in @alice
+    post chat_messages_path(@chat), params: { chat_message: { body: "Hi Bob!" } }
+    assert_not challenge.reload.completed?
+    assert_nil flash[:notice]
+  end
+
   private
 
   def create_user(username)
