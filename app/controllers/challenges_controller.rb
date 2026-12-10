@@ -3,7 +3,10 @@ class ChallengesController < ApplicationController
 
   # Memories page
   def index
-    @challenges = policy_scope(Challenge).includes(:messages, contact: { receiver: { photo_attachment: :blob } }).order(created_at: :desc)
+    @challenges = policy_scope(Challenge)
+                  .includes({ messages: { media_attachment: :blob } },
+                            contact: { receiver: { photo_attachment: :blob } })
+                  .order(created_at: :desc)
     @replies = MemoryReplies.new(current_user, @challenges).to_h
     completed = current_user.challenges.completed
     @completed_count = completed.count
