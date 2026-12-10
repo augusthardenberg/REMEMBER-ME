@@ -44,6 +44,32 @@ class Whatsapp
     nil
   end
 
+  # Downloads a photo/video/voice note a webhook told us about. `media` is the webhook's
+  # `image`/`video`/… hash: Whapi gives a direct `link` when auto-download is on, otherwise we fetch
+  # GET /media/:id. Returns { io:, content_type: } or nil.
+  def self.download_media(media)
+    return unless configured? && media
+
+    response = fetch(media[:link].present? ? URI(media[:link]) : URI("#{BASE_URL}/media/#{media[:id]}"))
+    unless response.is_a?(Net::HTTPSuccess)
+      return Rails.logger.error("[Whatsapp] media #{media[:id]} failed: #{response.code}") && nil
+    end
+
+    { io: StringIO.new(response.body), content_type: response.content_type.presence || media[:mime_type] }
+  rescue StandardError => e
+    Rails.logger.error("[Whatsapp] media #{media&.dig(:id)} error: #{e.class}: #{e.message}")
+    nil
+  end
+
+  # GET a file; the token is only sent to Whapi itself, never to a `link` on another host
+  def self.fetch(uri)
+    headers = uri.host == URI(BASE_URL).host ? { "Authorization" => "Bearer #{ENV.fetch('WHAPI_TOKEN')}" } : {}
+    Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https", open_timeout: OPEN_TIMEOUT,
+                                        read_timeout: READ_TIMEOUT) do |http|
+      http.request(Net::HTTP::Get.new(uri, headers))
+    end
+  end
+
   def self.configured?
     ENV["WHAPI_TOKEN"].present?
   end

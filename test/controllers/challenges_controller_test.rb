@@ -136,6 +136,19 @@ class ChallengesControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "Second", response.body
   end
 
+  test "memories show a friend's WhatsApp photo with its caption" do
+    challenge = Challenge.create!(contact: @user.contacts.first, status: "completed", content: "Message Ana")
+    photo = challenge.messages.new(user: @user, phone_number: "351912345678", kind: "image", content: "Guess where!",
+                                   sent_at: 1.hour.ago)
+    photo.media.attach(io: file_fixture("photo.png").open, filename: "beach.png", content_type: "image/png")
+    photo.save!
+
+    get memories_path
+    assert_select ".rm-memory__reply img.rm-memory__reply-photo"
+    assert_select ".rm-memory__reply p", text: "“Guess where!”"
+    assert_select ".rm-memory__reply-source--whatsapp", text: /Ana replied on WhatsApp/
+  end
+
   test "memories show whichever channel the friend replied in first" do
     friend = User.create!(phone_number: "+351 960 000 097", email: "rui@example.com", password: "secret123",
                           username: "rui", name: "Rui", last_name: "Alves")

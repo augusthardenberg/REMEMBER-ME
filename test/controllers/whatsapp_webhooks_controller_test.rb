@@ -56,15 +56,57 @@ class WhatsappWebhooksControllerTest < ActionDispatch::IntegrationTest
     assert_response :ok
   end
 
+  test "downloads and saves a photo the friend sends, with its caption" do
+    image = { id: "media-123", mime_type: "image/png", caption: "Guess where I am!" }
+    with_media_download({ io: file_fixture("photo.png").open, content_type: "image/png" }) do |requested|
+      post_webhook(wa_message(body: nil, type: "image", extra: { image: image }))
+      assert_equal "media-123", requested.last[:id]
+    end
+    assert_response :ok
+
+    message = @user.messages.last
+    assert_equal "image", message.kind
+    assert_equal "Guess where I am!", message.content
+    assert message.photo?
+    assert_equal "image/png", message.media.content_type
+  end
+
+  test "keeps a photo message even if the download fails, and retries when Whapi resends it" do
+    payload = wa_message(body: nil, type: "image", extra: { image: { id: "media-456", mime_type: "image/jpeg" } })
+    with_media_download(nil) { post_webhook(payload) }
+    assert_response :ok
+    assert_not @user.messages.last.photo?
+
+    with_media_download({ io: file_fixture("photo.png").open, content_type: "image/png" }) { post_webhook(payload) }
+    assert @user.messages.last.photo?
+    assert_equal 1, @user.messages.count
+  end
+
+  test "ignores a download that isn't an image" do
+    payload = wa_message(body: nil, type: "image", extra: { image: { id: "media-789" } })
+    with_media_download({ io: StringIO.new("<html>"), content_type: "text/html" }) { post_webhook(payload) }
+    assert_not @user.messages.last.photo?
+  end
+
   private
+
+  # Replaces Whatsapp.download_media for the block; yields the list of media hashes it was called with
+  def with_media_download(result)
+    requested = []
+    original = Whatsapp.method(:download_media)
+    Whatsapp.define_singleton_method(:download_media) { |media| requested << media && result }
+    yield requested
+  ensure
+    Whatsapp.define_singleton_method(:download_media, original)
+  end
 
   def post_webhook(payload)
     post "/whatsapp/webhook/messages", params: payload, as: :json
   end
 
   def wa_message(body:, chat_id: "#{FRIEND}@s.whatsapp.net", type: "text", from_me: false, source: "mobile",
-                 timestamp: Time.current.to_i)
+                 timestamp: Time.current.to_i, extra: {})
     { messages: [{ id: SecureRandom.hex(8), from_me: from_me, type: type, chat_id: chat_id, timestamp: timestamp,
-                   from: from_me ? APP_NUMBER : FRIEND, source: source, text: { body: body } }] }
+                   from: from_me ? APP_NUMBER : FRIEND, source: source, text: { body: body } }.merge(extra)] }
   end
 end
