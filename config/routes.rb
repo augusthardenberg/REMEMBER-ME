@@ -30,6 +30,8 @@ Rails.application.routes.draw do
   get "badges", to: "badges#index" if Rails.env.development?
 
   post "/whatsapp/webhook/messages", to: "whatsapp_webhooks#create"
+  # Opening the URL in a browser (or Whapi checking it) answers "OK" instead of a routing error
+  get "/whatsapp/webhook/messages", to: "whatsapp_webhooks#show"
 
   resources :chats, only: [:index, :show, :create] do
     resources :messages, only: [:create]

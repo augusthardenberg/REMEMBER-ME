@@ -88,6 +88,16 @@ class WhatsappWebhooksControllerTest < ActionDispatch::IntegrationTest
     assert_not @user.messages.last.photo?
   end
 
+  test "opening the webhook URL says whether it is ready" do
+    get "/whatsapp/webhook/messages"
+    assert_response :ok
+    assert_equal "OK", response.body
+
+    ENV["APP_WHATSAPP_NUMBER"] = "999"
+    get "/whatsapp/webhook/messages"
+    assert_match "Not ready", response.body
+  end
+
   private
 
   # Replaces Whatsapp.download_media for the block; yields the list of media hashes it was called with

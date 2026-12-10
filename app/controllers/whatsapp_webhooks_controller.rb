@@ -5,6 +5,13 @@ class WhatsappWebhooksController < ApplicationController
 
   KINDS = { "text" => "text", "image" => "image", "video" => "video", "voice" => "audio", "audio" => "audio" }.freeze
 
+  # Health check: shows whether this server is set up to receive WhatsApp messages
+  def show
+    number = ENV.fetch("APP_WHATSAPP_NUMBER", nil)
+    ready = number.present? && User.with_whatsapp_number(number).exists?
+    render plain: ready ? "OK" : "Not ready: no user's phone number matches APP_WHATSAPP_NUMBER"
+  end
+
   # Demo mode
   def create
     owner = User.with_whatsapp_number(ENV["APP_WHATSAPP_NUMBER"].to_s).first
