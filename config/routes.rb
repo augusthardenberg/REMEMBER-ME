@@ -1,4 +1,14 @@
 Rails.application.routes.draw do
+  # Production: send GET requests on any other host (old herokuapp.com URL, bare domain) to the canonical one
+  # (config.x.canonical_host). Webhooks are left alone: a redirect would drop their POST body.
+  canonical_host = Rails.configuration.x.canonical_host.presence # unset outside production
+  if canonical_host
+    constraints(->(req) { req.host != canonical_host && !req.path.start_with?("/whatsapp/") }) do
+      get "/", to: redirect { |_params, req| "https://#{canonical_host}#{req.fullpath}" }
+      get "*path", to: redirect { |_params, req| "https://#{canonical_host}#{req.fullpath}" }, format: false
+    end
+  end
+
   devise_for :users
   root to: "pages#home"
   get "challenge", to: "pages#challenge", as: :todays_challenge

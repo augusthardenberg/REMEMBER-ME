@@ -42,7 +42,7 @@ Put your environment variables in a `.env` file at the project root. It is loade
 | `WHAPI_TOKEN` | Every WhatsApp API call. Without it, WhatsApp features quietly do nothing. |
 | `APP_WHATSAPP_NUMBER` | The phone number connected to Whapi, e.g. `+351 912 345 678`. See below. |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Web push notifications |
-| `DOMAIN` | Host used in generated links (defaults to `localhost:3000`) |
+| `CANONICAL_HOST` | Production only, optional. The app's address (default `www.remember-me.online`); other hosts redirect there. |
 
 ## WhatsApp demo setup
 
