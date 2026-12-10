@@ -53,10 +53,7 @@ class WhatsappWebhooksController < ApplicationController
   def complete_open_challenges(owner, friend_number, sent_at)
     open = owner.challenges.where.not(status: "completed").where(created_at: ..(sent_at + 1.minute))
                 .merge(Contact.with_whatsapp_number(friend_number))
-    return if open.none?
-
-    open.find_each { |challenge| challenge.update!(status: "completed") }
-    Turbo::StreamsChannel.broadcast_refresh_to(owner, :challenges) # an open home page shows it done right away
+    ChallengeCompletion.new(owner, open).call # same as the "Mark as done" button: streak, badges, toast
   end
 
   # When it was sent on WhatsApp (Unix seconds), or now if Whapi didn't say

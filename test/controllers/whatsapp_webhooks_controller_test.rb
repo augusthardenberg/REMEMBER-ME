@@ -44,14 +44,25 @@ class WhatsappWebhooksControllerTest < ActionDispatch::IntegrationTest
     other = @user.contacts.create!(first_name: "Rui", phone_number: "+351 913 000 000")
     other_challenge = other.challenges.create!(content: "Call Rui", status: "created")
 
-    refreshes = -> { capture_turbo_stream_broadcasts([@user, :challenges]).size } # creating challenges also counts
+    refreshes = -> { capture_turbo_stream_broadcasts([@user, :nav]).size }
     before = refreshes.call
     post_webhook(wa_message(body: "Hey Ana, long time!", from_me: true))
-    assert_equal before + 1, refreshes.call # an open home page refreshes
+    assert_equal before + 1, refreshes.call # whatever page the user has open reloads
 
     assert_predicate @challenge.reload, :completed?
     assert_predicate bonus.reload, :completed?
     assert_not other_challenge.reload.completed?
+  end
+
+  test "completing on WhatsApp does what the Mark as done button does: streak, badges and toast" do
+    assert_equal 0, @user.calculate_streak
+    post_webhook(wa_message(body: "Hey Ana!", from_me: true))
+
+    @user.reload
+    assert_equal 1, @user.calculate_streak
+    assert_equal "Challenge completed! 🔥", @user.pending_notice
+    assert @user.pending_streak_up
+    assert_includes @user.badges.map(&:name), "Baby Challenge" # first challenge completed (badge 9)
   end
 
   test "the friend writing doesn't complete the challenge, only you writing does" do
