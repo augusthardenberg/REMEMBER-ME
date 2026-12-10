@@ -3,6 +3,7 @@ class ApplicationController < ActionController::Base
   before_action :configure_permitted_parameters, if: :devise_controller?
   before_action :set_streak
   before_action :set_new_badges
+  before_action :show_pending_celebration
   include Pundit::Authorization
 
   after_action :verify_authorized, except: :index, unless: :skip_pundit?
@@ -46,6 +47,18 @@ class ApplicationController < ActionController::Base
 
     unseen.update_all(notified_user: true)
     @new_badges = Merit::Badge.all.select { |badge| badge_ids.include?(badge.id) }.sort_by(&:id)
+  end
+
+  # A challenge completed on WhatsApp (ChallengeCompletion): show its toast and streak animation once,
+  # on the next real page view, like the "Mark as done" button does right after the click
+  def show_pending_celebration
+    return unless user_signed_in? && current_user.pending_notice.present?
+    return unless request.get? && request.format.html?
+    return if request.headers["X-Sec-Purpose"] == "prefetch" # Turbo hover-prefetch, may never be shown
+
+    flash.now[:notice] = current_user.pending_notice
+    flash.now[:streak_up] = true if current_user.pending_streak_up
+    current_user.update_columns(pending_notice: nil, pending_streak_up: false)
   end
 
   def user_not_authorized

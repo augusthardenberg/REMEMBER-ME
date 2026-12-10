@@ -13,6 +13,20 @@ class ChallengesControllerTest < ActionDispatch::IntegrationTest
 
   teardown { ENV["UNLIMITED_CHALLENGES"] = @previous }
 
+  test "a challenge completed on WhatsApp shows its toast and streak animation once, on the next page" do
+    @user.update_columns(pending_notice: "Challenge completed! 🔥", pending_streak_up: true)
+
+    get memories_path
+    assert_select ".rm-flashes .alert", text: /Challenge completed! 🔥/
+    assert_select ".rm-streak[data-controller='streak']"
+    assert_nil @user.reload.pending_notice
+    assert_not @user.pending_streak_up
+
+    get memories_path
+    assert_select ".rm-flashes .alert", count: 0
+    assert_select ".rm-streak[data-controller='streak']", count: 0
+  end
+
   test "one challenge per day by default" do
     ENV["UNLIMITED_CHALLENGES"] = nil
 
