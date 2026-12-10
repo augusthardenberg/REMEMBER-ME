@@ -28,10 +28,9 @@ class WhatsappWebhooksController < ApplicationController
         m.content = kind == "text" ? wa.dig(:text, :body) : wa.dig(wa[:type], :caption)
         m.sent_at = wa[:timestamp].present? ? Time.zone.at(wa[:timestamp].to_i) : Time.current # Unix seconds
       end
-      if kind != "text" && message.previously_new_record?
-        WhatsappMediaJob.perform_later(message.id,
-                                       wa.dig(wa[:type], :id))
-      end
+      # Downloaded right away rather than in a job: Heroku runs no job worker (see Procfile).
+      # Videos and voice notes are only saved as text previews ("🎥 Video") for now.
+      message.attach_whatsapp_photo(wa[:image]) if kind == "image"
     end
 
     head :ok

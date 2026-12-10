@@ -58,7 +58,8 @@
               <% end %>
 
               <% if (reply = @replies[challenge.id]) %>
-                <% photo = reply.is_a?(ChatMessage) && reply.media_kind == :image %>
+                <% whatsapp = reply.is_a?(Message) %>
+                <% photo = whatsapp ? reply.photo? : reply.media_kind == :image %>
                 <blockquote class="rm-memory__reply">
                   <% if photo %>
                     <%# Cloudinary resizes (never upscales) to 2× the box width, so it stays sharp on phones %>
@@ -66,11 +67,12 @@
                                       loading: "lazy", alt: "Photo from #{contact.first_name}",
                                       class: "rm-memory__reply-photo" %>
                   <% end %>
-                  <% whatsapp = reply.is_a?(Message) %>
-                  <% text = if whatsapp
+                  <% text = if photo
+                              whatsapp ? reply.content : reply.body
+                            elsif whatsapp
                               reply.content.presence || ChatsHelper::MEDIA_PREVIEWS[reply.kind.to_sym]
                             else
-                              photo ? reply.body : message_preview(reply)
+                              message_preview(reply)
                             end %>
                   <% if text.present? %>
                     <p>“<%= truncate(text, length: 140) %>”</p>
