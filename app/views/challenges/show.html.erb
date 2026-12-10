@@ -79,13 +79,16 @@
   </button>
 
   <div class="rm-scratch__actions" data-scratch-target="actions" <%= "hidden" unless scratched %>>
-    <% if method_info[:href] %>
-      <%= link_to method_info[:href], class: "rm-btn is-active", target: "_blank", rel: "noopener" do %>
-        <i class="<%= @challenge.category == "call" ? "fa-solid fa-phone" : "fa-brands fa-whatsapp" %>" aria-hidden="true"></i>
-        <%= method_info[:cta] %>
+    <%# Bonus challenge with an in-app chat: you do it in the RememberMe chat, so no WhatsApp option (calls stay) %>
+    <% unless @friend_chat && @challenge.category != "call" %>
+      <% if method_info[:href] %>
+        <%= link_to method_info[:href], class: "rm-btn is-active", target: "_blank", rel: "noopener" do %>
+          <i class="<%= @challenge.category == "call" ? "fa-solid fa-phone" : "fa-brands fa-whatsapp" %>" aria-hidden="true"></i>
+          <%= method_info[:cta] %>
+        <% end %>
+      <% else %>
+        <%= link_to "Add #{contact.first_name}'s number to reach them", edit_contact_path(contact), class: "rm-link" %>
       <% end %>
-    <% else %>
-      <%= link_to "Add #{contact.first_name}'s number to reach them", edit_contact_path(contact), class: "rm-link" %>
     <% end %>
     <% if contact.receiver && current_user.friends_with?(contact.receiver) %>
       <%= button_to chats_path, params: { recipient_id: contact.receiver.id },
