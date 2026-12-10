@@ -82,10 +82,46 @@ class WhatsappWebhooksControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, @user.messages.count
   end
 
+  test "downloads a video and a voice note the friend sends" do
+    with_media_download({ io: file_fixture("clip.mp4").open, content_type: "video/mp4" }) do
+      post_webhook(wa_message(body: nil, type: "video", extra: { video: { id: "vid-1", caption: "Look!" } }))
+    end
+    video = @user.messages.last
+    assert_equal :video, video.media_kind
+    assert_equal "Look!", video.content
+
+    # WhatsApp voice notes are type "voice", sent as Opus in .ogg
+    with_media_download({ io: file_fixture("voice-test.m4a").open, content_type: "audio/ogg; codecs=opus" }) do
+      post_webhook(wa_message(body: nil, type: "voice", extra: { voice: { id: "voice-1", seconds: 4 } }))
+    end
+    voice = @user.messages.last
+    assert_equal "audio", voice.kind
+    assert_equal :audio, voice.media_kind
+    assert voice.media.content_type.start_with?("audio/") # ("; codecs=opus" stripped; Rails re-checks the bytes)
+  end
+
+  test "doesn't download files bigger than the limit" do
+    requested = nil
+    big = { id: "vid-2", file_size: Message::MEDIA_LIMITS["video"] + 1 }
+    with_media_download({ io: file_fixture("clip.mp4").open, content_type: "video/mp4" }) do |calls|
+      post_webhook(wa_message(body: nil, type: "video", extra: { video: big }))
+      requested = calls
+    end
+    assert_empty requested
+    assert_nil @user.messages.last.media_kind
+  end
+
   test "ignores a download that isn't an image" do
     payload = wa_message(body: nil, type: "image", extra: { image: { id: "media-789" } })
     with_media_download({ io: StringIO.new("<html>"), content_type: "text/html" }) { post_webhook(payload) }
     assert_not @user.messages.last.photo?
+  end
+
+  test "also accepts the webhook URL without /messages" do
+    assert_difference -> { @user.messages.count }, 1 do
+      post "/whatsapp/webhook", params: wa_message(body: "Hi from the short URL"), as: :json
+    end
+    assert_response :ok
   end
 
   test "opening the webhook URL says whether it is ready" do
