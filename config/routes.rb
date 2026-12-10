@@ -1,5 +1,5 @@
 Rails.application.routes.draw do
-  # Production: send GET requests on any other host (old herokuapp.com URL, bare domain) to the canonical one
+  # Only when CANONICAL_HOST is set (production): send GET requests on other hosts to the custom domain
   # (config.x.canonical_host). Webhooks are left alone: a redirect would drop their POST body.
   canonical_host = Rails.configuration.x.canonical_host.presence # unset outside production
   if canonical_host

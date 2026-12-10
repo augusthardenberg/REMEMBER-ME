@@ -1,9 +1,12 @@
 require "active_support/core_ext/integer/time"
 
 Rails.application.configure do
-  # The one address the app lives at. Other hosts (the herokuapp.com URL, the bare domain) are redirected
-  # here by config/routes.rb, so logins, push notifications and home-screen installs all share one origin.
-  config.x.canonical_host = ENV.fetch("CANONICAL_HOST", "www.remember-me.online")
+  # The Heroku address always works, as long as the app exists.
+  config.x.heroku_host = "remember-me-7739d1241691.herokuapp.com"
+  # Optional custom domain (e.g. www.remember-me.online), set as a Heroku config var. When it's set, other hosts
+  # redirect to it (config/routes.rb), so logins, push notifications and home-screen installs share one origin.
+  # If the domain is ever dropped: `heroku config:unset CANONICAL_HOST`, and the app is back on heroku_host.
+  config.x.canonical_host = ENV["CANONICAL_HOST"].presence
   # Settings specified here will take precedence over those in config/application.rb.
 
   # Code is not reloaded between requests.
@@ -60,7 +63,8 @@ Rails.application.configure do
   # config.action_mailer.raise_delivery_errors = false
 
   # Set host to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: config.x.canonical_host, protocol: "https" }
+  config.action_mailer.default_url_options = { host: config.x.canonical_host || config.x.heroku_host,
+                                                    protocol: "https" }
 
   # Specify outgoing SMTP server. Remember to add smtp/* credentials via bin/rails credentials:edit.
   # config.action_mailer.smtp_settings = {

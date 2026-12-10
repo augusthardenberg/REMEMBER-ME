@@ -20,6 +20,12 @@ class Whatsapp
     post("/groups", { subject: name, participants: phone_numbers })
   end
 
+  # Where Whapi sends incoming messages (WhatsappWebhooksController). Run by `bin/rails whatsapp:webhook`.
+  def self.update_webhook(url)
+    request_json(Net::HTTP::Patch, "/settings",
+                 { webhooks: [{ url: url, mode: "body", events: [{ type: "messages", method: "post" }] }] })
+  end
+
   def self.contacts(count: 100)
     response = get("/contacts", count: count)
     response ? response["contacts"].to_a : []
@@ -75,13 +81,17 @@ class Whatsapp
   end
 
   def self.post(path, body)
+    request_json(Net::HTTP::Post, path, body)
+  end
+
+  def self.request_json(method, path, body)
     return unless configured?
 
     uri = URI(BASE_URL + path)
     response = Net::HTTP.start(uri.host, uri.port, use_ssl: true,
                                                    open_timeout: OPEN_TIMEOUT, read_timeout: READ_TIMEOUT) do |http|
-      request = Net::HTTP::Post.new(uri, "Content-Type" => "application/json",
-                                         "Authorization" => "Bearer #{ENV.fetch('WHAPI_TOKEN')}")
+      request = method.new(uri, "Content-Type" => "application/json",
+                                "Authorization" => "Bearer #{ENV.fetch('WHAPI_TOKEN')}")
       request.body = body.to_json
       http.request(request)
     end

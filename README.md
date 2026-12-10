@@ -42,7 +42,7 @@ Put your environment variables in a `.env` file at the project root. It is loade
 | `WHAPI_TOKEN` | Every WhatsApp API call. Without it, WhatsApp features quietly do nothing. |
 | `APP_WHATSAPP_NUMBER` | The phone number connected to Whapi, e.g. `+351 912 345 678`. See below. |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Web push notifications |
-| `CANONICAL_HOST` | Production only, optional. The app's address (default `www.remember-me.online`); other hosts redirect there. |
+| `CANONICAL_HOST` | Production only, optional. The custom domain (`www.remember-me.online`); other hosts redirect there. Unset it if the domain lapses (see below). |
 
 ## WhatsApp demo setup
 
@@ -59,7 +59,7 @@ To set it up:
 1. Connect the demo phone in the Whapi dashboard and copy the API token into `WHAPI_TOKEN`.
 2. Set `APP_WHATSAPP_NUMBER` to that phone's number.
 3. Sign up (or update your profile) with the same phone number.
-4. To receive replies, point Whapi's webhook at `https://<your-domain>/whatsapp/webhook/messages`.
+4. To receive replies, point Whapi's webhook at the app: `heroku run bin/rails whatsapp:webhook` (uses `CANONICAL_HOST`, else the herokuapp.com address).
 
 ## Development
 
@@ -71,3 +71,15 @@ bin/ci                      # full local CI: rubocop, security audits, tests, se
 ```
 
 The team works on feature branches and merges them into `master` through GitHub pull requests.
+
+## Changing or dropping the custom domain
+
+The app always works on its herokuapp.com address. The custom domain is only switched on by `CANONICAL_HOST`.
+If the domain lapses (or you move to another one), do both, straight away:
+
+```bash
+heroku config:unset CANONICAL_HOST -a remember-me     # or config:set CANONICAL_HOST=new.domain
+heroku run bin/rails whatsapp:webhook -a remember-me  # WhatsApp replies go to the app's current address
+```
+
+Don't wait: whoever buys a lapsed domain would receive the redirected users and the WhatsApp webhook.
