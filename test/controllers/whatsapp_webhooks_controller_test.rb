@@ -39,6 +39,38 @@ class WhatsappWebhooksControllerTest < ActionDispatch::IntegrationTest
     assert message.sent_by?(@user)
   end
 
+  test "writing to a friend on WhatsApp completes your open challenges with them" do
+    bonus = @contact.challenges.create!(content: "Send Ana a selfie", status: "created", bonus: true)
+    other = @user.contacts.create!(first_name: "Rui", phone_number: "+351 913 000 000")
+    other_challenge = other.challenges.create!(content: "Call Rui", status: "created")
+
+    refreshes = -> { capture_turbo_stream_broadcasts([@user, :challenges]).size } # creating challenges also counts
+    before = refreshes.call
+    post_webhook(wa_message(body: "Hey Ana, long time!", from_me: true))
+    assert_equal before + 1, refreshes.call # an open home page refreshes
+
+    assert_predicate @challenge.reload, :completed?
+    assert_predicate bonus.reload, :completed?
+    assert_not other_challenge.reload.completed?
+  end
+
+  test "the friend writing doesn't complete the challenge, only you writing does" do
+    post_webhook(wa_message(body: "Hi! Are you there?"))
+    assert_not @challenge.reload.completed?
+  end
+
+  test "a message sent before the challenge existed doesn't complete it" do
+    post_webhook(wa_message(body: "Old message", from_me: true, timestamp: 1.day.ago.to_i))
+    assert_not @challenge.reload.completed?
+  end
+
+  test "a photo or voice note you send also completes it" do
+    with_media_download(nil) do
+      post_webhook(wa_message(body: nil, type: "voice", from_me: true, extra: { voice: { id: "v-9" } }))
+    end
+    assert_predicate @challenge.reload, :completed?
+  end
+
   test "the same WhatsApp message is only saved once" do
     payload = wa_message(body: "Hi!")
     assert_difference -> { Message.count }, 1 do

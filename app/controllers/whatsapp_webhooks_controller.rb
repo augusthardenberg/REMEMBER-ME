@@ -25,6 +25,7 @@ class WhatsappWebhooksController < ApplicationController
 
       friend_number = wa[:chat_id].to_s.split("@").first # in a private chat, the chat id is the friend's number
       contact = owner.contacts.with_whatsapp_number(friend_number).first or next
+      complete_open_challenges(owner, friend_number, sent_time(wa)) if wa[:from_me]
       challenge = contact.challenges.where(created_at: 2.days.ago..).order(created_at: :desc).first or next
 
       message = Message.find_or_create_by!(wa_message_id: wa[:id]) do |m|
@@ -33,7 +34,7 @@ class WhatsappWebhooksController < ApplicationController
         m.kind = kind
         m.phone_number = wa[:from_me] ? ENV.fetch("APP_WHATSAPP_NUMBER", nil) : friend_number
         m.content = kind == "text" ? wa.dig(:text, :body) : wa.dig(wa[:type], :caption)
-        m.sent_at = wa[:timestamp].present? ? Time.zone.at(wa[:timestamp].to_i) : Time.current # Unix seconds
+        m.sent_at = sent_time(wa)
       end
       # Photo / video / voice note, downloaded right away rather than in a job: Heroku runs no job worker
       # (see Procfile). The file is under the message's type: wa[:image], wa[:video], wa[:voice]…
@@ -41,5 +42,25 @@ class WhatsappWebhooksController < ApplicationController
     end
 
     head :ok
+  end
+
+  private
+
+  # Writing to a friend on WhatsApp counts as doing any open challenge (daily or bonus) you have with them,
+  # like chatting in the app does (MessagesController#complete_open_challenges). Only challenges that already
+  # existed when the message was sent (give or take a minute: WhatsApp rounds to the second and phone clocks
+  # drift), so an old message Whapi delivers late doesn't complete a new one.
+  def complete_open_challenges(owner, friend_number, sent_at)
+    open = owner.challenges.where.not(status: "completed").where(created_at: ..(sent_at + 1.minute))
+                .merge(Contact.with_whatsapp_number(friend_number))
+    return if open.none?
+
+    open.find_each { |challenge| challenge.update!(status: "completed") }
+    Turbo::StreamsChannel.broadcast_refresh_to(owner, :challenges) # an open home page shows it done right away
+  end
+
+  # When it was sent on WhatsApp (Unix seconds), or now if Whapi didn't say
+  def sent_time(wa_message)
+    wa_message[:timestamp].present? ? Time.zone.at(wa_message[:timestamp].to_i) : Time.current
   end
 end
