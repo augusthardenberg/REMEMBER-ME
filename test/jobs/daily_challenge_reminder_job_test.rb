@@ -25,7 +25,7 @@ class DailyChallengeReminderJobTest < ActiveJob::TestCase
     assert_equal "https://push.example.com/1", @sent.first[:endpoint]
     payload = JSON.parse(@sent.first[:message])
     assert_equal DailyChallengeReminderJob::TITLE, payload["title"]
-    assert_equal "/challenge", payload.dig("options", "data", "path")
+    assert_equal "/", payload.dig("options", "data", "path")
   end
 
   test "skips users who already have today's challenge" do

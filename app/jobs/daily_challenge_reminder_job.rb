@@ -10,7 +10,7 @@ class DailyChallengeReminderJob < ApplicationJob
   def perform(force: false)
     return 0 unless PushSubscription.enabled?
 
-    path = Rails.application.routes.url_helpers.todays_challenge_path
+    path = Rails.application.routes.url_helpers.root_path
     users = User.where(id: PushSubscription.select(:user_id)).includes(:push_subscriptions)
     users.find_each.count do |user|
       next false unless force || user.challenge_available?
