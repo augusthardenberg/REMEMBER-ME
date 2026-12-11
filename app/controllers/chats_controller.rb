@@ -6,10 +6,10 @@ class ChatsController < ApplicationController
     @last_messages = ChatMessage.latest_per_chat(chats).index_by(&:chat_id)
     @unread_counts = ChatMessage.unread_for(current_user).group(:chat_id).count # { chat_id => 3 }
 
-    # Most recent conversations first, then friends you haven't talked to yet (A–Z)
+    # Friends you haven't talked to yet first (A–Z), so new friends stand out, then the most recent conversations
     @friends = current_user.friends.with_attached_photo.sort_by do |friend|
       last = @last_messages[@chats_by_friend[friend.id]&.id]
-      last ? [0, -last.created_at.to_f, ""] : [1, 0, display_name_for(friend).downcase]
+      last ? [1, -last.created_at.to_f, ""] : [0, 0, display_name_for(friend).downcase]
     end
   end
 

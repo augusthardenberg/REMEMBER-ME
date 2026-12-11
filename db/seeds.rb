@@ -49,11 +49,27 @@ tristan.friend_request(august) # August sees it under "Requests"
 puts "  #{friend_pairs.size} friendships, plus Tristan's pending request to August"
 
 # --- Memories (completed challenges) ----------------------------------------------------------
-# Built from the roulette ideas in config/challenges.yml, leaving out the photo ones.
+# Their own list, not config/challenges.yml: that file only holds the challenge the app picks
+# for the demo, while past memories need variety.
 # Everyone has completed one challenge on each of the last 6 days (not today), so the streak
 # is 6 and turns 7 with today's challenge. Day 7 is left empty so the streak doesn't go higher.
 
-memory_ideas = Challenge::IDEAS.reject { |idea| idea[:text].match?(/photo|picture|selfie|camera/i) }
+memory_ideas = [
+  { category: "call",
+    text: "Call %{name} and tell them about the most boring thing that happened to you today. " \
+          "Go into way too much detail." },
+  { category: "call",
+    text: "Call %{name} just to ask what they had for lunch. If you're still talking 5 minutes later, you win." },
+  { category: "call",
+    text: "Call %{name} and open with \"So... have you heard the news?\" Then actually come up with some news." },
+  { category: "message",
+    text: "Send %{name} three emojis that sum up your week and make them guess the story." },
+  { category: "voice_message",
+    text: "Send %{name} a voice message of you singing the chorus of the first song that pops into your head. " \
+          "Bad singing gets bonus points." },
+  { category: "video_message",
+    text: "Send %{name} a video of your best impression of them. Under 15 seconds, and no apologising." }
+]
 
 users.each_value do |user|
   contacts = user.contacts.to_a

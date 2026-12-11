@@ -1,10 +1,12 @@
 namespace :user do
-  desc "Create the fixed demo challenge (random contact) for every user"
+  desc "Create the fixed demo challenge for every user, with Maria or Vicent (random) as the contact"
   task create_challenge: :environment do
     content = "Send a photo of whatever you are doing. Give no context. None"
 
     User.find_each do |user|
-      contact = user.random_contact
+      # Vicent gets Maria and Maria gets Vicent; anyone without either as a contact gets a random one
+      contact = user.contacts.joins(:receiver).where(receiver: { username: %w[maria vicent] }).sample ||
+                user.random_contact
       next if contact.nil?
 
       Challenge.create!(contact: contact, status: "created", category: "message", content: content)

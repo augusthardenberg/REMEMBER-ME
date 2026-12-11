@@ -18,7 +18,7 @@ class ChatsControllerTest < ActionDispatch::IntegrationTest
     assert_match "Bob", response.body
   end
 
-  test "index previews the last message and lists recent chats first" do
+  test "index previews the last message and lists new friends (no messages yet) first" do
     dave = create_user("dave")
     @alice.friend_request(dave)
     dave.accept_request(@alice)
@@ -32,7 +32,7 @@ class ChatsControllerTest < ActionDispatch::IntegrationTest
     assert_match "Latest from Dave", response.body
     assert_no_match "First", response.body
     assert_match "Your turn", response.body
-    assert_operator response.body.index("Dave Test"), :<, response.body.index("Bob Test")
+    assert_operator response.body.index("Bob Test"), :<, response.body.index("Dave Test") # Bob: no chat yet
   end
 
   test "create opens a chat with a friend and reuses it from either side" do
