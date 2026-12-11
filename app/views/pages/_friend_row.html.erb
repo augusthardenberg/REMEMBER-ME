@@ -10,8 +10,8 @@
       <% end %>
     </span>
   <% end %>
-  <%# Only friends' profiles are visible (UserPolicy), so only the friends list (action: false) links to them %>
-  <% if action == false %>
+  <%# Only friends' and requesters' profiles are visible (UserPolicy), so only those rows link to them %>
+  <% if action == false || action == :request %>
     <%= link_to avatar, user_path(user), class: "rm-friend__profile", aria: { label: "See #{user.username}'s profile" } %>
   <% else %>
     <%= avatar %>

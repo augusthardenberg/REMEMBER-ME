@@ -1,5 +1,6 @@
-# Demo seeds: the team, all friends with each other (except Tristan -> August, still a pending request),
-# a 6-day streak of memories for everyone and a couple of weeks of chat history between friends.
+# Demo seeds: the team, all friends with each other, a 6-day streak of memories for everyone and a couple
+# of weeks of chat history between friends. Tristan is the exception: he signed up an hour ago, so he has
+# no friends, contacts, memories or chats yet, only a pending friend request to August.
 # Wipes the database first. Every account's password is 123456.
 
 rng = Random.new(42) # same "random" data on every run
@@ -21,10 +22,11 @@ people = [
   { name: "Orlando", last_name: "Leone",      email: "orlando@mail.com", phone_number: "+39 3280590978" },
   { name: "Tebatsi", last_name: "Mubita",     email: "tebatsi@mail.com", phone_number: "+1 (347)8990763" },
   { name: "Tristan", last_name: "Coutens",    email: "tristan@mail.com", phone_number: "+33 767865959" },
+  { name: "Yann",    last_name: "Klein",      email: "yann@mail.com",    phone_number: "+81 90 4827 3165" },
 ]
 
 users = people.to_h do |attrs|
-  joined = 60.days.ago
+  joined = attrs[:name] == "Tristan" ? 1.hour.ago : 60.days.ago # Tristan is brand new
   user = User.create!(attrs.merge(username: attrs[:name].downcase, password: "123456",
                                   created_at: joined, updated_at: joined))
   [user.username, user]
@@ -35,9 +37,11 @@ puts "  #{users.size} users created"
 
 tristan = users["tristan"]
 august = users["august"]
-orlando = users["orlando"]
+yann = users["yann"]
+maria = users["maria"]
+vicent = users["vicent"]
 
-friend_pairs = users.values.combination(2).reject { |pair| pair.include?(tristan) && pair.include?(august) }
+friend_pairs = users.values.without(tristan).combination(2).to_a
 friend_pairs.each do |a, b|
   a.friend_request(b)
   b.accept_request(a)
@@ -71,7 +75,7 @@ memory_ideas = [
     text: "Send %{name} a video of your best impression of them. Under 15 seconds, and no apologising." }
 ]
 
-users.each_value do |user|
+users.values.without(tristan).each do |user| # Tristan is new: no memories yet
   contacts = user.contacts.to_a
   days_ago = (1..6).to_a + (8..40).to_a.sample(rng.rand(3..5), random: rng)
 
@@ -85,6 +89,34 @@ users.each_value do |user|
   end
 end
 puts "  Memories created (streak: #{users['vicent'].calculate_streak})"
+
+# --- Badges -----------------------------------------------------------------------------------
+# Merit grants badges on controller actions (app/models/merit/badge_rules.rb), which seeds never hit,
+# so grant here whatever each user's seeded history earns under the same rules. Welcome is automatic.
+# (No photos or favourites in the seeds, so no Photographer or Inner circle.)
+
+users.each_value do |user|
+  done = user.challenges.completed
+  per_contact = done.group(:contact_id).count.values
+  streak = user.calculate_streak
+  earned = [
+    ["On fire", 3, streak >= 3], ["On fire", 7, streak >= 7], ["On fire", 30, streak >= 30],
+    ["Baby Challenge", nil, done.any?],
+    ["Challenge Boss", nil, done.count >= 10],
+    ["Social Butterfly", 5, per_contact.size >= 5], ["Social Butterfly", 10, per_contact.size >= 10],
+    ["Old Friends", nil, per_contact.any? { |count| count >= 5 }],
+    ["Quick Draw", nil, done.any? { |challenge| challenge.created_at.to_date == challenge.updated_at.to_date }],
+    ["Here to Stay", 7, user.created_at <= 7.days.ago], ["Here to Stay", 30, user.created_at <= 30.days.ago],
+    ["Here to Stay", 365, user.created_at <= 365.days.ago]
+  ]
+  earned.each do |name, level, yes|
+    user.add_badge(Merit::Badge.find_by_name_and_level(name, level).id) if yes
+  end
+end
+# They're history, not news: no "New badges" toast on first login (it would show them all behind Welcome's
+# sprite). Tristan, who just signed up, still gets his Welcome toast.
+Merit::BadgesSash.where.not(sash_id: tristan.sash_id).update_all(notified_user: true)
+puts "  Badges granted"
 
 # --- Chats ------------------------------------------------------------------------------------
 # One short conversation a day (4-5 messages) for 1 to 2 weeks between every pair of friends.
@@ -137,11 +169,21 @@ conversations = [
 now = Time.current
 chat_rows = []
 
+# Days of chat per pair, so the home "Wrapped" ranking is the same for everyone: Yann #1, Maria #2, Vicent #3.
+# A day is 4-5 messages, so the ranges never overlap: Yann chats every conversation (101 messages)
+# > Maria-Vicent 19 days (76-95) > Maria-anyone 15 (60-75) > Vicent-anyone 11 (44-55) > the rest 4-8 (16-40).
+chat_days = lambda do |pair|
+  if pair.include?(yann) then conversations.size
+  elsif pair.include?(maria) && pair.include?(vicent) then 19
+  elsif pair.include?(maria) then 15
+  elsif pair.include?(vicent) then 11
+  else rng.rand(4..8)
+  end
+end
+
 friend_pairs.each do |a, b|
   chat = Chat.create!(sender: a, recipient: b)
-  # Some friends chat more, so the home "Wrapped" ranking varies. Orlando chats every day for two weeks,
-  # so he is everyone's #1 (at least 14 x 4 = 56 messages vs at most 10 x 5 = 50 for anyone else).
-  days = [a, b].include?(orlando) ? 14 : rng.rand(5..10)
+  days = chat_days.call([a, b])
   recently_unread = rng.rand < 0.35
 
   conversations.sample(days, random: rng).each_with_index do |lines, i|
