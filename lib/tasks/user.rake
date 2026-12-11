@@ -1,7 +1,7 @@
 namespace :user do
   desc "Create the fixed demo challenge for every user, with Maria or Vicent (random) as the contact"
   task create_challenge: :environment do
-    content = "Send a photo of whatever you are doing. Give no context. None"
+    content = "Send the last photo in your camera roll. No context, no explanation"
 
     User.find_each do |user|
       # Vicent gets Maria and Maria gets Vicent; anyone without either as a contact gets a random one
