@@ -8,4 +8,4 @@
 # Photo challenges: snap something and send it (works in the in-app chat too)
 
 - category: message
-  text: "Send %{name} a selfie copying the face of the last emoji you used. Fully commit to it."
+  text: "Send %{name} the last video in your camera roll. No context, no explanation."
