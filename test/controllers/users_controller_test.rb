@@ -27,6 +27,29 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_equal "You are not authorized to perform this action.", flash[:alert]
   end
 
+  test "someone who sent you a friend request has a visible profile with accept instead of message" do
+    @stranger.friend_request(@alice)
+    sign_in @alice
+    get user_path(@stranger)
+    assert_response :success
+    assert_select "form[action=?]", accept_friend_path(@stranger)
+    assert_select "form[action=?]", chats_path, count: 0
+  end
+
+  test "people you sent a request to are still not visible" do
+    @alice.friend_request(@stranger)
+    sign_in @alice
+    get user_path(@stranger)
+    assert_redirected_to root_path
+  end
+
+  test "requests tab links to the requester's profile" do
+    @stranger.friend_request(@alice)
+    sign_in @alice
+    get friends_path
+    assert_select "a[href=?]", user_path(@stranger)
+  end
+
   test "your own id redirects to your profile" do
     sign_in @alice
     get user_path(@alice)

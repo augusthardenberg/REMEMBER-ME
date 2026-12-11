@@ -37,8 +37,17 @@
     </div>
   </div>
 
-  <%= button_to chats_path, params: { recipient_id: @user.id }, class: "rm-btn is-active rm-friend-profile__cta" do %>
-    <i class="fa-solid fa-comment" aria-hidden="true"></i> Message <%= display_name(@user) %>
+  <% if @pending_request %>
+    <%= button_to accept_friend_path(@user), method: :patch, class: "rm-btn is-active rm-friend-profile__cta" do %>
+      <i class="fa-solid fa-check" aria-hidden="true"></i> Accept <%= display_name(@user) %>'s request
+    <% end %>
+    <%= button_to decline_friend_path(@user), method: :delete, class: "rm-btn rm-friend-profile__cta" do %>
+      <i class="fa-solid fa-xmark" aria-hidden="true"></i> Decline
+    <% end %>
+  <% else %>
+    <%= button_to chats_path, params: { recipient_id: @user.id }, class: "rm-btn is-active rm-friend-profile__cta" do %>
+      <i class="fa-solid fa-comment" aria-hidden="true"></i> Message <%= display_name(@user) %>
+    <% end %>
   <% end %>
 
   <section class="rm-section">

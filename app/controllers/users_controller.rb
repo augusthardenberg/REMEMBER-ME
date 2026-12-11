@@ -11,6 +11,7 @@ class UsersController < ApplicationController
 
     # Not @streak: the header uses that for the signed-in user's own streak
     @user_streak = @user.calculate_streak
+    @pending_request = !current_user.friends_with?(@user) # they sent you a request (UserPolicy): accept instead of chat
     completed = @user.challenges.completed
     @memories_count = completed.count
     @reconnected_count = completed.distinct.count(:contact_id)
