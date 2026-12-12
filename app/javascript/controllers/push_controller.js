@@ -8,8 +8,8 @@ export default class extends Controller {
   static values = { vapidPublicKey: String }
 
   static messages = {
-    off: "Get a ring at 10:00 if you haven't spun yet",
-    on: "We'll ring you at 10:00 if you haven't spun yet",
+    off: "Get a ring at 11:00 if you haven't spun yet",
+    on: "We'll ring you at 11:00 if you haven't spun yet",
     turningOn: "Turning on…",
     turningOff: "Turning off…",
     denied: "Notifications are blocked. Allow them in your browser settings",

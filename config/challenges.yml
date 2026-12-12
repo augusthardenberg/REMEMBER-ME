@@ -5,7 +5,111 @@
 #
 # Rules of thumb: short, a bit silly, doable anywhere in under 5 minutes, sounds like a friend wrote it.
 
+- category: call
+  text: "Call %{name} and tell them about the most boring thing that happened to you today. Go into way too much detail."
+
+- category: call
+  text: "Call %{name} just to ask what they had for lunch. If you're still talking 5 minutes later, you win."
+
+- category: call
+  text: "Call %{name} and open with \"So... have you heard the news?\" Then actually come up with some news."
+
+- category: message
+  text: "Send %{name} the last photo in your camera roll. No context. None."
+
+- category: message
+  text: "Send %{name} three emojis that sum up your week and make them guess the story."
+
+- category: message
+  text: "Ask %{name} to rate whatever you're eating or drinking right now from 1 to 10. Photo required."
+
+- category: voice_message
+  text: "Send %{name} a voice message of you singing the chorus of the first song that pops into your head. Bad singing gets bonus points."
+
+- category: video_message
+  text: "Point your camera at whatever's in front of you and send %{name} a 10-second video narrated like a true documentary."
+
+- category: video_message
+  text: "Send %{name} a video of your best impression of them. Under 15 seconds, and no apologising."
+
 # Photo challenges: snap something and send it (works in the in-app chat too)
 
 - category: message
+  text: "Take a photo of exactly what you're doing right now and send it to %{name}. No tidying up first."
+
+- category: message
+  text: "Snap a picture of the view from where you are and make %{name} guess where you are."
+
+- category: message
+  text: "Find something around you that reminds you of %{name}, take a photo and send it. Only explain if they ask."
+
+- category: message
+  text: "Send %{name} a selfie copying the face of the last emoji you used. Fully commit to it."
+
+- category: message
   text: "Send %{name} the last video in your camera roll. No context, no explanation."
+
+# More challenges
+
+- category: call
+  text: "Call %{name} and describe your current outfit like a fashion commentator on the red carpet."
+
+- category: call
+  text: "Call %{name} and ask for their honest advice on a completely made-up dilemma. Keep a straight face."
+
+- category: call
+  text: "Call %{name} and say you're only allowed 60 seconds. Tell them everything new in your life before time runs out."
+
+- category: call
+  text: "Call %{name} and ask what the best thing that happened to them this week was. No hanging up until you've heard it."
+
+- category: call
+  text: "Call %{name} and remind them of a funny memory you share. Start with \"Do you remember when...\""
+
+- category: message
+  text: "Send %{name} a screenshot of your most recent emoji row and ask them to write a story with it."
+
+- category: message
+  text: "Send %{name} a photo of the oldest thing in your fridge. Let them decide whether it survives."
+
+- category: message
+  text: "Ask %{name} a would-you-rather question you made up yourself. The weirder the better."
+
+- category: message
+  text: "Send %{name} a photo of your shoes right now and make them guess what you've been up to."
+
+- category: message
+  text: "Send %{name} the song you've played the most this week. No explanation, just the link."
+
+- category: message
+  text: "Text %{name} the first thing you'd do if you won the lottery today and ask what theirs would be."
+
+- category: message
+  text: "Take a photo of the sky right now and send it to %{name}. Ask them to send theirs back."
+
+- category: message
+  text: "Draw %{name} from memory in under 30 seconds, take a photo and send it. Artistic talent not required."
+
+- category: voice_message
+  text: "Send %{name} a voice message reading the weather forecast like a dramatic movie trailer."
+
+- category: voice_message
+  text: "Send %{name} a voice message telling them one thing you've always liked about them. Keep it under 30 seconds."
+
+- category: voice_message
+  text: "Send %{name} a voice message of your best animal impression and make them guess which animal it is."
+
+- category: voice_message
+  text: "Send %{name} a voice message describing your day as if you were a sports commentator."
+
+- category: video_message
+  text: "Send %{name} a 10-second video tour of your desk or wherever you are. Present it like a luxury real estate agent."
+
+- category: video_message
+  text: "Send %{name} a video of you attempting a dance move you definitely can't do."
+
+- category: video_message
+  text: "Film a 10-second cooking show of whatever you're eating or drinking right now and send it to %{name}."
+
+- category: video_message
+  text: "Send %{name} a video saying hi in the most dramatic slow motion you can manage."
